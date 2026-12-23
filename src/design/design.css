@@ -42,3 +42,14 @@ article.dropped { opacity: 0.6; }
 .next { margin-top: 32px !important; }
 ol, ul { margin: 14px 0 0; padding-left: 24px; }
 li { margin-top: 8px; }
+
+/* Big and small relics each have their own block. */
+.relic-group { margin-top: 22px; padding: 18px 24px 26px; border-radius: 18px; border: 3px solid #c3b196; background: #fff8ea; }
+.relic-group.big { border-color: #e0a63c; background: #ffefc9; }
+.relic-group > h3 { margin: 0; font: 26px var(--display); }
+.relic-group > p { margin: 2px 0 20px; color: #7b6680; }
+@media (min-width: 900px) { .relic-group .rows { grid-template-columns: 1fr 1fr; } }
+.relic-picture { flex: none; width: 88px; }
+.relic-picture > img { display: block; }
+.relic-picture span { display: block; margin-top: 10px; padding: 4px 0; border-radius: 9px; background: linear-gradient(#36526b, #263c52); }
+.relic-picture span img { display: block; width: 36px; margin: 0 auto; }

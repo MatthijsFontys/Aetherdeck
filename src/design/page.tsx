@@ -33,6 +33,27 @@ const cards = [
   ...Object.values(CARDS).map((def) => ({ ...def, ...GAME_CARDS[def.id], status: 'game' as Status, copies: STARTER_DECK.filter((id) => id === def.id).length })),
   ...CARD_IDEAS.map((idea) => ({ ...idea, copies: 0 })),
 ]
+const relicPictures = import.meta.glob<string>('../images/relics/*.webp', { eager: true, import: 'default' })
+
+/** Large, and as small as it would be at the top of the screen. */
+function RelicPicture({ name }: { name: string }) {
+  const src = relicPictures[`../images/relics/${name.toLowerCase().replaceAll(' ', '-')}.webp`]
+  if (!src) return <i aria-hidden="true">?</i>
+  return (
+    <div className="relic-picture">
+      <img src={src} alt="" />
+      <span>
+        <img src={src} alt="" />
+      </span>
+    </div>
+  )
+}
+
+const RELIC_SIZES = [
+  { size: 'big', title: 'Big relics', from: 'They can carry a whole deck. You get them from elites and mysteries.' },
+  { size: 'small', title: 'Small relics', from: 'A nice extra. You get them from treasure and the merchant.' },
+] as const
+
 const alive = cards.filter((card) => card.status !== 'dropped')
 const list = new Intl.ListFormat('en')
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -78,21 +99,26 @@ function Page() {
         </Section>
       ))}
       <Section id="relics" title="Relics" text="You keep a relic for the whole run. Some reward mixing magic, others reward sticking to one kind.">
-        <div className="rows">
-          {RELIC_IDEAS.map((relic) => (
-            <article key={relic.name} className={relic.status}>
-              <i aria-hidden="true">?</i>
-              <div>
-                <h3>{relic.name}</h3>
-                <Tag status={relic.status} />
-                <p>{relic.does}</p>
-                <p className="with">
-                  {relic.size === 'big' ? 'Big relic' : 'Small relic'}. {relic.helps}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {RELIC_SIZES.map(({ size, title, from }) => (
+          <div key={size} className={`relic-group ${size}`}>
+            <h3>{title}</h3>
+            <p>{from}</p>
+            <div className="rows">
+              {RELIC_IDEAS.filter((relic) => relic.size === size).map((relic) => (
+                <article key={relic.name} className={relic.status}>
+                  <RelicPicture name={relic.name} />
+                  <div>
+                    <h3>{relic.name}</h3>
+                    <Tag status={relic.status} />
+                    <p>{relic.does}</p>
+                    <p className="with">Good for {relic.helps}</p>
+                    {relic.open && <p className="open">{relic.open}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
       </Section>
       <Section id="enemies" title="Enemies" text="Every enemy should ask something different of your deck.">
         <div className="rows">

@@ -63,11 +63,17 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
 ]
 
 /** `big` is for elites and mysteries, `small` for treasure and the merchant. */
-export const RELIC_IDEAS: { status: Status; name: string; size: 'big' | 'small'; does: string; helps: string }[] = [
-  { status: 'idea', name: 'Prism', size: 'big', does: 'The first time each turn that you play two kinds of magic, draw 1 card.', helps: 'Decks that mix magic' },
-  { status: 'idea', name: 'Pure crystal', size: 'big', does: 'The third card of the same magic each turn costs 0.', helps: 'Decks with one kind of magic' },
-  { status: 'idea', name: 'Bottled ember', size: 'small', does: 'Your Storm cards also apply 1 Burn.', helps: 'Fire and Storm together' },
-  { status: 'idea', name: 'Bubble wand', size: 'small', does: 'Start every fight with 6 block.', helps: 'Every deck, Ward most of all' },
+export const RELIC_IDEAS: { status: Status; name: string; size: 'big' | 'small'; does: string; helps: string; open?: string }[] = [
+  { status: 'idea', name: 'Prism', size: 'big', does: 'Every time you play another kind of magic than your last card, deal 3 damage to ALL enemies.', helps: 'decks that mix magic. You start switching on purpose' },
+  { status: 'idea', name: 'Pure Crystal', size: 'big', does: 'The third card of the same magic each turn costs 2 less.', helps: 'decks with one kind of magic' },
+  { status: 'idea', name: 'Phoenix Feather', size: 'big', does: 'When you apply Burn, the enemy takes its Burn damage right away.', helps: 'Fire. Every Fireball sets off the whole pile again', open: 'With Bottled Ember and Spark you set off the Burn three times a turn, and it grows every time. A great combo, or far too strong?' },
+  { status: 'idea', name: 'Moon Pendant', size: 'big', does: 'At the end of your turn, deal damage equal to half your block.', helps: 'Ward. Defending becomes your attack' },
+  { status: 'idea', name: 'Bottled Ember', size: 'small', does: 'Your Storm cards that deal damage also apply 1 Burn.', helps: 'Fire and Storm together', open: 'Strong with Spark, which you can play three times a turn.' },
+  { status: 'idea', name: 'Blood Ruby', size: 'small', does: 'Every time you pay health, gain 3 block.', helps: 'Arcane and Ward together. Paying health also protects you a little' },
+  { status: 'idea', name: 'Bubble Wand', size: 'small', does: 'When an enemy breaks through your block, it takes 8 damage.', helps: 'Ward. Your bubble pops in its face' },
+  { status: 'idea', name: 'Overflowing Chalice', size: 'small', does: 'Healing above full health becomes block.', helps: 'Ward. Healing is never wasted, and it works with Shatter' },
+  { status: 'idea', name: 'Cracked Hourglass', size: 'small', does: 'Up to 2 unused mana goes to your next turn.', helps: 'expensive cards. Saving up becomes a choice, and it helps Supernova' },
+  { status: 'idea', name: 'Storm Bell', size: 'small', does: 'Every fourth card you play in a turn deals 8 damage to ALL enemies.', helps: 'Storm, and Spark and Tailwind most of all' },
 ]
 
 export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: 'Keep' | 'Not sure' | 'Dropped'; note: string }[] = [
@@ -96,6 +102,9 @@ export const DECIDED = [
 ]
 
 export const QUESTIONS = [
+  'Should every relic push your deck in a direction, or may some just make you stronger?',
+  'Do you always choose a relic yourself? Idea: one of three big ones after an elite, one of two small ones from a treasure.',
+  'May a relic have a downside? Idea: only the ones from a mystery.',
   'Which cards are too strong or too weak? Their numbers are a first guess.',
   'What else can a mystery cost? Ideas: less maximum health, a bad card in your deck, or all your coins.',
   'What makes the second map tougher: new enemies, stronger versions of the same ones, or bigger groups?',
