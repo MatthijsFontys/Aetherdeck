@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The mage's hat. No star: in a 16 pixel tab it turns into a blob, and the plain band stays clear. -->
+  <style>
+    :root { --light: #b88fff; --deep: #7044d8; --brim: #7d4ee4; --line: #2c1a63; --band: #ffc53d; }
+    /* A dark outline disappears in a dark tab, so there the hat is brighter with a pale edge. */
+    @media (prefers-color-scheme: dark) {
+      :root { --light: #c9a6ff; --deep: #8b5cf0; --brim: #9a6cf7; --line: #efe4ff; --band: #ffc02e; }
+    }
+    g { stroke: var(--line); stroke-width: 3; stroke-linejoin: round; }
+  </style>
+  <linearGradient id="felt" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0" style="stop-color: var(--light)" />
+    <stop offset="1" style="stop-color: var(--deep)" />
+  </linearGradient>
+  <g>
+    <path d="M2 50 C2 42 18 39 32 39 C46 39 62 42 62 50 C62 58 48 61.500 32 61.500 C16 61.500 2 58 2 50Z" style="fill: var(--brim)" />
+    <path d="M12 48 C18 37 20 24 26 13 C31 3 43 0 55 8 C47 8 43 13 44 20 C46 31 49 39 52 48 C42 54 22 54 12 48Z" fill="url(#felt)" />
+    <path d="M17 37.500 C27 42 38 42 48 37.500 L52 48 C42 54 22 54 12 48Z" style="fill: var(--band)" />
+  </g>
+</svg>

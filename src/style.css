@@ -146,6 +146,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .pile img { width: 100%; transition: transform 0.15s; }
 .pile:hover img { transform: translateY(-4px) scale(1.06); }
 .pile:active img { transform: scale(0.96); }
+.pile.receiving img { animation: receive 0.16s 0.5s ease-in-out infinite alternate; }
 .pile span {
   position: absolute; bottom: 5px; min-width: 33px; height: 33px; padding: 0 5px; border-radius: 17px;
   display: grid; place-items: center; background: radial-gradient(circle at 65% 25%, #d0935c, #a4673a 75%); border: 2.5px solid #4a2316;
@@ -162,28 +163,24 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .card-slot.drag { pointer-events: auto; cursor: grabbing; transition: none; }
 .card-slot.playing { opacity: 0; transition: transform 0.3s, opacity 0.25s 0.1s; }
 .card-slot.pile { inset: auto; left: -76px; top: -106px; opacity: 0; }
-.card {
-  --main: #c8472f; --dark: #4a1d28; --light: #ffa27a;
-  position: relative; height: 100%; border-radius: 13px; padding: 7px;
-  background: linear-gradient(var(--main), var(--dark) 85%);
-  border: 3px solid var(--ink); box-shadow: inset 0 0 0 2.5px var(--light), 0 5px 12px #0005;
-  transition: filter 0.2s, box-shadow 0.2s;
-}
-.card.shield { --main: #3f86cf; --dark: #1c3560; --light: #a5dcff; }
-.card.lightning { --main: #d99a2b; --dark: #28385f; --light: #ffe79a; }
-.card.arcane { --main: #8b46cf; --dark: #351a5c; --light: #e2b0ff; }
-.card .cost {
-  position: absolute; left: -13px; top: -13px; width: 38px; height: 38px; border-radius: 50%; z-index: 1;
-  display: grid; place-items: center; font: 22px var(--display); text-shadow: var(--outline);
-  background: radial-gradient(circle at 35% 30%, var(--light), var(--main) 65%); border: 3px solid var(--ink);
-}
-.card .name { height: 24px; padding-left: 14px; display: grid; place-items: center; font: 15px var(--display); text-shadow: var(--outline); white-space: nowrap; }
-.card .art { display: block; width: 100%; height: 91px; object-fit: cover; border-radius: 8px; border: 2.5px solid var(--light); }
-.card p { margin: 0; height: 68px; padding: 0 3px; display: block; align-content: center; text-align: center; font-size: 13.5px; line-height: 1.3; }
+/* From the graveyard to the draw pile: the slot moves sideways, the card back inside it goes up and down. */
+.card-slot.to-deck { animation: to-deck linear both; animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); transition: none; }
+.card-slot.to-deck .card { visibility: hidden; }
+.card-slot .back { position: absolute; left: 26px; top: 36px; width: 100px; height: 140px; animation: arc linear both; animation-duration: inherit; }
+/* The frame is drawn in art/card-frame.ts, in the colours of the card's school. */
+.card { position: relative; height: 100%; border-radius: 10px; box-shadow: 0 5px 12px #0005; transition: filter 0.2s, box-shadow 0.2s; --glow: #ffc45e; }
+.card.ward, .card.storm { --glow: #7fe6ff; }
+.card.arcane { --glow: #cf95ff; }
+.card .frame { position: absolute; left: -12px; top: -12px; width: 176px; height: 236px; }
+.card .art { position: absolute; left: 13px; top: 26px; width: 126px; height: 98px; object-fit: cover; clip-path: polygon(0 0, 100% 0, 100% 83%, 50% 98%, 0 83%); }
+.card .name { position: absolute; left: 0; top: 0; width: 152px; height: 44px; overflow: visible; font: 800 16px 'Alegreya Sans SC', sans-serif; letter-spacing: 0.02em; word-spacing: 0.16em; }
+.card .name text { fill: #fffaf0; stroke: #2b1b26; stroke-width: 3.2px; stroke-linejoin: round; paint-order: stroke fill; }
+.card .cost { position: absolute; left: -10px; top: -9px; width: 40px; height: 40px; display: grid; place-items: center; font: 23px/1 var(--display); -webkit-text-stroke: 4px #2b1b26; paint-order: stroke fill; }
+.card p { position: absolute; left: 16px; right: 16px; top: 131px; height: 66px; margin: 0; display: block; align-content: center; text-align: center; font-size: 13.5px; line-height: 1.3; }
 .card b { color: #ffd766; }
-.card.playable { box-shadow: inset 0 0 0 2.5px var(--light), 0 0 14px 1px var(--light); }
+.card.playable { box-shadow: 0 0 5px 1.5px var(--glow), 0 0 16px 3px var(--glow); }
 .card.dim { filter: brightness(0.72) saturate(0.75); }
-.card.armed { box-shadow: inset 0 0 0 2.5px #fff, 0 0 34px 10px var(--light); }
+.card.armed { box-shadow: 0 0 0 2.5px #fff, 0 0 34px 10px var(--glow); }
 .card.refused { animation: shake 0.3s; }
 
 /* Panels: piles and settings */
@@ -230,6 +227,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.18); } }
+@keyframes to-deck { 0% { opacity: 0; transform: translate(1228px, 664px); } 10%, 96% { opacity: 1; } 100% { opacity: 0; transform: translate(52px, 664px); } }
+@keyframes arc {
+  0% { transform: rotate(24deg) scale(0.45); animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }
+  50% { transform: translateY(var(--rise)) rotate(-160deg) scale(0.85); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  100% { transform: rotate(-372deg) scale(0.45); }
+}
+@keyframes receive { from { transform: rotate(-2deg); } to { transform: translateY(-3px) rotate(2deg) scale(1.05); } }
 @keyframes bob { to { transform: translateY(-7px); } }
 @keyframes glow { to { filter: brightness(1.2); box-shadow: 0 0 0 3px var(--ink), 0 6px 0 3px #5a3423, 0 0 30px 8px #ffe08a; } }
 @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-5px); } }

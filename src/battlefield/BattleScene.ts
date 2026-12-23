@@ -19,6 +19,9 @@ export class BattleScene extends Phaser.Scene implements Stage {
   readonly ready: Promise<void>
   private markReady!: () => void
   private hero!: Character
+  /** The beaten mage on one knee. Takes the place of the hero when he loses. */
+  private kneeling!: Character
+  private staffHeight = 0
   private foes = new Map<string, Character>()
   private flames = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>()
   private flashScreen!: Phaser.GameObjects.Rectangle
@@ -32,6 +35,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.cameras.main.setZoom(PIXELS).centerOn(STAGE_W / 2, STAGE_H / 2)
     this.buildScenery()
     this.hero = this.buildHero()
+    this.kneeling = this.buildKneelingHero()
+    this.staffHeight = this.hero.joints.staffArm.y
     this.foes.set('enemy0', this.buildJelly(890, GROUND))
     this.flashScreen = this.add.rectangle(STAGE_W / 2, STAGE_H / 2, STAGE_W + 100, STAGE_H + 100, 0xffffff).setAlpha(0).setDepth(90)
     this.markReady()
@@ -77,6 +82,15 @@ export class BattleScene extends Phaser.Scene implements Stage {
     return hero
   }
 
+  private buildKneelingHero() {
+    const mage = new Character(this, 'mageKneeling', 380, GROUND, 0.276, 90)
+    this.tweens.add({ targets: mage.idle, scaleY: 1.014, duration: 1500, ease: 'Sine.inOut', yoyo: true, repeat: -1 }) // heavy breathing
+    mage.sway('cape', -0.008, 0.012, 2600)
+    mage.sway('hatTip', -0.03, 0.04, 2300)
+    mage.show(false)
+    return mage
+  }
+
   private buildJelly(x: number, y: number) {
     const jelly = new Character(this, 'jellyfish', x, y, 0.238, 144)
     const float = (part: string, props: Partial<TweenConfig>) =>
@@ -108,7 +122,10 @@ export class BattleScene extends Phaser.Scene implements Stage {
   // ---------------------------------------------------------------- called by the combat rules
 
   async start(enemyIds: string[]) {
+    this.kneeling.show(false)
     this.hero.reset()
+    this.tweens.killTweensOf(this.hero.joints.staffArm)
+    this.hero.joints.staffArm.setRotation(0).setY(this.staffHeight) // still raised after a win
     this.hero.act.x = -450
     const landings = enemyIds.map((id, i) => {
       const foe = this.foe(id)
@@ -207,16 +224,11 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   async die(unitId: string) {
-    if (unitId === 'hero') {
-      this.hero.setHurtFace(true)
-      this.tweens.killTweensOf(this.hero.act)
-      await this.tween({ targets: this.hero.act, rotation: -1.45, x: 80, y: -38, scaleX: 1, scaleY: 1, duration: 700, ease: 'Bounce.out' })
-      return
-    }
+    if (unitId === 'hero') return this.fallToOneKnee()
     const foe = this.foe(unitId)
     this.setBurning(unitId, false)
     this.tweens.killTweensOf(foe.act)
-    foe.setHurtFace(true)
+    foe.setFace('hurt')
     await this.tween({ targets: foe.act, scaleX: 1.35, scaleY: 1.35, rotation: 0.2, duration: 420, ease: 'Back.in' })
     sfx('pop')
     foe.root.setVisible(false)
@@ -227,10 +239,69 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.pause(500)
   }
 
-  celebrate() {
-    this.tweens.add({ targets: this.hero.act, y: -24, duration: 260, ease: 'Quad.out', yoyo: true, repeat: 3 })
-    this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.45, duration: 260, yoyo: true, hold: 1500 })
-    this.burst('star', this.hero.jointPosition('orb'), 16, { speed: { min: 150, max: 380 }, gravityY: 500, scale: { start: 0.5, end: 0.1 }, lifespan: 1300 })
+  /** The staff goes down, the crystal goes out and the mage bows his head. */
+  private async fallToOneKnee() {
+    const { hero, kneeling } = this
+    this.tweens.killTweensOf([hero.act, hero.joints.staffArm])
+    hero.setFace('hurt')
+    await this.tween({ targets: hero.act, x: -16, y: 0, rotation: -0.05, scaleX: 1, scaleY: 1, duration: 260, ease: 'Quad.out' })
+    await this.tween({ targets: hero.act, x: -4, y: 16, rotation: 0.05, scaleY: 0.94, duration: 200, ease: 'Quad.in' })
+
+    hero.show(false)
+    kneeling.show(true)
+    const { head, orbGlow } = kneeling.joints
+    head.setRotation(-0.1)
+    orbGlow.setAlpha(1)
+    kneeling.act.setPosition(-4, -14)
+    this.tweens.add({ targets: kneeling.act, x: 0, y: 0, duration: 130, ease: 'Quad.in' })
+    await this.pause(120)
+    this.cameras.main.shake(120, 0.002)
+    // Dust on both sides of his knee.
+    for (const angle of [{ min: 172, max: 195 }, { min: -15, max: 8 }]) {
+      this.burst('glow', { x: kneeling.x - 10, y: GROUND - 4 }, 7, { angle, tint: 0xf1ead2, speed: { min: 25, max: 120 }, scale: { start: 0.35, end: 0.8 }, alpha: { start: 0.5, end: 0 }, lifespan: 700 })
+    }
+
+    this.tweens.add({ targets: head, rotation: 0.08, duration: 1100, delay: 200, ease: 'Sine.inOut' })
+    for (const alpha of [0.35, 0.8, 0.2, 0.5, 0]) await this.tween({ targets: orbGlow, alpha, duration: 210, ease: 'Sine.inOut' })
+    this.burst('glow', kneeling.jointPosition('orb'), 9, { tint: [0x9fd8ff, 0xb79bff], speed: { min: 8, max: 34 }, gravityY: -36, scale: { start: 0.16, end: 0 }, lifespan: 1700 })
+    await this.pause(650)
+  }
+
+  /** The mage raises his staff and the crystal lights up. He keeps it raised until the next fight. */
+  async celebrate() {
+    const { hero } = this
+    const { staffArm, cape } = hero.joints
+    this.tweens.killTweensOf([hero.act, staffArm])
+    hero.act.setPosition(0, 0).setRotation(0).setScale(1)
+    await this.tween({ targets: staffArm, rotation: 0.1, duration: 300, ease: 'Sine.inOut' })
+    hero.setFace('smile')
+    await this.tween({ targets: staffArm, rotation: -0.3, y: staffArm.y - 44, duration: 420, ease: 'Cubic.out' })
+
+    const orb = hero.jointPosition('orb')
+    const light = this.add.image(orb.x, orb.y, 'glow').setTint(0xbfe6ff).setBlendMode('ADD').setScale(0.5).setAlpha(0.95).setDepth(49)
+    this.tweens.add({ targets: light, scale: 6, alpha: 0, duration: 1300, ease: 'Quad.out', onComplete: () => light.destroy() })
+    this.ring(orb, 0xcfeaff, 1.5)
+    this.flashColor(0xcfe4ff, 0.22)
+    // A circle of light spreads over the grass and lifts his cape.
+    const circle = this.add.image(hero.x, GROUND, 'ring').setTint(0xd5f0ff).setScale(0.2, 0.05).setAlpha(0.9)
+    this.tweens.add({ targets: circle, scaleX: 1.5, scaleY: 0.36, alpha: 0, duration: 1100, ease: 'Quad.out', onComplete: () => circle.destroy() })
+    this.tweens.add({ targets: cape, scaleX: 1.16, scaleY: 0.94, duration: 420, ease: 'Sine.out', yoyo: true })
+    const motes = this.add
+      .particles(hero.x, GROUND, 'spark', {
+        x: { min: -125, max: 135 },
+        y: { min: -40, max: 0 },
+        speedY: { min: -230, max: -110 },
+        speedX: { min: -14, max: 14 },
+        scale: { start: 0.34, end: 0 },
+        alpha: { start: 1, end: 0.2 },
+        tint: [0xffffff, 0xd9f3ff, 0xd8c8ff, 0xffedb8],
+        lifespan: { min: 1200, max: 1900 },
+        frequency: 38,
+      })
+      .setDepth(51)
+    this.time.delayedCall(1500, () => motes.stop())
+    this.time.delayedCall(3800, () => motes.destroy())
+    await this.pause(1500)
   }
 
   // ---------------------------------------------------------------- spells

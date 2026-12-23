@@ -1,10 +1,14 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { cardFrames } from '../art/card-frame'
 import { cardArt } from '../art/cards'
-import type { Card, Combat } from '../combat/combat'
+import { uri } from '../art/icon'
+import { titleArt } from '../art/title'
+import { SHUFFLE_FLIGHT, type Card, type Combat } from '../combat/combat'
 import { sfx } from '../sfx'
 
 const DRAW_SPOT = { x: 52, y: 664 }
 const DISCARD_SPOT = { x: 1228, y: 664 }
+const cardBack = uri(titleArt.cardGold)
 /** Let go of a dragged card above this line to play it. */
 const PLAY_LINE = 500
 
@@ -55,6 +59,11 @@ export function Hand({ combat }: { combat: Combat }) {
       return { zone: 'hand', style: { transform: at(640 + offset * spacing + shove, 620 + offset * offset * 3.5, offset * 3, 1), zIndex: 10 + i } }
     }
     if (combat.playing.includes(card)) return { zone: 'playing', style: { transform: at(640, 330, 0, 0.9), zIndex: 70 } }
+    if (combat.shuffling.includes(card)) {
+      // The flight itself is an animation in style.css. Every card takes a slightly different arc.
+      const flight = { '--rise': `${-200 - (card.uid % 4) * 26}px`, animationDuration: `${SHUFFLE_FLIGHT}ms` } as CSSProperties
+      return { zone: 'to-deck', style: { ...flight, transform: at(DRAW_SPOT.x, DRAW_SPOT.y, 0, 1), zIndex: 72 } }
+    }
     const inDraw = combat.drawPile.includes(card)
     const spot = inDraw ? DRAW_SPOT : DISCARD_SPOT
     return { zone: 'pile', style: { transform: at(spot.x, spot.y, inDraw ? -30 : 30, 0.15), zIndex: 5 } }
@@ -95,6 +104,7 @@ export function Hand({ combat }: { combat: Combat }) {
             }}
             onPointerCancel={() => setDrag(null)}
           >
+            {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
             <CardFace card={card} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
           </div>
         )
@@ -104,12 +114,30 @@ export function Hand({ combat }: { combat: Combat }) {
 }
 
 export function CardFace({ card: { def }, className }: { card: Card; className: string }) {
+  const frame = cardFrames[def.school]
   return (
-    <div className={`card ${def.id} ${className}`}>
-      <div className="cost">{def.cost}</div>
-      <div className="name">{def.name}</div>
+    <div className={`card ${def.school} ${className}`}>
+      <img className="frame" src={frame.back} alt="" draggable={false} />
       <img className="art" src={cardArt[def.id]} alt="" draggable={false} />
+      <img className="frame" src={frame.front} alt="" draggable={false} />
+      <CardName name={def.name} />
+      <div className="cost">{def.cost}</div>
       <p>{def.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
     </div>
+  )
+}
+
+/** The name follows the curve of the ribbon. Long names get smaller, so they always fit. */
+function CardName({ name }: { name: string }) {
+  const curve = useId()
+  return (
+    <svg className="name" viewBox="0 0 152 44" role="img" aria-label={name}>
+      <path id={curve} d="M29 26.500 Q84 19 141 27.500" fill="none" />
+      <text fontSize={Math.min(16, 200 / name.length)} textAnchor="middle">
+        <textPath href={`#${curve}`} startOffset="50%">
+          {name.toUpperCase()}
+        </textPath>
+      </text>
+    </svg>
   )
 }

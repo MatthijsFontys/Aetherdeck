@@ -73,7 +73,7 @@ export function Hud({ combat, run, onTitle }: { combat: Combat; run: Run; onTitl
       <button className={`end-turn ${stuck ? 'ready' : ''}`} disabled={!myTurn} onClick={() => void combat.endTurn()}>
         End turn
       </button>
-      <Pile kind="deck" count={combat.drawPile.length} tip="Draw pile" onOpen={show} />
+      <Pile kind="deck" count={combat.drawPile.length} tip="Draw pile" receiving={combat.shuffling.length > 0} onOpen={show} />
       <Pile kind="discard" count={combat.discardPile.length} tip="Graveyard" onOpen={show} />
 
       <Hand combat={combat} />
@@ -153,9 +153,9 @@ function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   )
 }
 
-function Pile({ kind, count, tip, onOpen }: { kind: PileKind; count: number; tip: string; onOpen: (kind: PileKind) => void }) {
+function Pile({ kind, count, tip, receiving, onOpen }: { kind: PileKind; count: number; tip: string; receiving?: boolean; onOpen: (kind: PileKind) => void }) {
   return (
-    <button className={`pile ${kind}`} data-tip={tip} aria-label={`${tip}: ${count} cards`} onClick={() => onOpen(kind)}>
+    <button className={`pile ${kind} ${receiving ? 'receiving' : ''}`} data-tip={tip} aria-label={`${tip}: ${count} cards`} onClick={() => onOpen(kind)}>
       <img src={icons[kind]} alt="" />
       <span>{count}</span>
     </button>

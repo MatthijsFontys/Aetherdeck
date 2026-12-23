@@ -64,9 +64,8 @@ export class Character {
   reset() {
     this.scene.tweens.killTweensOf(this.act)
     this.act.setPosition(0, 0).setScale(1).setRotation(0).setAlpha(1)
-    this.root.setVisible(true)
-    this.shadow.setVisible(true).setAlpha(1)
-    this.setHurtFace(false)
+    this.show(true)
+    this.setFace('calm')
   }
 
   flash() {
@@ -76,15 +75,21 @@ export class Character {
     })
   }
 
-  setHurtFace(hurt: boolean) {
+  show(visible: boolean) {
+    this.root.setVisible(visible)
+    this.shadow.setVisible(visible).setAlpha(1)
+  }
+
+  /** Shows the parts that belong to an expression. Not every character has all of them. */
+  setFace(face: 'calm' | 'hurt' | 'smile') {
     this.hurtTimer?.remove()
-    this.joints.eyes.setVisible(!hurt)
-    this.joints.eyesHurt.setVisible(hurt)
+    const parts = { eyes: face !== 'hurt', eyesHurt: face === 'hurt', mouth: face === 'calm', mouthHurt: face === 'hurt', mouthSmile: face === 'smile' }
+    for (const [name, visible] of Object.entries(parts)) this.joints[name]?.setVisible(visible)
   }
 
   wince(ms = 380) {
-    this.setHurtFace(true)
-    this.hurtTimer = this.scene.time.delayedCall(ms, () => this.setHurtFace(false))
+    this.setFace('hurt')
+    this.hurtTimer = this.scene.time.delayedCall(ms, () => this.setFace('calm'))
   }
 
   /** Blinks now and then, forever. */

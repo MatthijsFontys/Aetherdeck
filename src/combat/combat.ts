@@ -38,13 +38,16 @@ export interface Stage {
   hurt(unitId: string, hit: Hit): void
   setBurning(unitId: string, burning: boolean): void
   die(unitId: string): Promise<void>
-  celebrate(): void
+  celebrate(): Promise<void>
 }
 
-export type Sound = 'draw' | 'turn' | 'win' | 'lose'
+export type Sound = 'draw' | 'shuffle' | 'turn' | 'win' | 'lose'
 
 const HAND_SIZE = 5
 const MAX_HAND = 9
+/** How long one card flies from the graveyard to the draw pile, and the time between two cards. */
+export const SHUFFLE_FLIGHT = 620
+const SHUFFLE_GAP = 60
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 
 export class Combat {
@@ -59,6 +62,8 @@ export class Combat {
   hand: Card[] = []
   playing: Card[] = []
   discardPile: Card[] = []
+  /** On their way from the graveyard to the draw pile. */
+  shuffling: Card[] = []
 
   /** The last animation is done, so the result can be shown. */
   settled = false
@@ -69,7 +74,7 @@ export class Combat {
   /** Goes up on every change, so React knows when to render. */
   version = 0
   private listeners = new Set<() => void>()
-  /** Played cards take effect one by one, even when they are clicked quickly. */
+  /** Dealing and played cards happen one by one, even when cards are clicked quickly. */
   private queue: Promise<void> = Promise.resolve()
 
   constructor(
@@ -101,6 +106,7 @@ export class Combat {
     this.hand = []
     this.playing = []
     this.discardPile = []
+    this.shuffling = []
     this.changed()
     await this.stage.start(this.enemies.map((e) => e.id))
     await this.startTurn()
@@ -160,15 +166,15 @@ export class Combat {
     this.phase = 'player'
     this.sound('turn')
     this.changed()
-    await this.draw(HAND_SIZE)
+    this.queue = this.queue.then(() => this.draw(HAND_SIZE))
+    await this.queue
   }
 
   private async draw(count: number) {
     for (let i = 0; i < count && this.hand.length < MAX_HAND; i++) {
       if (!this.drawPile.length) {
         if (!this.discardPile.length) return
-        this.drawPile = shuffle(this.discardPile)
-        this.discardPile = []
+        await this.reshuffle()
       }
       const [card, ...rest] = this.drawPile
       this.drawPile = rest
@@ -177,6 +183,24 @@ export class Combat {
       this.changed()
       await wait(80)
     }
+  }
+
+  /** The graveyard goes back into the draw pile, card by card. */
+  private async reshuffle() {
+    await Promise.all(
+      shuffle(this.discardPile).map(async (card, i) => {
+        await wait(i * SHUFFLE_GAP)
+        this.discardPile = this.discardPile.filter((c) => c !== card)
+        this.shuffling = [...this.shuffling, card]
+        this.sound('shuffle')
+        this.changed()
+        await wait(SHUFFLE_FLIGHT)
+        this.shuffling = this.shuffling.filter((c) => c !== card)
+        this.drawPile = [...this.drawPile, card]
+        this.changed()
+      }),
+    )
+    await wait(120)
   }
 
   private async resolve(card: Card) {
@@ -245,15 +269,15 @@ export class Combat {
     if (this.isOver()) return
     if (this.hero.hp <= 0) {
       this.phase = 'lost'
-      await this.stage.die('hero')
       this.sound('lose')
+      await this.stage.die('hero')
       this.settled = true
       this.changed()
     } else if (!this.livingEnemies().length) {
       this.phase = 'won'
       await Promise.all(this.enemies.map((e) => this.stage.die(e.id)))
-      this.stage.celebrate()
       this.sound('win')
+      await this.stage.celebrate()
       this.onWon?.()
       this.settled = true
       this.changed()
