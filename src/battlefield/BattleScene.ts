@@ -72,8 +72,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   private buildHero() {
-    const hero = new Character(this, 'mage', 390, GROUND, 0.64, 120)
-    hero.joints.staffArm.setPosition(hero.joints.staffArm.x + 8, hero.joints.staffArm.y).setRotation(REST)
+    const hero = new Character(this, 'mage', 380, GROUND, 0.32, 120)
     this.tweens.add({ targets: hero.idle, scaleY: 1.018, scaleX: 0.993, duration: 1300, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     this.tweens.add({ targets: hero.joints.orb, scale: 1.14, duration: 900, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     hero.sway('cape', -0.03, 0.06, 1700)
@@ -85,12 +84,13 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   private buildJelly(x: number, y: number) {
-    const jelly = new Character(this, 'jellyfish', x, y, 0.68, 118)
-    this.tweens.add({ targets: jelly.idle, y: -26, duration: 1250, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    const jelly = new Character(this, 'jellyfish', x, y, 0.26, 132)
+    this.tweens.add({ targets: jelly.idle, y: -18, duration: 1250, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     this.tweens.add({ targets: jelly.shadow, scale: jelly.shadow.scale * 0.82, duration: 1250, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     // The bell squeezes as it floats up, like a real jellyfish.
     this.tweens.add({ targets: jelly.joints.bell, scaleX: 0.95, scaleY: 1.06, duration: 625, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    for (let i = 0; i < 6; i++) {
+    this.tweens.add({ targets: jelly.joints.skirt, scaleX: 1.03, scaleY: 0.94, duration: 625, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    for (let i = 0; i < 9; i++) {
       jelly.sway(`tentacle${i}`, -0.14, 0.14, 1000 + i * 90, i * 130)
       this.tweens.add({ targets: jelly.joints[`tentacle${i}`], scaleY: 1.12, duration: 1250, delay: 180, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     }
@@ -104,12 +104,12 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
   async start(enemyIds: string[]) {
     this.hero.reset()
-    this.hero.act.x = -700
+    this.hero.act.x = -450
     const landings = enemyIds.map((id, i) => {
       const foe = this.foe(id)
       foe.reset()
       this.setBurning(id, false)
-      foe.act.y = -900
+      foe.act.y = -610
       return this.tween({ targets: foe.act, y: 0, duration: 900, delay: 250 + i * 150, ease: 'Bounce.out' })
     })
     await Promise.all([this.tween({ targets: this.hero.act, x: 0, duration: 750, ease: 'Back.out' }), ...landings])
@@ -127,10 +127,10 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const foe = this.foe(enemyId)
     // In a combo, the next jab starts while the foe is still flying back.
     this.tweens.killTweensOf(foe.act)
-    const reach = (this.hero.x + 150 - foe.x) / foe.scale
-    await this.tween({ targets: foe.act, x: 34, scaleX: 1.16, scaleY: 0.82, duration: 230, ease: 'Quad.out' })
+    const reach = this.hero.x + 170 - foe.x
+    await this.tween({ targets: foe.act, x: 23, scaleX: 1.16, scaleY: 0.82, duration: 230, ease: 'Quad.out' })
     sfx('boing')
-    await this.tween({ targets: foe.act, x: reach, y: { from: 0, to: -36 }, scaleX: 0.88, scaleY: 1.14, rotation: -0.3, duration: 190, ease: 'Quad.in' })
+    await this.tween({ targets: foe.act, x: reach, y: { from: 0, to: -24 }, scaleX: 0.88, scaleY: 1.14, rotation: -0.3, duration: 190, ease: 'Quad.in' })
     this.tweens.add({ targets: foe.act, x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 420, ease: 'Back.out' })
   }
 
@@ -171,7 +171,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.chain({
       targets: unit.act,
       tweens: [
-        { x: push * (18 + dealt * 2), rotation: push * 0.12, scaleX: 0.88, scaleY: 1.1, duration: 80, ease: 'Quad.out' },
+        { x: push * (12 + dealt * 1.4), rotation: push * 0.12, scaleX: 0.88, scaleY: 1.1, duration: 80, ease: 'Quad.out' },
         { x: 0, rotation: 0, scaleX: 1, scaleY: 1, duration: 480, ease: 'Elastic.out' },
       ],
     })
@@ -204,7 +204,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     if (unitId === 'hero') {
       this.hero.setHurtFace(true)
       this.tweens.killTweensOf(this.hero.act)
-      await this.tween({ targets: this.hero.act, rotation: -1.45, x: -60, y: -20, scaleX: 1, scaleY: 1, duration: 700, ease: 'Bounce.out' })
+      await this.tween({ targets: this.hero.act, rotation: -1.45, x: -38, y: -13, scaleX: 1, scaleY: 1, duration: 700, ease: 'Bounce.out' })
       return
     }
     const foe = this.foe(unitId)
@@ -222,7 +222,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   celebrate() {
-    this.tweens.add({ targets: this.hero.act, y: -64, duration: 260, ease: 'Quad.out', yoyo: true, repeat: 3 })
+    this.tweens.add({ targets: this.hero.act, y: -42, duration: 260, ease: 'Quad.out', yoyo: true, repeat: 3 })
     this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.45, duration: 260, yoyo: true, hold: 1500 })
     this.burst('star', this.hero.jointPosition('orb'), 16, { speed: { min: 150, max: 380 }, gravityY: 500, scale: { start: 0.5, end: 0.1 }, lifespan: 1300 })
   }
@@ -323,8 +323,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
   private windUp(duration: number) {
     this.tweens.killTweensOf([this.hero.act, this.hero.joints.staffArm])
-    this.tweens.add({ targets: this.hero.joints.staffArm, rotation: REST - 0.42, duration, ease: 'Quad.out' })
-    return this.tween({ targets: this.hero.act, x: -14, y: 0, rotation: -0.06, scaleX: 1.04, scaleY: 0.95, duration, ease: 'Quad.out' })
+    this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.36, duration, ease: 'Quad.out' })
+    return this.tween({ targets: this.hero.act, x: -9, y: 0, rotation: -0.06, scaleX: 1.04, scaleY: 0.95, duration, ease: 'Quad.out' })
   }
 
   private thrust(swing = 0.3) {
@@ -332,14 +332,14 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.chain({
       targets: joints.staffArm,
       tweens: [
-        { rotation: REST + swing, duration: 90, ease: 'Quad.out' },
-        { rotation: REST, duration: 420, delay: 120, ease: 'Back.out' },
+        { rotation: swing, duration: 90, ease: 'Quad.out' },
+        { rotation: 0, duration: 420, delay: 120, ease: 'Back.out' },
       ],
     })
     this.tweens.chain({
       targets: act,
       tweens: [
-        { x: 26, rotation: 0.07, scaleX: 0.97, scaleY: 1.05, duration: 90, ease: 'Quad.out' },
+        { x: 17, rotation: 0.07, scaleX: 0.97, scaleY: 1.05, duration: 90, ease: 'Quad.out' },
         { x: 0, rotation: 0, scaleX: 1, scaleY: 1, duration: 380, delay: 90, ease: 'Back.out' },
       ],
     })
@@ -418,9 +418,6 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: label, alpha: 0, duration: 300, delay: 650, onComplete: () => label.destroy() })
   }
 }
-
-/** Resting angle of the staff arm. */
-const REST = 0.13
 
 function zigzag(from: Point, to: Point, steps: number, spread: number): Phaser.Math.Vector2[] {
   return Array.from({ length: steps + 1 }, (_, i) => {

@@ -4,16 +4,13 @@ import { mageArt } from '../art/mage'
 import { partSvg, type RigArt } from '../art/rig'
 import { scenery } from '../art/scenery'
 
-/** Pixels per drawing unit for character parts. */
-export const RIG_TEXTURE_SCALE = 1.25
-
 export const RIGS: Record<string, RigArt> = { mage: mageArt, jellyfish: jellyfishArt }
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */
 export async function drawTextures(): Promise<Map<string, HTMLCanvasElement>> {
   const sources = new Map<string, string>()
   for (const [name, art] of Object.entries(RIGS)) {
-    for (const part of art.parts) sources.set(`${name}.${part.name}`, partSvg(art, part, RIG_TEXTURE_SCALE))
+    for (const part of art.parts) sources.set(`${name}.${part.name}`, partSvg(art, part, art.textureScale))
   }
   for (const layer of scenery) sources.set(`scenery.${layer.name}`, layer.svg)
   for (const [name, source] of Object.entries(effects)) sources.set(name, source)

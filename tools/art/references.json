@@ -1,0 +1,9 @@
+{
+  "mage": {"file": "art-reference/concept.png", "crop": [295, 243, 285.714, 274.286], "view": [0, 0, 1000, 960]},
+  "jellyfish": {"file": "art-reference/concept.png", "crop": [818, 296, 230, 220], "view": [0, 0, 920, 880]},
+  "scenery": {"file": "art-reference/concept.png", "crop": [0, 0, 1344, 756], "view": [0, 0, 1280, 720]},
+  "piles": {"file": "art-reference/concept.png", "crops": {"deck": [12, 658, 92, 92], "discard": [1240, 660, 92, 92]}},
+  "vitals": {"file": "art-reference/concept.png", "crops": {"heart": [315, 186, 34, 34], "shield": [496, 180, 40, 44]}},
+  "status": {"file": "art-reference/concept.png", "crops": {"sword": [912, 203, 48, 48]}},
+  "fireball": {"file": "art-reference/concept.png", "crops": {"card": [394, 604, 124, 104]}}
+}

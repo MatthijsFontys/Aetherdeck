@@ -1,4 +1,5 @@
-import { gradient, radial, star, svg } from './rig'
+import { fireballArt } from './fireball'
+import { radial, star, svg } from './rig'
 
 /** Textures for spells and particles: name -> SVG. */
 export const effects: Record<string, string> = {
@@ -10,14 +11,7 @@ export const effects: Record<string, string> = {
   petal: svg('0 0 24 24', 36, 36, '', '<path d="M4 20 Q2 6 20 4 Q22 18 4 20Z" fill="#ffc4dc" stroke="#f29cc0" stroke-width="1.5"/>'),
   flame: svg('0 0 48 48', 72, 72, '', '<path d="M25 3 C28 14 41 18 40 31 C39 41 32 45 24 45 C15 45 8 40 8 30 C8 22 14 20 15 12 C20 15 21 19 21 22 C25 17 26 11 25 3Z" fill="#ff6b2c" stroke="#b5351d" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 22 C27 28 33 30 32 36 C31 41 28 42 24 42 C19 42 16 39 17 34 C18 30 21 31 25 22Z" fill="#ffd24a"/>'),
   ring: svg('0 0 200 200', 300, 300, '', '<circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="12"/>'),
-  fireball: svg(
-    '0 0 150 100', 225, 150,
-    radial('halo', [[0, '#ffd35a', 0.9], [0.5, '#ff8a2b', 0.45], [1, '#ff6a1b', 0]]) + gradient('f', [[0, '#ff5a2a'], [1, '#ff9a2e']], 'h'),
-    `<circle cx="100" cy="50" r="50" fill="url(#halo)"/>
-     <path d="M10 44 Q34 44 48 32 Q40 22 24 20 Q60 10 86 20 Q126 14 132 50 Q126 86 90 82 Q62 90 30 80 Q46 76 50 66 Q34 66 16 60 Q32 56 36 50 Q24 48 10 44Z" fill="url(#f)" stroke="#a82a1c" stroke-width="4" stroke-linejoin="round"/>
-     <path d="M54 48 Q74 28 98 32 Q120 36 120 52 Q116 70 94 70 Q74 72 60 60 Q68 58 70 54 Q62 52 54 48Z" fill="#ffc93f"/>
-     <circle cx="100" cy="51" r="12" fill="#fffbe0"/>`,
-  ),
+  fireball: fireballArt.projectile,
   arcane: svg(
     '0 0 90 90', 135, 135,
     radial('halo', [[0, '#e9b6ff', 1], [0.4, '#b45cff', 0.6], [1, '#8a3dff', 0]]),

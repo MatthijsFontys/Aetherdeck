@@ -2,4 +2,8 @@ node_modules
 dist
 *.local
 CLAUDE.local.md
-.claude/
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/svg-artist.md
+art-checks

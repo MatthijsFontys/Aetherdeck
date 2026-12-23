@@ -1,4 +1,5 @@
 import { zzfx, ZZFX } from 'zzfx'
+import { storedVolume } from './volume'
 
 // ZzFX: volume, randomness, frequency, attack, sustain, release, shape, shapeCurve, slide,
 // deltaSlide, pitchJump, pitchJumpTime, repeatTime, noise, modulation, bitCrush, delay,
@@ -27,18 +28,22 @@ const SOUNDS = {
 
 export type SfxName = keyof typeof SOUNDS
 
-let muted = localStorage.getItem('muted') === 'yes'
+/** Loudness at 100%. */
+const LOUDEST = 0.6
 
-export const isMuted = () => muted
+const stored = storedVolume('sfx-volume', 0.5)
+ZZFX.volume = stored.get() * LOUDEST
 
-export function setMuted(value: boolean) {
-  muted = value
-  localStorage.setItem('muted', value ? 'yes' : 'no')
+export const getSfxVolume = stored.get
+
+export function setSfxVolume(value: number) {
+  stored.set(value)
+  ZZFX.volume = value * LOUDEST
 }
 
 export function sfx(name: SfxName) {
   // Browsers keep audio off until the first click or key press.
-  if (!muted && ZZFX.audioContext.state === 'running') zzfx(...SOUNDS[name])
+  if (stored.get() && ZZFX.audioContext.state === 'running') zzfx(...SOUNDS[name])
 }
 
 const unlock = () => void ZZFX.audioContext.resume()

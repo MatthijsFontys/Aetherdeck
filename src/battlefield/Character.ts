@@ -1,12 +1,13 @@
 import Phaser from 'phaser'
-import { RIG_TEXTURE_SCALE, RIGS } from './textures'
+import { RIGS } from './textures'
 
 type Container = Phaser.GameObjects.Container
 
 /**
  * A character built from SVG parts. Movement is split over nested containers so tweens never fight:
  * `root` is the place on the stage, `act` is for attacks and hits, `idle` is for breathing and
- * floating, and `joints` are the separate body parts.
+ * floating, and `joints` are the separate body parts. `root`, `act` and `idle` move in stage units;
+ * only the joints are scaled, so it does not matter how large the art was drawn.
  */
 export class Character {
   readonly root: Container
@@ -22,7 +23,7 @@ export class Character {
     rigName: string,
     readonly x: number,
     readonly y: number,
-    readonly scale: number,
+    scale: number,
     /** Middle of the body, measured up from the ground. */
     private middle: number,
   ) {
@@ -30,7 +31,9 @@ export class Character {
     this.shadow = scene.add.image(x, y, 'shadow').setDisplaySize(190, 34)
     this.idle = scene.add.container()
     this.act = scene.add.container(0, 0, [this.idle])
-    this.root = scene.add.container(x, y, [this.act]).setScale(scale)
+    this.root = scene.add.container(x, y, [this.act])
+    const body = scene.add.container().setScale(scale)
+    this.idle.add(body)
 
     const pivots: Record<string, [number, number]> = {}
     for (const part of art.parts) {
@@ -39,9 +42,9 @@ export class Character {
       const image = scene.add
         .image(part.box[0] - px, part.box[1] - py, `${rigName}.${part.name}`)
         .setOrigin(0)
-        .setScale(1 / RIG_TEXTURE_SCALE)
+        .setScale(1 / art.textureScale)
       const joint = scene.add.container(px - ox, py - oy, [image]).setVisible(!part.hidden)
-      ;(part.parent ? this.joints[part.parent] : this.idle).add(joint)
+      ;(part.parent ? this.joints[part.parent] : body).add(joint)
       pivots[part.name] = part.pivot
       this.joints[part.name] = joint
       this.images.push(image)
@@ -49,7 +52,7 @@ export class Character {
   }
 
   get center() {
-    return { x: this.root.x + this.act.x * this.scale, y: this.root.y + this.act.y * this.scale - this.middle }
+    return { x: this.root.x + this.act.x, y: this.root.y + this.act.y - this.middle }
   }
 
   /** Stage position of a joint, for example the orb on the staff. */

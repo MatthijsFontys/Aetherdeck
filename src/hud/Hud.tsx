@@ -1,16 +1,19 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { icons } from '../art/hud'
 import type { Combat, Enemy, Unit } from '../combat/combat'
-import { isMuted, setMuted } from '../sfx'
+import { sfx } from '../sfx'
 import { Hand } from './Hand'
+import { PileView, type PileKind } from './PileView'
+import { Settings } from './Settings'
 
-/** Where the bars float, in stage units. */
-const HERO_SPOT = { left: 390, top: 158 }
-const ENEMY_SPOTS = [{ left: 890, top: 226 }]
+/** Where the bars float, in stage units. High enough to fit the status icons above the character. */
+const HERO_SPOT = { left: 385, top: 140 }
+const ENEMY_SPOTS = [{ left: 890, top: 206 }]
 
 export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => void }) {
   useSyncExternalStore(combat.subscribe, () => combat.version)
-  const [muted, setMutedState] = useState(isMuted)
+  const [open, setOpen] = useState<PileKind | 'settings' | null>(null)
+  const close = () => setOpen(null)
   const { phase } = combat
   const myTurn = phase === 'player'
   const stuck = myTurn && !combat.hand.some((c) => combat.canPlay(c))
@@ -18,17 +21,26 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat) return
+      if (open) {
+        if (e.key === 'Escape') setOpen(null)
+        return
+      }
       if (e.key.toLowerCase() === 'e') void combat.endTurn()
       const card = combat.hand[Number(e.key) - 1]
       if (card) combat.play(card)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [combat])
+  }, [combat, open])
 
-  const toggleSound = () => {
-    setMuted(!muted)
-    setMutedState(!muted)
+  const show = (what: PileKind | 'settings') => {
+    sfx('draw')
+    setOpen(what)
+  }
+
+  const restart = () => {
+    close() // a pile may still be open from when the fight ended
+    onRestart()
   }
 
   return (
@@ -36,8 +48,8 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
       <header className="topbar">
         <span className="place">Sunny Meadow</span>
         <span className="turn">Turn {Math.max(1, combat.turn)}</span>
-        <button className="sound" onClick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
-          <img src={muted ? icons.soundOff : icons.soundOn} alt="" />
+        <button className="gear" onClick={() => show('settings')} aria-label="Settings">
+          <img src={icons.gear} alt="" />
         </button>
       </header>
 
@@ -57,8 +69,8 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
       <button className={`end-turn ${stuck ? 'ready' : ''}`} disabled={!myTurn} onClick={() => void combat.endTurn()}>
         End turn
       </button>
-      <Pile kind="deck" count={combat.drawPile.length} tip="Draw pile" />
-      <Pile kind="discard" count={combat.discardPile.length} tip="Discard pile" />
+      <Pile kind="deck" count={combat.drawPile.length} tip="Draw pile" onOpen={show} />
+      <Pile kind="discard" count={combat.discardPile.length} tip="Graveyard" onOpen={show} />
 
       <Hand combat={combat} />
 
@@ -67,21 +79,29 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
           {myTurn ? 'Your turn' : 'Enemy turn'}
         </div>
       )}
-      <EndScreen combat={combat} onRestart={onRestart} />
+      {open && open !== 'settings' && !combat.settled && <PileView combat={combat} kind={open} onClose={close} />}
+      <EndScreen combat={combat} onRestart={restart} />
+      {open === 'settings' && <Settings onClose={close} />}
     </>
   )
 }
 
 function Vitals({ unit, style, side, children }: { unit: Unit; style: CSSProperties; side: 'hero' | 'enemy'; children?: React.ReactNode }) {
-  const width = `${(unit.hp / unit.maxHp) * 100}%`
+  // Starts at the edge of the heart, so the last few health points stay visible.
+  const width = unit.hp > 0 ? `calc(9px + (100% - 11px) * ${unit.hp / unit.maxHp})` : '0%'
   return (
     <div className={`vitals ${side}`} style={style}>
       {children}
       <div className="bar-row">
         <img className="heart" src={icons.heart} alt="" />
         <div className="bar">
-          <div className="lag" style={{ width }} />
-          <div className="fill" style={{ width }} />
+          <div className="track">
+            <div className="lag" style={{ width }} />
+            <div className="fill" style={{ width }}>
+              <img src={icons[`${side}Fill` as const]} alt="" />
+            </div>
+          </div>
+          <img className="frame" src={icons[`${side}Frame` as const]} alt="" />
           <span>
             {unit.hp}/{unit.maxHp}
           </span>
@@ -129,12 +149,12 @@ function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   )
 }
 
-function Pile({ kind, count, tip }: { kind: 'deck' | 'discard'; count: number; tip: string }) {
+function Pile({ kind, count, tip, onOpen }: { kind: PileKind; count: number; tip: string; onOpen: (kind: PileKind) => void }) {
   return (
-    <div className={`pile ${kind}`} data-tip={tip}>
-      <img src={icons[kind]} alt={tip} />
+    <button className={`pile ${kind}`} data-tip={tip} aria-label={`${tip}: ${count} cards`} onClick={() => onOpen(kind)}>
+      <img src={icons[kind]} alt="" />
       <span>{count}</span>
-    </div>
+    </button>
   )
 }
 

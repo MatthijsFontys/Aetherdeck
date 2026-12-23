@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { cardArt } from '../art/hud'
+import { cardArt } from '../art/cards'
 import type { Card, Combat } from '../combat/combat'
 import { sfx } from '../sfx'
 
@@ -103,7 +103,7 @@ export function Hand({ combat }: { combat: Combat }) {
   )
 }
 
-function CardFace({ card: { def }, className }: { card: Card; className: string }) {
+export function CardFace({ card: { def }, className }: { card: Card; className: string }) {
   return (
     <div className={`card ${def.id} ${className}`}>
       <div className="cost">{def.cost}</div>

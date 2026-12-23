@@ -16,6 +16,8 @@ export interface Part {
 }
 
 export interface RigArt {
+  /** Texture pixels per drawing unit. Detailed characters are drawn larger, so they need fewer. */
+  textureScale: number
   /** Where the feet touch the ground. */
   origin: [number, number]
   defs: string
@@ -50,3 +52,32 @@ export function star(cx: number, cy: number, r: number, attrs: string): string {
   })
   return `<polygon points="${pts.join(' ')}" ${attrs}/>`
 }
+
+// ---------------------------------------------------------------- richer shading
+
+let clips = 0
+
+/** A closed shape with shading painted inside it and a thin outline on top. */
+export function shaded(d: string, fill: string, ink: string, inside = '', width = 5): string {
+  const id = `c${clips++}`
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${inside}</g><path d="${d}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linejoin="round"/>`
+}
+
+/** Curved stroke that is thick in the middle and pointed at both ends, like a pen line. */
+export function nib(from: [number, number], bend: [number, number], to: [number, number], width: number, color: string, opacity = 1): string {
+  const dx = to[0] - from[0]
+  const dy = to[1] - from[1]
+  const len = Math.hypot(dx, dy) || 1
+  const nx = (-dy / len) * width
+  const ny = (dx / len) * width
+  const n = (v: number) => v.toFixed(1)
+  return `<path d="M${from} Q${n(bend[0] + nx)} ${n(bend[1] + ny)} ${to} Q${n(bend[0] - nx)} ${n(bend[1] - ny)} ${from}Z" fill="${color}" opacity="${opacity}"/>`
+}
+
+/** Shadow or light patch. Soft patches need the `soft` filter from `softFilter`. */
+export function patch(d: string, color: string, opacity: number, soft = false): string {
+  return `<path d="${d}" fill="${color}" opacity="${opacity}"${soft ? ' filter="url(#soft)"' : ''}/>`
+}
+
+export const softFilter = (blur: number) =>
+  `<filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${blur}"/></filter>`

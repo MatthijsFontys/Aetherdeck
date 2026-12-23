@@ -5,9 +5,11 @@ import Phaser from 'phaser'
 import { createRoot } from 'react-dom/client'
 import { BattleScene, PIXELS, STAGE_H, STAGE_W } from './battlefield/BattleScene'
 import { drawTextures } from './battlefield/textures'
+import meadowMusic from './audio/fairy-adventure.ogg'
 import { Combat } from './combat/combat'
 import { ENEMIES } from './combat/enemies'
 import { Hud } from './hud/Hud'
+import { playMusic } from './music'
 import { sfx } from './sfx'
 
 const stage = document.getElementById('stage')!
@@ -41,6 +43,7 @@ async function boot() {
   const begin = () => void combat.start([ENEMIES.jellyfish])
   begin()
   createRoot(document.getElementById('hud')!).render(<Hud combat={combat} onRestart={begin} />)
+  void playMusic(meadowMusic) // loads in the background, so the fight does not wait for it
   if (import.meta.env.DEV) Object.assign(window, { combat })
 }
 
