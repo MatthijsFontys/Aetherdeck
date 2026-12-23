@@ -1,0 +1,43 @@
+/* The game fills one screen and can't be selected. This is a page to read, so undo that. */
+html { scroll-behavior: smooth; }
+body { height: auto; overflow: auto; user-select: text; background: #f6ecd8; color: #3d2747; font: 600 16px/1.5 'Nunito', sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 28px 80px; }
+main h1 { margin: 0; font: 40px/1.1 var(--display); }
+main > header p { margin: 8px 0 18px; }
+main nav { display: flex; flex-wrap: wrap; gap: 8px; }
+main nav a { padding: 5px 14px; border-radius: 8px; background: #e6d6b8; color: inherit; font-weight: 800; text-decoration: none; }
+main nav a:hover { filter: brightness(0.95); }
+main nav a:focus-visible { outline: 3px solid #8a68de; outline-offset: 2px; }
+main nav .fire { background: #a93a31; color: #fff; }
+main nav .storm { background: #97600f; color: #fff; }
+main nav .ward { background: #2b6da6; color: #fff; }
+main nav .arcane { background: #6f41a0; color: #fff; }
+
+section { margin-top: 48px; scroll-margin-top: 16px; }
+section h2 { margin: 0; font: 30px/1.1 var(--display); }
+h2.fire { color: #a93a31; }
+h2.storm { color: #97600f; }
+h2.ward { color: #2b6da6; }
+h2.arcane { color: #6f41a0; }
+.lead { margin: 4px 0 24px; font-size: 18px; }
+
+.design-cards, .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 34px 32px; }
+.design-cards article { display: flex; gap: 26px; }
+.slot { flex: none; width: 152px; height: 212px; margin: 10px 0 0 12px; color: #fff; font: 800 14px 'Nunito', sans-serif; }
+article p { margin: 8px 0 0; }
+article.dropped { opacity: 0.6; }
+.slot p { margin: 0; }
+.with { color: #75597f; font-size: 15px; }
+.open { padding: 7px 11px; border-radius: 8px; background: #ffe3a3; font-size: 15px; line-height: 1.4; }
+.tag { display: inline-block; padding: 1px 10px; border-radius: 7px; font-size: 14px; font-weight: 800; background: #dccfe6; color: #51376a; }
+.tag.game { background: #cfe5c0; color: #2d5522; }
+.tag.dropped { background: #ddd2c3; color: #5b4b3e; }
+
+.rows { gap: 26px 32px; }
+.rows article { display: flex; gap: 18px; align-items: flex-start; }
+.rows img, .rows i { flex: none; width: 88px; }
+.rows i { height: 88px; display: grid; place-items: center; border: 3px dashed #c9b48f; border-radius: 14px; font: 36px var(--display); color: #b09a74; }
+.rows h3 { display: inline-block; margin: 0 10px 0 0; font: 21px/1.2 var(--display); }
+.next { margin-top: 32px !important; }
+ol, ul { margin: 14px 0 0; padding-left: 24px; }
+li { margin-top: 8px; }

@@ -3,6 +3,7 @@ import { cardFrames } from '../art/card-frame'
 import { cardArt } from '../art/cards'
 import { uri } from '../art/icon'
 import { titleArt } from '../art/title'
+import type { CardDef } from '../combat/cards'
 import { SHUFFLE_FLIGHT, type Card, type Combat } from '../combat/combat'
 import { sfx } from '../sfx'
 
@@ -114,18 +115,26 @@ export function Hand({ combat }: { combat: Combat }) {
 }
 
 export function CardFace({ card: { def }, className }: { card: Card; className: string }) {
-  const frame = cardFrames[def.school]
+  return <CardLook look={def} art={cardArt[def.id]} className={className} />
+}
+
+/** Only what you can see of a card. The design page uses it for cards that do not exist yet. */
+export function CardLook({ look, art, className }: { look: Pick<CardDef, 'school' | 'name' | 'cost' | 'text'>; art: string; className: string }) {
+  const frame = cardFrames[look.school]
   return (
-    <div className={`card ${def.school} ${className}`}>
+    <div className={`card ${look.school} ${className}`}>
       <img className="frame" src={frame.back} alt="" draggable={false} />
-      <img className="art" src={cardArt[def.id]} alt="" draggable={false} />
+      <img className="art" src={art} alt="" draggable={false} />
       <img className="frame" src={frame.front} alt="" draggable={false} />
-      <CardName name={def.name} />
-      <div className="cost">{def.cost}</div>
-      <p>{def.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
+      <CardName name={look.name} />
+      <div className="cost">{look.cost}</div>
+      <p>{look.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
     </div>
   )
 }
+
+/** Rough width of a name in letters. An I is narrow and an M is wide, and that matters on a ribbon this small. */
+const nameWidth = (name: string) => [...name.toUpperCase()].reduce((sum, c) => sum + (' I!'.includes(c) ? 0.45 : 'MW'.includes(c) ? 1.3 : 1), 0)
 
 /** The name follows the curve of the ribbon. Long names get smaller, so they always fit. */
 function CardName({ name }: { name: string }) {
@@ -133,7 +142,7 @@ function CardName({ name }: { name: string }) {
   return (
     <svg className="name" viewBox="0 0 152 44" role="img" aria-label={name}>
       <path id={curve} d="M29 26.500 Q84 19 141 27.500" fill="none" />
-      <text fontSize={Math.min(16, 200 / name.length)} textAnchor="middle">
+      <text fontSize={Math.min(16, 168 / nameWidth(name))} textAnchor="middle">
         <textPath href={`#${curve}`} startOffset="50%">
           {name.toUpperCase()}
         </textPath>
