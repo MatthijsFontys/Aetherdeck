@@ -1,9 +1,10 @@
 import Phaser from 'phaser'
 import { scenery } from '../art/scenery'
 import type { SpellId } from '../combat/cards'
-import type { Hit, Stage } from '../combat/combat'
+import type { Enemy, Hit, Stage } from '../combat/combat'
 import { sfx } from '../sfx'
 import { Character } from './Character'
+import { LOOKS, type Look } from './foes'
 import { bringMageToLife } from './mage'
 import { SPELLS, zap } from './spells'
 
@@ -23,8 +24,16 @@ export class BattleScene extends Phaser.Scene implements Stage {
   /** The beaten mage on one knee. Takes the place of the hero when he loses. */
   private kneeling!: Character
   private staffHeight = 0
-  private foes = new Map<string, Character>()
+  /** The enemies in this fight, by id. */
+  private foes = new Map<string, { character: Character; look: Look }>()
+  /** Every character that was ever needed, so the next fight can use it again. */
+  private wardrobe = new Map<string, Character>()
   private flames = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>()
+  /** Lies on the grass under the enemy you aim at. */
+  private aimRing!: Phaser.GameObjects.Ellipse
+  private hoverRing!: Phaser.GameObjects.Ellipse
+  private hovered?: Character
+  private sign!: Phaser.GameObjects.Image
   private flashScreen!: Phaser.GameObjects.Rectangle
 
   constructor() {
@@ -35,12 +44,20 @@ export class BattleScene extends Phaser.Scene implements Stage {
   create() {
     this.cameras.main.setZoom(PIXELS).centerOn(STAGE_W / 2, STAGE_H / 2)
     this.buildScenery()
+    // Made before the characters, so it is drawn behind them.
+    this.hoverRing = this.add.ellipse(0, GROUND, 100, 20, 0xffffff, 0.35).setStrokeStyle(4, 0xffffff).setVisible(false)
+    this.aimRing = this.add.ellipse(0, GROUND, 100, 20, 0xfff3a8, 0.5).setStrokeStyle(5, 0xffa826).setVisible(false)
+    this.tweens.add({ targets: this.aimRing, alpha: 0.75, duration: 800, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     this.hero = this.buildHero()
     this.kneeling = this.buildKneelingHero()
     this.staffHeight = this.hero.joints.staffArm.y
-    this.foes.set('enemy0', this.buildJelly(890, GROUND))
     this.flashScreen = this.add.rectangle(STAGE_W / 2, STAGE_H / 2, STAGE_W + 100, STAGE_H + 100, 0xffffff).setAlpha(0).setDepth(90)
     this.markReady()
+  }
+
+  update() {
+    // Shadows follow a foe that walks or jumps up to the mage.
+    for (const { character } of this.foes.values()) character.shadow.x = character.x + character.act.x
   }
 
   // ---------------------------------------------------------------- building
@@ -57,6 +74,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
         .setDepth(front ? 60 : 0)
       const loop = (props: Partial<TweenConfig>) =>
         this.tweens.add({ targets: image, ease: 'Sine.inOut', yoyo: true, repeat: -1, ...props } as TweenConfig)
+      if (name === 'sign') this.sign = image
       if (name.startsWith('cloud')) loop({ x: image.x + 70, duration: 24000 })
       if (name.startsWith('tree')) loop({ rotation: { from: -0.008, to: 0.012 }, duration: 3800 + (x < 0 ? 0 : 500) })
       if (name.startsWith('bush')) loop({ scaleY: image.scaleY * 1.025, duration: 2400 + Math.abs(x) * 0.5 })
@@ -92,65 +110,98 @@ export class BattleScene extends Phaser.Scene implements Stage {
     return mage
   }
 
-  private buildJelly(x: number, y: number) {
-    const jelly = new Character(this, 'jellyfish', x, y, 0.238, 144)
-    const float = (part: string, props: Partial<TweenConfig>) =>
-      this.tweens.add({ targets: jelly.joints[part], ease: 'Sine.inOut', yoyo: true, repeat: -1, ...props } as TweenConfig)
-    jelly.shadow.setDisplaySize(136, 24)
-    this.tweens.add({ targets: jelly.idle, y: -12, duration: 1700, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.tweens.add({ targets: jelly.shadow, scaleX: jelly.shadow.scaleX * 0.86, scaleY: jelly.shadow.scaleY * 0.86, duration: 1700, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    // The bell squeezes as it floats up, like a real jellyfish.
-    float('bell', { scaleX: 0.965, scaleY: 1.04, duration: 850 })
-    float('skirt', { scaleX: 1.03, scaleY: 0.95, duration: 850 })
-    float('aura', { scale: 1.04, alpha: 0.75, duration: 1700 })
-    for (let i = 0; i < 9; i++) {
-      jelly.sway(`tentacle${i}`, -0.1, 0.1, 1400 + i * 110, i * 160)
-      float(`tentacle${i}`, { scaleY: 1.08, duration: 1700, delay: 220 })
+  /** Puts the right character on the place of this enemy. */
+  private enter({ id, def, x }: Enemy) {
+    const look: Look = LOOKS[def.look]
+    const key = `${id}.${def.look}`
+    let character = this.wardrobe.get(key)
+    if (!character) {
+      character = new Character(this, look.rig, x, GROUND, look.scale, look.middle)
+      character.shadow.setDisplaySize(look.width * 0.9, 24)
+      look.live(this, character)
+      character.blink()
+      this.wardrobe.set(key, character)
     }
-    jelly.sway('antennaL', -0.09, 0.07, 1600)
-    jelly.sway('antennaR', -0.07, 0.09, 1800, 200)
-    // The wind around it drifts at its own pace.
-    float('swirlL', { x: '-=30', alpha: 0.45, duration: 2600 })
-    float('swirlR', { x: '+=34', alpha: 0.45, duration: 3000, delay: 500 })
-    float('wispL', { x: '-=22', y: '-=10', duration: 2900 })
-    float('wispR', { x: '+=26', y: '-=12', duration: 3300, delay: 300 })
-    float('sparkL', { scale: 0.6, alpha: 0.5, duration: 1300 })
-    float('sparkR', { scale: 0.7, alpha: 0.6, duration: 1600, delay: 700 })
-    jelly.blink()
-    return jelly
+    this.foes.get(id)?.character.show(false)
+    this.foes.set(id, { character, look })
+    character.moveTo(x)
+    character.reset()
+    // The signpost makes room for a foe that stands in front of it.
+    if (x < this.sign.x + this.sign.displayWidth / 2) this.tweens.add({ targets: this.sign, alpha: 0, duration: 300 })
+    this.setBurning(id, false)
+    return character
   }
 
   // ---------------------------------------------------------------- called by the combat rules
 
-  async start(enemyIds: string[]) {
+  async start(enemies: Enemy[]) {
     this.kneeling.show(false)
     this.hero.reset()
     this.tweens.killTweensOf(this.hero.joints.staffArm)
     this.hero.joints.staffArm.setRotation(0).setY(this.staffHeight) // still raised after a win
     this.hero.act.x = -450
-    const landings = enemyIds.map((id, i) => {
-      const foe = this.foe(id)
-      foe.reset()
-      this.setBurning(id, false)
-      foe.act.y = -610
-      return this.tween({ targets: foe.act, y: 0, duration: 900, delay: 250 + i * 150, ease: 'Bounce.out' })
-    })
+    for (const id of this.foes.keys()) this.setBurning(id, false)
+    for (const { character } of this.foes.values()) character.show(false)
+    this.foes.clear()
+    this.tweens.killTweensOf(this.sign)
+    this.sign.setAlpha(1)
+    const landings = enemies.map((enemy, i) => this.land(this.enter(enemy), 250 + i * 150))
     await Promise.all([this.tween({ targets: this.hero.act, x: 0, duration: 750, ease: 'Back.out' }), ...landings])
+  }
+
+  private land(foe: Character, delay: number) {
+    foe.act.y = -610
+    return this.tween({ targets: foe.act, y: 0, duration: 900, delay, ease: 'Bounce.out' })
+  }
+
+  async arrive(enemy: Enemy) {
+    const foe = this.enter(enemy)
+    sfx('puff')
+    await this.land(foe, Phaser.Math.Between(0, 160))
   }
 
   cast(spell: SpellId, targetIds: string[], damage: number) {
     return SPELLS[spell](this, targetIds.map((id) => this.foe(id)), damage)
   }
 
+  aim(enemyId: string | null) {
+    this.circle(this.aimRing, enemyId)
+  }
+
+  hover(enemyId: string | null) {
+    this.circle(this.hoverRing, enemyId)
+    const grow = (foe: Character | undefined, scale: number) => {
+      if (!foe) return
+      this.tweens.killTweensOf(foe.root) // only hovering moves the root, so this stops nothing else
+      this.tweens.add({ targets: foe.root, scale, duration: 130, ease: 'Quad.out' })
+    }
+    grow(this.hovered, 1)
+    this.hovered = enemyId ? this.foes.get(enemyId)?.character : undefined
+    grow(this.hovered, 1.07)
+  }
+
+  /** Lays a ring on the grass around the feet of a foe. */
+  private circle(ring: Phaser.GameObjects.Ellipse, enemyId: string | null) {
+    const foe = enemyId && this.foes.get(enemyId)
+    if (!foe) return void ring.setVisible(false)
+    const width = 40 + foe.look.width * 0.85
+    ring.setSize(width, width * 0.24).setPosition(foe.character.x, GROUND).setVisible(true)
+  }
+
   async attack(enemyId: string) {
-    const foe = this.foe(enemyId)
+    const { character, look } = this.foes.get(enemyId)!
     // In a combo, the next jab starts while the foe is still flying back.
-    this.tweens.killTweensOf(foe.act)
-    const reach = this.hero.x + 170 - foe.x
-    await this.tween({ targets: foe.act, x: 23, scaleX: 1.16, scaleY: 0.82, duration: 230, ease: 'Quad.out' })
-    sfx('boing')
-    await this.tween({ targets: foe.act, x: reach, y: { from: 0, to: -24 }, scaleX: 0.88, scaleY: 1.14, rotation: -0.3, duration: 190, ease: 'Quad.in' })
-    this.tweens.add({ targets: foe.act, x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 420, ease: 'Back.out' })
+    this.tweens.killTweensOf(character.act)
+    await look.attack(this, character)
+  }
+
+  async guard(enemyId: string) {
+    const foe = this.foe(enemyId)
+    sfx('shield')
+    this.ring(foe.center, 0xbfe6ff, 1.6)
+    this.burst('spark', foe.center, 12, { tint: 0xbfe6ff, speed: { min: 60, max: 220 }, lifespan: 700 })
+    await this.tween({ targets: foe.act, scaleX: 1.07, scaleY: 0.92, duration: 190, ease: 'Quad.out' })
+    await this.tween({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 380, ease: 'Back.out' })
   }
 
   async puff(enemyId: string) {
@@ -210,10 +261,9 @@ export class BattleScene extends Phaser.Scene implements Stage {
   setBurning(unitId: string, burning: boolean) {
     let fire = this.flames.get(unitId)
     if (!fire) {
-      const { x, y } = this.foe(unitId)
       // Only a hint: the burn icon already tells the story.
       fire = this.add
-        .particles(x, y - 70, 'flame', {
+        .particles(0, 0, 'flame', {
           x: { min: -74, max: 74 },
           y: { min: -20, max: 24 },
           speedY: { min: -45, max: -25 },
@@ -227,24 +277,26 @@ export class BattleScene extends Phaser.Scene implements Stage {
         .setDepth(40)
       this.flames.set(unitId, fire)
     }
-    if (burning) fire.start()
-    else fire.stop()
+    if (!burning) return void fire.stop()
+    const { character, look } = this.foes.get(unitId)!
+    fire.setPosition(character.x, GROUND - Math.min(70, look.height * 0.3)).setScale(look.width / 150)
+    fire.start()
   }
 
   async die(unitId: string) {
     if (unitId === 'hero') return this.fallToOneKnee()
-    const foe = this.foe(unitId)
+    const { character: foe, look } = this.foes.get(unitId)!
+    const { texture, tint } = look.remains
+    const size = Math.min(1, look.height / 236)
     this.setBurning(unitId, false)
     this.tweens.killTweensOf(foe.act)
     foe.setFace('hurt')
     await this.tween({ targets: foe.act, scaleX: 1.35, scaleY: 1.35, rotation: 0.2, duration: 420, ease: 'Back.in' })
     sfx('pop')
-    foe.root.setVisible(false)
-    foe.shadow.setVisible(false)
-    this.ring(foe.center, 0xffffff, 1.9)
-    this.burst('bubble', foe.center, 26, { speed: { min: 80, max: 420 }, gravityY: -60, scale: { start: 0.8, end: 0.1 }, lifespan: 1300 })
+    foe.show(false)
+    this.ring(foe.center, 0xffffff, 1.9 * size)
+    this.burst(texture, foe.center, Math.round(26 * size), { tint: tint ?? 0xffffff, speed: { min: 80, max: 420 }, gravityY: -60, scale: { start: 0.8, end: 0.1 }, lifespan: 1300 })
     this.burst('star', foe.center, 12, { speed: { min: 160, max: 420 }, gravityY: 700, scale: { start: 0.55, end: 0.2 }, lifespan: 1200, rotate: { start: 0, end: 360 } })
-    await this.pause(500)
   }
 
   /** The staff goes down, the crystal goes out and the mage bows his head. */
@@ -341,7 +393,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   private foe(id: string): Character {
     const foe = this.foes.get(id)
     if (!foe) throw new Error(`No character on the battlefield for "${id}"`)
-    return foe
+    return foe.character
   }
 
   tween(config: TweenConfig): Promise<void> {

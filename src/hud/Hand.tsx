@@ -106,7 +106,7 @@ export function Hand({ combat }: { combat: Combat }) {
             onPointerCancel={() => setDrag(null)}
           >
             {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
-            <CardFace def={card.def} now={zone === 'hand' || zone === 'drag' ? combat.damageNow(card) : null} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
+            <CardFace def={card.def} cost={combat.costOf(card)} now={zone === 'hand' || zone === 'drag' ? combat.damageNow(card) : null} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
           </div>
         )
       })}
@@ -122,9 +122,11 @@ interface CardFaceProps {
   fallbackArt?: string
   /** Damage it would do now, for cards where that changes. */
   now?: number | null
+  /** What it costs now, if that is not the normal cost. */
+  cost?: number
 }
 
-export function CardFace({ def: look, className = '', fallbackArt, now = null }: CardFaceProps) {
+export function CardFace({ def: look, className = '', fallbackArt, now = null, cost = look.cost }: CardFaceProps) {
   const frame = cardFrames[look.school]
   return (
     <div className={`card ${look.school} ${className}`}>
@@ -132,8 +134,8 @@ export function CardFace({ def: look, className = '', fallbackArt, now = null }:
       <img className="art" src={cardArt(look.name) ?? fallbackArt} alt="" decoding="sync" draggable={false} />
       <img className="frame" src={frame.front} alt="" draggable={false} />
       <CardName name={look.name} />
-      <div className="cost">{look.cost}</div>
-      <p>{look.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
+      <div className={`cost ${cost < look.cost ? 'cheaper' : cost > look.cost ? 'dearer' : ''}`}>{cost}</div>
+      <p className={look.text.length > 64 ? 'long' : ''}>{look.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
       {now !== null && (
         <span className="now" aria-label={`${now} damage now`}>
           {now}

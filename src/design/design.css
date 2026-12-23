@@ -36,6 +36,7 @@ article.dropped { opacity: 0.6; }
 .rows { gap: 26px 32px; }
 .rows article { display: flex; gap: 18px; align-items: flex-start; }
 .rows img, .rows i { flex: none; width: 88px; }
+.rows img + img { margin-left: -66px; } /* a group */
 .rows i { height: 88px; display: grid; place-items: center; border: 3px dashed #c9b48f; border-radius: 14px; font: 36px var(--display); color: #b09a74; }
 .rows h3 { display: inline-block; margin: 0 10px 0 0; font: 21px/1.2 var(--display); }
 .next { margin-top: 32px !important; }

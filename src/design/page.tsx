@@ -6,8 +6,8 @@ import '../style.css'
 import './design.css'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { enemyPictures } from '../art/enemy-pictures'
 import { uri } from '../art/icon'
-import { jellyfishArt } from '../art/jellyfish'
 import { mapIcons } from '../art/map-icons'
 import { radial, svg } from '../art/rig'
 import { CARDS, STARTER_DECK, type School } from '../combat/cards'
@@ -28,9 +28,6 @@ const placeholders: Record<School, string> = {
   ward: placeholder('#5aa0cf', '#1f406e'),
   arcane: placeholder('#9563c4', '#3a2160'),
 }
-
-const jelly = uri(svg('0 0 960 992', 240, 248, jellyfishArt.defs, jellyfishArt.parts.filter((part) => !part.hidden).map((part) => part.svg).join('')))
-const pictures = { jelly, queen: uri(mapIcons.boss) }
 
 const cards = [
   ...Object.values(CARDS).map((def) => ({ ...def, ...GAME_CARDS[def.id], status: 'game' as Status, copies: STARTER_DECK.filter((id) => id === def.id).length })),
@@ -101,7 +98,7 @@ function Page() {
         <div className="rows">
           {ENEMY_NOTES.map((enemy) => (
             <article key={enemy.name} className={enemy.status}>
-              {enemy.picture ? <img src={pictures[enemy.picture]} alt="" /> : <i aria-hidden="true">?</i>}
+              {enemy.pictures.length ? enemy.pictures.map((look) => <img key={look} src={enemyPictures[look]} alt="" />) : <i aria-hidden="true">?</i>}
               <div>
                 <h3>{enemy.name}</h3>
                 <Tag status={enemy.status} />

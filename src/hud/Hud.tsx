@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { enemyPictures } from '../art/enemy-pictures'
 import { icons } from '../art/hud'
+import { LOOKS } from '../battlefield/foes'
 import type { Combat, Enemy, Unit } from '../combat/combat'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
@@ -12,23 +14,30 @@ import { TopBar } from './TopBar'
 
 /** Where the bars float, in stage units. High enough to fit the status icons above the character. */
 const HERO_SPOT = { left: 385, top: 140 }
-const ENEMY_SPOTS = [{ left: 890, top: 206 }]
+const GROUND = 484
+const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - 42 })
 
 interface HudProps {
   combat: Combat
-  run: Run
+  /** Null in a test fight. */
+  run: Run | null
   onMap: () => void
-  onNewRun: () => void
+  /** A new run, or the same test fight once more. */
+  onAgain: () => void
   onTitle: () => void
+  /** Back to choosing a deck and an enemy. */
+  onSetup: () => void
 }
 
 type Panel = PileKind | 'settings' | 'map'
 
-export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
+export function Hud(props: HudProps) {
+  const { combat, run, onSetup } = props
   useSyncExternalStore(combat.subscribe, () => combat.version)
   const [open, setOpen] = useState<Panel | null>(null)
   const close = () => setOpen(null)
   const { phase } = combat
+  const living = combat.livingEnemies()
   const myTurn = phase === 'player'
   const stuck = myTurn && !combat.hand.some((c) => combat.canPlay(c))
 
@@ -54,7 +63,16 @@ export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
 
   return (
     <>
-      <TopBar run={run} onMap={() => show('map')} onSettings={() => show('settings')} />
+      {run ? (
+        <TopBar run={run} onMap={() => show('map')} onSettings={() => show('settings')} />
+      ) : (
+        <header className="topbar test">
+          <span>Test fight</span>
+          <button disabled={!combat.idle} onClick={onSetup}>
+            Change deck or enemy
+          </button>
+        </header>
+      )}
 
       {phase !== 'intro' && (
         <Vitals
@@ -69,10 +87,11 @@ export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
           }
         />
       )}
+      {phase !== 'intro' && living.length > 1 && living.map((enemy) => <Aim key={enemy.id} combat={combat} enemy={enemy} />)}
       {phase !== 'intro' &&
-        combat.enemies.map((enemy, i) =>
+        combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
-            <Vitals key={enemy.id} unit={enemy} style={ENEMY_SPOTS[i]} side="enemy">
+            <Vitals key={enemy.id} unit={enemy} style={enemySpot(enemy)} side="enemy">
               <IntentBadge combat={combat} enemy={enemy} />
             </Vitals>
           ) : null,
@@ -95,7 +114,7 @@ export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
         </div>
       )}
       {(open === 'deck' || open === 'discard') && !combat.settled && <PileView combat={combat} kind={open} onClose={close} />}
-      {open === 'map' && !combat.settled && (
+      {open === 'map' && run && !combat.settled && (
         <div className="map-peek" role="dialog" aria-modal="true" aria-label="Map" onClick={close}>
           <MapBoard run={run} />
           <button className="close" onClick={close} aria-label="Close" autoFocus>
@@ -103,7 +122,7 @@ export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
           </button>
         </div>
       )}
-      <EndScreen combat={combat} run={run} onMap={onMap} onNewRun={onNewRun} onTitle={onTitle} />
+      <EndScreen {...props} />
       {open === 'settings' && <Settings onClose={close} />}
     </>
   )
@@ -145,6 +164,26 @@ function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: 
   )
 }
 
+/** Click an enemy in a group to choose who your cards hit. */
+function Aim({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
+  const { width, height } = LOOKS[enemy.def.look]
+  useEffect(() => () => combat.hoverOver(null), [combat]) // beaten while the mouse was still on it
+  return (
+    <button
+      className="aim"
+      style={{ left: enemy.x, top: GROUND - height, width, height }}
+      aria-label={`Aim at ${enemy.name}`}
+      aria-pressed={combat.target === enemy}
+      onPointerEnter={() => combat.hoverOver(enemy)}
+      onPointerLeave={() => combat.hoverOver(null)}
+      onClick={() => {
+        sfx('hover')
+        combat.aimAt(enemy)
+      }}
+    />
+  )
+}
+
 function Status({ icon, amount, tip }: { icon: string; amount: number; tip: string }) {
   return (
     <div className="status" key={amount} data-tip={tip}>
@@ -159,15 +198,31 @@ function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   if (intent.kind === 'attack') {
     const amount = intent.hits > 1 ? `${intent.damage}×${intent.hits}` : `${intent.damage}`
     return (
-      <div className="intent" data-tip={`Will attack for ${amount} damage`}>
+      <div className="intent" data-tip={`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}`}>
         <img src={icons.sword} alt="Attack" />
         <span>{amount}</span>
+        {intent.block && <img src={icons.shield} alt="Block" />}
+      </div>
+    )
+  }
+  if (intent.kind === 'summon') {
+    return (
+      <div className="intent" data-tip={`Will call ${intent.count} helpers, as long as there is room`}>
+        <img src={enemyPictures[intent.helper.look]} alt="Call helpers" />
+        <span>×{intent.count}</span>
+      </div>
+    )
+  }
+  if (intent.kind === 'guard') {
+    return (
+      <div className="intent" data-tip={`Will gain ${intent.block} block`}>
+        <img src={icons.shield} alt="Block" />
       </div>
     )
   }
   return (
-    <div className="intent" data-tip={`Will gain ${intent.block} block and ${intent.strength} strength`}>
-      <img src={icons.shield} alt="Block" />
+    <div className="intent" data-tip={`Will gain ${intent.block ? `${intent.block} block and ` : ''}${intent.strength} strength`}>
+      {intent.block > 0 && <img src={icons.shield} alt="Block" />}
       <img src={icons.strength} alt="Strength" />
     </div>
   )
@@ -182,12 +237,29 @@ function Pile({ kind, count, tip, receiving, onOpen }: { kind: PileKind; count: 
   )
 }
 
-function EndScreen({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
+function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) {
   if (!combat.settled) return null
   const won = combat.phase === 'won'
-  const cleared = won && run.isBoss
+  const turns = `${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}`
   const foe = combat.enemies[0].name
-  const summary = won ? `You defeated the ${foe} in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : `The ${foe} beat you at stop ${run.here.row} of ${run.length}.`
+  if (!run) {
+    return (
+      <div className="end-screen">
+        <div className="panel">
+          <h1>{won ? 'Victory!' : 'Defeated'}</h1>
+          <p>
+            {won ? `Won in ${turns}` : `Lost in turn ${combat.turn}`}, with {combat.hero.hp} health left.
+          </p>
+          <button onClick={onAgain}>Fight again</button>
+          <button className="quiet" onClick={onSetup}>
+            Change deck or enemy
+          </button>
+        </div>
+      </div>
+    )
+  }
+  const cleared = won && run.isBoss
+  const summary = won ? `You defeated the ${foe} in ${turns}.` : `The ${foe} beat you at stop ${run.here.row} of ${run.length}.`
   return (
     <div className="end-screen">
       {won && !cleared ? (
@@ -196,7 +268,7 @@ function EndScreen({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
         <div className="panel">
           <h1>{cleared ? 'Meadow cleared!' : 'Defeated'}</h1>
           <p>{summary}</p>
-          <button onClick={onNewRun}>New run</button>
+          <button onClick={onAgain}>New run</button>
           <button className="quiet" onClick={onTitle}>
             Title screen
           </button>

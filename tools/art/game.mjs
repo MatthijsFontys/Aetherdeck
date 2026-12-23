@@ -1,11 +1,12 @@
 // Plays a few moments of a fight and photographs both characters up close.
 //   npm run art:game            -> art-checks/game/*.png
+//   npm run art:game -- trees golem   -> against another enemy: an id from ENCOUNTERS in src/combat/enemies.ts
 //   npm run art:game -- trees   -> art-checks/game-trees/*.png, so several people can work at once
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { openBrowser } from './shared.mjs'
 
-const label = process.argv[2]
+const [label, enemy = 'jelly'] = process.argv.slice(2)
 const out = label ? `art-checks/game-${label}` : 'art-checks/game'
 const cacheDir = `node_modules/.vite-art-game-${process.pid}`
 const vite = await createServer({ cacheDir, server: { port: 0, host: '127.0.0.1', hmr: false }, logLevel: 'error' })
@@ -16,7 +17,10 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })
   page.on('pageerror', (e) => ((failed = true), console.log('ERROR in the game:', e.message)))
   await page.goto(vite.resolvedUrls.local[0])
-  await page.click('.title .play', { timeout: 25000 })
+  // The starting deck against the chosen enemy, through the test fight on the title screen.
+  await page.evaluate((encounter) => localStorage.setItem('test-fight', JSON.stringify({ encounter, deck: ['fireball', 'fireball', 'shield', 'shield', 'lightning', 'arcane'] })), enemy)
+  await page.click('.title .test', { timeout: 25000 })
+  await page.click('.test-setup .go')
   await page.waitForFunction(() => window.combat?.phase === 'player' && window.combat.hand.length >= 5, null, { timeout: 25000 })
   await page.waitForTimeout(900)
 
@@ -44,7 +48,7 @@ try {
   await snap('enemy hit')
   await idle()
   await page.evaluate(() => void window.combat.endTurn())
-  await page.waitForFunction(() => window.combat.hero.hp < 60, null, { polling: 16, timeout: 12000 })
+  await page.waitForFunction(() => window.combat.hero.hp < 60 || window.combat.turn > 1, null, { polling: 16, timeout: 12000 })
   await page.waitForTimeout(90)
   await snap('mage hit')
   await page.waitForFunction(() => window.combat.phase === 'player' && window.combat.hand.length >= 5, null, { timeout: 12000 })
@@ -66,7 +70,7 @@ try {
   mkdirSync(out, { recursive: true })
   writeFileSync(`${out}/scene.png`, Buffer.from(moments[0][1], 'base64'))
   await show('hero', [215, 175, 340, 340])
-  await show('enemy', [720, 175, 340, 340])
+  await show('enemy', [690, 95, 420, 420])
   await show('bar-hero', [295, 140, 200, 70])
   await show('bar-enemy', [800, 170, 200, 110])
   await show('deck', [0, 620, 130, 100])

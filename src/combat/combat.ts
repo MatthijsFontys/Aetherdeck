@@ -1,5 +1,5 @@
 import { CARDS, type CardDef, type Situation, type SpellId } from './cards'
-import type { EnemyDef, Intent } from './enemies'
+import type { Encounter, EnemyDef, Intent } from './enemies'
 
 export interface Unit {
   id: string
@@ -14,11 +14,18 @@ export interface Unit {
 export interface Enemy extends Unit {
   def: EnemyDef
   step: number
+  /** Number of the place where it stands. */
+  place: number
+  x: number
+  /** Beaten, and no longer on the battlefield. */
+  gone: boolean
 }
 
 export interface Card {
   uid: number
   def: CardDef
+  /** Costs this much more, until your next turn. */
+  raised: number
 }
 
 export type Phase = 'intro' | 'player' | 'enemy' | 'won' | 'lost'
@@ -32,11 +39,18 @@ export interface Hit {
 
 /** What the rules need from the battlefield. Awaited calls end when the blow lands. */
 export interface Stage {
-  start(enemyIds: string[]): Promise<void>
+  start(enemies: Enemy[]): Promise<void>
+  /** A helper joins the fight. */
+  arrive(enemy: Enemy): Promise<void>
   /** `damage` is what each target is about to get, so big hits can look big. */
   cast(spell: SpellId, targetIds: string[], damage: number): Promise<void>
+  /** Shows which enemy your cards hit. Null when there is nothing to choose. */
+  aim(enemyId: string | null): void
+  /** The mouse is over an enemy you can choose. */
+  hover(enemyId: string | null): void
   attack(enemyId: string): Promise<void>
   puff(enemyId: string): Promise<void>
+  guard(enemyId: string): Promise<void>
   hurt(unitId: string, hit: Hit): void
   heal(unitId: string, amount: number): void
   setBurning(unitId: string, burning: boolean): void
@@ -60,6 +74,9 @@ export class Combat {
   readonly maxMana = 3
   hero!: Unit
   enemies: Enemy[] = []
+  private places: number[] = []
+  /** The enemy you chose to hit. */
+  private aim = ''
   cards: Card[] = []
   drawPile: Card[] = []
   hand: Card[] = []
@@ -74,6 +91,7 @@ export class Combat {
   charge = 0
   /** This turn, for cards that count. */
   private healed = 0
+  private lost = 0
   private played = 0
 
   /** The last animation is done, so the result can be shown. */
@@ -87,6 +105,7 @@ export class Combat {
   private listeners = new Set<() => void>()
   /** Dealing and played cards happen one by one, even when cards are clicked quickly. */
   private queue: Promise<void> = Promise.resolve()
+  private waiting = 0
 
   constructor(
     private stage: Stage,
@@ -99,11 +118,13 @@ export class Combat {
   }
 
   private changed() {
+    const canChoose = this.phase !== 'intro' && this.livingEnemies().length > 1
+    this.stage.aim(canChoose ? this.target!.id : null)
     this.version++
     this.listeners.forEach((l) => l())
   }
 
-  async start(defs: EnemyDef[], deck: SpellId[]) {
+  async start({ enemies, places }: Encounter, deck: SpellId[]) {
     this.phase = 'intro'
     this.settled = false
     this.turn = 0
@@ -111,31 +132,57 @@ export class Combat {
     this.savedMana = 0
     this.charge = 0
     this.hero = { id: 'hero', name: 'Mage', hp: 60, maxHp: 60, block: 0, burn: 0, strength: 0 }
-    this.enemies = defs.map((def, i) => ({
-      id: `enemy${i}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0,
-    }))
-    this.cards = deck.map((id, uid) => ({ uid, def: CARDS[id] }))
+    this.places = places
+    this.enemies = enemies.map((def, place) => this.meet(def, place))
+    this.aim = ''
+    this.cards = deck.map((id, uid) => ({ uid, def: CARDS[id], raised: 0 }))
     this.drawPile = shuffle(this.cards)
     this.hand = []
     this.playing = []
     this.discardPile = []
     this.shuffling = []
     this.changed()
-    await this.stage.start(this.enemies.map((e) => e.id))
+    await this.stage.start(this.enemies)
     await this.startTurn()
   }
 
+  private meet(def: EnemyDef, place: number): Enemy {
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], gone: false }
+  }
+
+  /** The enemy that your next card hits. */
+  get target(): Enemy | undefined {
+    const living = this.livingEnemies()
+    return living.find((e) => e.id === this.aim) ?? living[0]
+  }
+
+  hoverOver(enemy: Enemy | null) {
+    this.stage.hover(enemy && enemy.id)
+  }
+
+  aimAt(enemy: Enemy) {
+    this.aim = enemy.id
+    this.changed()
+  }
+
+  /** What a card costs right now. */
+  costOf({ def, raised }: Card) {
+    const discount = def.discountPer ? Math.floor(this.lost / def.discountPer) : 0
+    return Math.max(0, def.cost + raised - discount)
+  }
+
   canPlay(card: Card) {
-    return this.phase === 'player' && this.hand.includes(card) && card.def.cost <= this.mana
+    return this.phase === 'player' && this.hand.includes(card) && this.costOf(card) <= this.mana
   }
 
   play(card: Card): boolean {
     if (!this.canPlay(card)) return false
-    this.mana -= card.def.cost
+    this.mana -= this.costOf(card)
     this.hand = this.hand.filter((c) => c !== card)
     this.playing = [...this.playing, card]
     this.changed()
-    this.queue = this.queue.then(() => this.resolve(card))
+    const { target } = this // so a card still hits the enemy you chose when you clicked it
+    void this.enqueue(() => this.resolve(card, target))
     return true
   }
 
@@ -167,7 +214,7 @@ export class Combat {
   /** Damage a card in your hand would do now, or null if that never changes. */
   damageNow({ def }: Card): number | null {
     if (typeof def.damage !== 'function') return null
-    const [target] = this.livingEnemies()
+    const { target } = this
     return target ? def.damage(this.situation(target, this.played + this.playing.length + 1)) : null
   }
 
@@ -178,6 +225,20 @@ export class Combat {
 
   livingEnemies() {
     return this.enemies.filter((e) => e.hp > 0)
+  }
+
+  /** Your turn, and no card is being dealt or played. Only then is it safe to leave the fight. */
+  get idle() {
+    return this.phase === 'player' && !this.waiting
+  }
+
+  private enqueue(job: () => Promise<void>) {
+    this.waiting++
+    this.queue = this.queue.then(job).then(() => {
+      this.waiting--
+      this.changed()
+    })
+    return this.queue
   }
 
   private isOver() {
@@ -191,12 +252,13 @@ export class Combat {
     this.savedMana = 0
     this.charge = 0
     this.healed = 0
+    this.lost = 0
+    for (const card of this.cards) card.raised = 0
     this.played = 0
     this.phase = 'player'
     this.sound('turn')
     this.changed()
-    this.queue = this.queue.then(() => this.draw(HAND_SIZE))
-    await this.queue
+    await this.enqueue(() => this.draw(HAND_SIZE))
   }
 
   private async draw(count: number) {
@@ -232,19 +294,19 @@ export class Combat {
     await wait(120)
   }
 
-  private async resolve(card: Card) {
+  private async resolve(card: Card, aimed?: Enemy) {
     const { def } = card
     if (!this.isOver()) {
       this.played++
       const { charge } = this // before the card itself, so Static Charge does not zap for its own card
-      const living = this.livingEnemies()
-      const targets = def.target === 'all' ? living : def.target === 'enemy' ? living.slice(0, 1) : []
+      const single = () => (aimed && aimed.hp > 0 ? aimed : this.target)
+      const targets = def.target === 'all' ? this.livingEnemies() : def.target === 'enemy' ? [single()].filter((e) => !!e) : []
       const amounts = targets.map((target) => (typeof def.damage === 'function' ? def.damage(this.situation(target, this.played)) : (def.damage ?? 0)))
       await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...amounts))
       this.affectHero(def)
       if (this.hero.hp > 0) {
         targets.forEach((target, i) => this.affectEnemy(def, target, amounts[i]))
-        const [next] = this.livingEnemies()
+        const next = single()
         if (charge && next) {
           this.changed()
           await wait(140)
@@ -256,7 +318,11 @@ export class Combat {
     this.changed()
     await this.checkEnd()
     if (def.draw && !this.isOver()) await this.draw(def.draw)
-    this.discardPile = [...this.discardPile, card]
+    if (def.returns && !this.isOver() && this.hand.length < MAX_HAND) {
+      card.raised++
+      this.hand = [...this.hand, card]
+      this.sound('draw')
+    } else this.discardPile = [...this.discardPile, card]
     this.changed()
   }
 
@@ -265,6 +331,7 @@ export class Combat {
     if (def.pay) {
       const dealt = Math.min(hero.hp, def.pay)
       hero.hp -= dealt
+      this.lost += dealt
       this.stage.hurt('hero', { dealt, blocked: 0, by: 'self' })
       if (!hero.hp) return
     }
@@ -315,7 +382,14 @@ export class Combat {
         this.damage(this.hero, intent.damage, 'enemy')
         this.changed()
       }
+      enemy.block += intent.block ?? 0
+      this.changed()
       await wait(500)
+    } else if (intent.kind === 'guard') {
+      await this.stage.guard(enemy.id)
+      enemy.block += intent.block
+    } else if (intent.kind === 'summon') {
+      await this.summon(intent.helper, intent.count)
     } else {
       await this.stage.puff(enemy.id)
       enemy.block += intent.block
@@ -324,6 +398,18 @@ export class Combat {
     enemy.step++
     this.changed()
     await this.checkEnd()
+  }
+
+  /** Helpers fill the empty places. With no place left, nobody comes. */
+  private async summon(def: EnemyDef, count: number) {
+    const living = this.livingEnemies()
+    const helpers = this.places
+      .map((_, place) => place)
+      .filter((place) => !living.some((e) => e.place === place))
+      .slice(0, count)
+      .map((place) => this.meet(def, place))
+    await Promise.all(helpers.map((helper) => this.stage.arrive(helper)))
+    this.enemies = [...living, ...helpers]
   }
 
   /** Returns the damage that got through the block. */
@@ -344,9 +430,22 @@ export class Combat {
       await this.stage.die('hero')
       this.settled = true
       this.changed()
-    } else if (!this.livingEnemies().length) {
+      return
+    }
+    const won = !this.livingEnemies().some((e) => !e.def.isHelper)
+    if (won) {
       this.phase = 'won'
-      await Promise.all(this.enemies.map((e) => this.stage.die(e.id)))
+      for (const helper of this.livingEnemies()) helper.hp = 0
+      this.changed()
+    }
+    const fallen = this.enemies.filter((e) => e.hp <= 0 && !e.gone)
+    for (const enemy of fallen) {
+      enemy.gone = true
+      if (enemy.id === this.aim) this.aim = '' // a helper may take its place later
+    }
+    await Promise.all(fallen.map((e) => this.stage.die(e.id)))
+    if (won) {
+      await wait(500)
       this.sound('win')
       await this.stage.celebrate()
       this.onWon?.()

@@ -1,4 +1,5 @@
 import type { mapIcons } from '../art/map-icons'
+import type { LookName } from '../battlefield/foes'
 import type { CardDef, School, SpellId } from '../combat/cards'
 
 // Everything on the design page that is not in the game itself. Change it here while we discuss.
@@ -24,25 +25,25 @@ interface Note {
 /** Notes on the cards in the game. Their numbers and texts come from combat/cards.ts. */
 export const GAME_CARDS: Record<SpellId, Note> = {
   fireball: { why: 'The basic attack, with a bit of Burn to start the fire build.', goodWith: ['Combust', 'Stoke'] },
-  lightning: { why: 'The answer to groups of enemies.', goodWith: ['Thunderstorm'], open: 'Against one enemy it does less than Fireball for the same mana, and so far every fight has one enemy.' },
+  lightning: { why: 'The answer to groups of enemies.', goodWith: ['Thunderstorm'], open: 'Against one enemy it does less than Fireball for the same mana, and in a run every fight still has one enemy.' },
   shield: { why: 'The basic defence.', goodWith: ['Shatter'] },
   arcane: { why: 'A big hit that replaces itself.', goodWith: ['Focus', 'Dark Bargain'] },
   kindle: { why: 'Weak right now, strong if the fight lasts: 4 Burn deals 10 damage in total, and block does not stop it.', goodWith: ['Combust'] },
   combust: { why: 'The payoff of the fire build. Useless without Burn, huge with it.', goodWith: ['Kindle', 'Fireball'], open: 'For now it uses up the Burn. Is it still worth 2 mana?' },
-  spark: { why: 'Free, so it always fits in your turn and counts for Thunderstorm.', goodWith: ['Thunderstorm'] },
-  thunderstorm: { why: 'Rewards playing a lot of cards first and saving this one for last.', goodWith: ['Spark', 'Focus'], open: 'For now it hits one enemy and counts itself.' },
+  spark: { why: 'Something to do with every bit of mana you have left. Every time you play it counts for Thunderstorm and sets off Static Charge.', goodWith: ['Thunderstorm', 'Static Charge'] },
+  thunderstorm: { why: 'Rewards playing a lot of cards first and saving this one for last.', goodWith: ['Spark', 'Focus'], open: 'For now it hits the enemy you aim at and counts itself.' },
   shatter: { why: 'Makes blocking exciting: the bigger your bubble, the bigger the bang.', goodWith: ['Mystic Bubble'], open: 'For now it uses up your block, so you choose between safe and strong.' },
   focus: { why: 'A calm turn now for a huge turn later.', goodWith: ['Supernova', 'Arcane Blast'] },
   stoke: { why: 'Turns a small fire into a big one.', goodWith: ['Kindle', 'Combust'], open: 'Maybe too strong: Kindle and then Stoke makes 8 Burn, which deals 36 damage if the fight lasts.' },
   flameWave: { why: 'Lets a Fire deck handle groups too.', goodWith: ['Stoke', 'Lightning Bolt'] },
   tailwind: { why: 'Keeps a turn with many cards going. Useful in every deck.', goodWith: ['Spark', 'Thunderstorm'] },
-  staticCharge: { why: 'Play it first, then empty your hand. Works with cards of every kind.', goodWith: ['Spark', 'Dark Bargain'], open: 'For now every zap hits the first enemy.' },
+  staticCharge: { why: 'Play it first, then empty your hand. Works with cards of every kind.', goodWith: ['Spark', 'Dark Bargain'], open: 'For now every zap hits the enemy you aim at.' },
   healingRain: { why: 'Lets you survive a long fight, and wins back what Arcane costs you.', goodWith: ['Radiance', 'Dark Bargain'] },
   moonwell: { why: 'A safe turn that feeds both Ward attacks.', goodWith: ['Shatter', 'Radiance'] },
   radiance: { why: 'Does for healing what Shatter does for block.', goodWith: ['Healing Rain', 'Soul Drain'], open: 'For now healing also counts when you are at full health.' },
   darkBargain: { why: 'The warlock classic: pay with health instead of mana.', goodWith: ['Vengeance', 'Healing Rain'], open: 'For now paying health can kill you.' },
   shadowPact: { why: 'Mana right now, for the turn that decides the fight.', goodWith: ['Supernova', 'Vengeance'] },
-  supernova: { why: 'The finisher. You get 3 mana per turn, so you have to work towards it with Focus and Shadow Pact.', goodWith: ['Focus', 'Shadow Pact', 'Dark Bargain'] },
+  supernova: { why: 'The finisher. Paying health makes it cheaper, and Focus and Shadow Pact give you the rest of the mana.', goodWith: ['Focus', 'Shadow Pact', 'Dark Bargain'], open: 'Against a group most of the damage is wasted. Is that weakness enough to keep it at 80?' },
   soulDrain: { why: 'Wins back the health you paid.', goodWith: ['Radiance', 'Dark Bargain'] },
   vengeance: { why: 'The lower your health, the harder it hits. Exciting, because you are almost dead.', goodWith: ['Dark Bargain'] },
 }
@@ -54,11 +55,11 @@ export interface CardIdea extends Note, Pick<CardDef, 'school' | 'name' | 'cost'
 /** Cards we are only talking about. */
 export const CARD_IDEAS: CardIdea[] = []
 
-export const ENEMY_NOTES: { status: Status; name: string; picture?: 'jelly' | 'queen'; does: string; tests: string }[] = [
-  { status: 'game', name: 'Cloud Jelly', picture: 'jelly', does: 'Puffs up every third turn and hits harder after that.', tests: 'Are you quick enough?' },
-  { status: 'idea', name: 'Mushroom group', does: 'Three small enemies at once.', tests: 'Can you hit more than one enemy?' },
-  { status: 'idea', name: 'Mossy golem', does: 'Hides behind a lot of block.', tests: 'Can you get past block, for example with Burn?' },
-  { status: 'idea', name: 'Queen Jelly', picture: 'queen', does: 'The boss. Calls in small jellies.', tests: 'Everything at once.' },
+export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; does: string; tests: string }[] = [
+  { status: 'game', name: 'Cloud Jelly', pictures: ['jellyfish'], does: 'Puffs up every third turn and hits harder after that.', tests: 'Are you quick enough?' },
+  { status: 'game', name: 'Mushroom group', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomGold'], does: 'Red attacks, Blue hides behind block, Gold gets stronger. Only in the test fight for now.', tests: 'Can you hit more than one enemy?' },
+  { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'Hides behind a lot of block, then slams hard. Only in the test fight for now.', tests: 'Can you get past block, for example with Burn?' },
+  { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten. Only in the test fight for now.', tests: 'Everything at once.' },
 ]
 
 /** `big` is for elites and mysteries, `small` for treasure and the merchant. */
@@ -90,7 +91,7 @@ export const DECIDED = [
   'To try out: a run is two maps, both in the meadow. The first ends with a choice of relics, the second with the meadow boss.',
   'The enemies on the second map are tougher.',
   'Ward also heals. Arcane gets warlock-like cards that cost health, and a huge finisher.',
-  'Supernova costs 10 mana and stays in your hand until you play it.',
+  'Supernova costs 10 mana, 1 less for every 5 health you lost this turn. It stays in your hand until you play it.',
   'A mystery can cost different things. A tougher boss is one of them.',
 ]
 

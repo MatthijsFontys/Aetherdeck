@@ -4,13 +4,13 @@ import { gradient, nib, patch, radial, shaded, softFilter, type Part, type RigAr
 // light at the upper left, like in the concept art, so shadows fall to the lower right.
 const INK = { bell: '#443c8a', blue: '#3b5a9c', pink: '#744593', lilac: '#51479a', opal: '#574a9a', bulb: '#8b4b9a', eye: '#1d3f7c', wisp: '#6b9fae' }
 
-type Point = [number, number]
+export type Point = [number, number]
 /** A point on the middle of a tube, with half the width of the tube there. */
-type Bead = [x: number, y: number, r: number]
+export type Bead = [x: number, y: number, r: number]
 
-const flat = (id: string, y1: number, y2: number, stops: [number, string, number?][]) =>
+export const flat = (id: string, y1: number, y2: number, stops: [number, string, number?][]) =>
   `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`
-const blur = (id: string, size: number, room = 40) =>
+export const blur = (id: string, size: number, room = 40) =>
   `<filter id="${id}" x="-${room}%" y="-${room}%" width="${100 + room * 2}%" height="${100 + room * 2}%"><feGaussianBlur stdDeviation="${size}"/></filter>`
 
 const defs = [
@@ -47,7 +47,7 @@ const defs = [
 // ---------------------------------------------------------------- tubes
 
 /** A smooth curve pulled along by the beads. It passes near them instead of through them, so it never kinks. */
-function follow(beads: Bead[]): Bead[] {
+export function follow(beads: Bead[]): Bead[] {
   const last = beads.length - 1
   const at = (i: number) => beads[Math.max(0, Math.min(last, i))]
   const spots: Bead[] = []
@@ -62,7 +62,7 @@ function follow(beads: Bead[]): Bead[] {
 }
 
 /** Points beside the curve: `across` runs from -1 (right edge when it hangs down) to 1 (left edge). */
-const beside = (spots: Bead[], across: number, extra = (_: number) => 0) =>
+export const beside = (spots: Bead[], across: number, extra = (_: number) => 0) =>
   spots.map(([x, y, r], i): Point => {
     const [p, q] = [spots[Math.max(0, i - 1)], spots[Math.min(spots.length - 1, i + 1)]]
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
@@ -70,17 +70,17 @@ const beside = (spots: Bead[], across: number, extra = (_: number) => 0) =>
     return [x - ((q[1] - p[1]) / len) * off, y + ((q[0] - p[0]) / len) * off]
   })
 
-const run = (points: Point[]) => points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')
+export const run = (points: Point[]) => points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')
 
 /** Outline of a tube with a round tip. The start stays open, because it is always hidden. */
-function tube(beads: Bead[]): string {
+export function tube(beads: Bead[]): string {
   const spots = follow(beads)
   const r = beads[beads.length - 1][2]
   return `M${run(beside(spots, 1))} A${r} ${r} 0 0 0 ${run(beside(spots, -1).reverse())}`
 }
 
 /** Pointed stroke of light that follows a tube over part of its length. */
-function sheen(beads: Bead[], from: number, to: number, across: number, width: number, color = '#fff', opacity = 0.8): string {
+export function sheen(beads: Bead[], from: number, to: number, across: number, width: number, color = '#fff', opacity = 0.8): string {
   const all = follow(beads)
   const spots = all.slice(Math.round(from * all.length), Math.round(to * all.length))
   const swell = (t: number) => Math.sin(Math.PI * t) * width
@@ -115,11 +115,11 @@ function tentacle(i: number, tint: Tint, beads: Bead[], lights: Light[] = []): P
   }
 }
 
-const dot = (x: number, y: number, r: number, opacity = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${opacity}"/>`
-const glow = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${fill})"/>`
+export const dot = (x: number, y: number, r: number, opacity = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${opacity}"/>`
+export const glow = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${fill})"/>`
 
 /** Four-pointed star, a little taller than wide. */
-const sparkle = (x: number, y: number, r: number, color = '#fff3c4') =>
+export const sparkle = (x: number, y: number, r: number, color = '#fff3c4') =>
   `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0 -10 Q.9 -1.6 7.6 0 Q.9 1.6 0 10 Q-.9 1.6 -7.6 0 Q-.9 -1.6 0 -10Z" fill="${color}"/>`
 
 function antenna(name: string, beads: Bead[], [bx, by]: Point): Part {

@@ -1,6 +1,6 @@
 import { CARDS, STARTER_DECK, type School, type SpellId } from './combat/cards'
 import { shuffle, type Combat } from './combat/combat'
-import { ENEMIES } from './combat/enemies'
+import { ENCOUNTERS } from './combat/enemies'
 import { BOSS_ROW, createMap, type RunMap, type Stop } from './map'
 
 /** Cards you can win. You already start with the others. */
@@ -28,6 +28,7 @@ export class Run {
 
   constructor(private combat: Combat) {
     combat.onWon = () => {
+      if (!this.busy) return // a test fight
       this.coins += this.reward
       this.busy = false
       if (!this.isBoss) this.offer = rollOffer()
@@ -97,7 +98,7 @@ export class Run {
   }
 
   startFight() {
-    void this.combat.start([ENEMIES.jellyfish], this.deck) // the same enemy everywhere, until there are more
+    void this.combat.start(ENCOUNTERS[0], this.deck) // the same enemy everywhere, until there are more
   }
 }
 

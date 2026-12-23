@@ -26,6 +26,8 @@ export interface CardDef {
   school: School
   name: string
   cost: number
+  /** Costs 1 less every time you lose this much health in one turn. */
+  discountPer?: number
   target: 'enemy' | 'all' | 'self'
   /** Health you pay. Block does not help, and it can kill you. */
   pay?: number
@@ -44,6 +46,8 @@ export interface CardDef {
   /** This turn, every next card also deals this much damage. */
   charge?: number
   draw?: number
+  /** Comes back to your hand after you play it, and costs 1 more until your next turn. */
+  returns?: boolean
   /** Stays in your hand at the end of your turn. */
   stays?: boolean
   /** {braces} are highlighted on the card. */
@@ -58,7 +62,7 @@ export const CARDS: Record<SpellId, CardDef> = {
   flameWave: { id: 'flameWave', school: 'fire', name: 'Flame Wave', cost: 2, target: 'all', damage: 5, burn: 2, text: 'Deal {5} damage and apply {2 Burn} to ALL enemies.' },
 
   lightning: { id: 'lightning', school: 'storm', name: 'Lightning Bolt', cost: 1, target: 'all', damage: 5, text: 'Deal {5} damage to ALL enemies.' },
-  spark: { id: 'spark', school: 'storm', name: 'Spark', cost: 0, target: 'enemy', damage: 3, text: 'Deal {3} damage.' },
+  spark: { id: 'spark', school: 'storm', name: 'Spark', cost: 0, target: 'enemy', damage: 3, returns: true, text: 'Deal {3} damage. {Returns to your hand} and costs {1} more this turn.' },
   thunderstorm: { id: 'thunderstorm', school: 'storm', name: 'Thunderstorm', cost: 2, target: 'enemy', damage: ({ played }) => 3 * played, text: 'Deal {3} damage for every card you played this turn.' },
   tailwind: { id: 'tailwind', school: 'storm', name: 'Tailwind', cost: 1, target: 'self', draw: 2, text: 'Draw {2} cards.' },
   staticCharge: { id: 'staticCharge', school: 'storm', name: 'Static Charge', cost: 1, target: 'self', charge: 2, text: 'This turn, every next card also deals {2} damage.' },
@@ -75,7 +79,7 @@ export const CARDS: Record<SpellId, CardDef> = {
   shadowPact: { id: 'shadowPact', school: 'arcane', name: 'Shadow Pact', cost: 0, target: 'self', pay: 6, mana: 2, text: 'Lose {6} health. Gain {2} mana.' },
   soulDrain: { id: 'soulDrain', school: 'arcane', name: 'Soul Drain', cost: 2, target: 'enemy', damage: 8, drain: true, text: 'Deal {8} damage. Heal the damage {dealt}.' },
   vengeance: { id: 'vengeance', school: 'arcane', name: 'Vengeance', cost: 2, target: 'enemy', damage: ({ missingHp }) => Math.floor(missingHp / 2), text: 'Deal damage equal to {half} your missing health.' },
-  supernova: { id: 'supernova', school: 'arcane', name: 'Supernova', cost: 10, target: 'enemy', damage: 80, stays: true, text: '{Stays in your hand.} Deal {80} damage.' },
+  supernova: { id: 'supernova', school: 'arcane', name: 'Supernova', cost: 10, discountPer: 5, target: 'enemy', damage: 80, stays: true, text: '{Stays in hand.} Costs {1} less per {5} health lost this turn. Deal {80} damage.' },
 }
 
 export const STARTER_DECK: SpellId[] = [

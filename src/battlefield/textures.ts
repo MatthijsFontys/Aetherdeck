@@ -1,13 +1,25 @@
 import { effects } from '../art/effects'
+import { golemArt } from '../art/golem'
 import { jellyfishArt } from '../art/jellyfish'
 import { mageArt } from '../art/mage'
 import { mageKneelingArt } from '../art/mage-kneeling'
+import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from '../art/mushroom'
+import { queenArt } from '../art/queen'
 import { partSvg, type RigArt } from '../art/rig'
 import { scenery } from '../art/scenery'
 import { titleArt } from '../art/title'
 import titleBackground from '../images/title.webp'
 
-export const RIGS: Record<string, RigArt> = { mage: mageArt, mageKneeling: mageKneelingArt, jellyfish: jellyfishArt }
+export const RIGS: Record<string, RigArt> = {
+  mage: mageArt,
+  mageKneeling: mageKneelingArt,
+  jellyfish: jellyfishArt,
+  mushroomRed: mushroomRedArt,
+  mushroomBlue: mushroomBlueArt,
+  mushroomGold: mushroomGoldArt,
+  golem: golemArt,
+  queen: queenArt,
+}
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */
 export async function drawTextures(): Promise<Map<string, HTMLCanvasElement>> {

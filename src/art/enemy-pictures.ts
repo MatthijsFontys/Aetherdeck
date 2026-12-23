@@ -1,0 +1,23 @@
+import type { LookName } from '../battlefield/foes'
+import { golemArt } from './golem'
+import { uri } from './icon'
+import { jellyfishArt } from './jellyfish'
+import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
+import { queenArt } from './queen'
+import { svg, type RigArt } from './rig'
+
+/** A still picture of a character, for menus. `view` is the part of the drawing to show: x, y, width, height. */
+const still = (art: RigArt, view: [number, number, number, number]) =>
+  uri(svg(view.join(' '), 240, (240 * view[3]) / view[2], art.defs, art.parts.filter((part) => !part.hidden).map((part) => part.svg).join('')))
+
+const jelly = still(jellyfishArt, [0, 0, 960, 992])
+
+export const enemyPictures: Record<LookName, string> = {
+  jellyfish: jelly,
+  smallJelly: jelly,
+  mushroomRed: still(mushroomRedArt, [0, 0, 484, 520]),
+  mushroomBlue: still(mushroomBlueArt, [0, 0, 484, 520]),
+  mushroomGold: still(mushroomGoldArt, [0, 0, 484, 520]),
+  golem: still(golemArt, [0, 0, 980, 980]),
+  queen: still(queenArt, [0, 0, 1154, 1362]),
+}

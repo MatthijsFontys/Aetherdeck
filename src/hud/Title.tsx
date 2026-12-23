@@ -12,7 +12,7 @@ const GOLD = uri(titleArt.buttonGold)
 const STONE = uri(titleArt.buttonStone)
 
 /** The menu on the title screen. The picture behind it is drawn by TitleScene. */
-export function Title({ onPlay }: { onPlay: () => void }) {
+export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => void }) {
   const [open, setOpen] = useState<'cards' | 'settings' | null>(null)
   const close = () => setOpen(null)
 
@@ -41,6 +41,11 @@ export function Title({ onPlay }: { onPlay: () => void }) {
           Settings
         </MenuButton>
       </nav>
+      {onTest && (
+        <MenuButton art={STONE} className="test" onClick={onTest}>
+          Test fight
+        </MenuButton>
+      )}
       <small>Version {version}</small>
       {open === 'cards' && <Compendium onClose={close} />}
       {open === 'settings' && <Settings onClose={close} />}

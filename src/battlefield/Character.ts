@@ -21,7 +21,7 @@ export class Character {
   constructor(
     private scene: Phaser.Scene,
     rigName: string,
-    readonly x: number,
+    public x: number,
     readonly y: number,
     scale: number,
     /** Middle of the body, measured up from the ground. */
@@ -53,6 +53,12 @@ export class Character {
 
   get center() {
     return { x: this.root.x + this.act.x, y: this.root.y + this.act.y - this.middle }
+  }
+
+  moveTo(x: number) {
+    this.x = x
+    this.root.x = x
+    this.shadow.x = x
   }
 
   /** Stage position of a joint, for example the orb on the staff. */
