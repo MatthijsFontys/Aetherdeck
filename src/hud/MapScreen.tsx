@@ -1,14 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { icons } from '../art/hud'
 import { uri } from '../art/icon'
 import { mapIcons } from '../art/map-icons'
 import { mapProps } from '../art/map-props'
 import { mapScene } from '../art/map-scene'
 import type { Stop, StopKind } from '../map'
-import { TREASURE_COINS, type Run } from '../run'
+import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { DeckView } from './PileView'
-import { RelicChoice } from './Relics'
 import { Settings } from './Settings'
 import { TopBar } from './TopBar'
 
@@ -32,7 +30,7 @@ const decorArt = art(mapProps)
 /** Width and height of each drawing in stage units, from its viewBox. */
 const decorSize = Object.fromEntries(Object.entries(mapProps).map(([name, source]) => [name, source.match(/viewBox="\S+ \S+ (\S+) (\S+)"/)!.slice(1).map(Number)]))
 
-export function MapScreen({ run, onFight }: { run: Run; onFight: () => void }) {
+export function MapScreen({ run, onEnter }: { run: Run; /** You walked to a stop where something happens. */ onEnter: () => void }) {
   useSyncExternalStore(run.subscribe, () => run.version)
   const [walking, setWalking] = useState(false)
   const [open, setOpen] = useState<'cards' | 'settings' | null>(null)
@@ -49,12 +47,12 @@ export function MapScreen({ run, onFight }: { run: Run; onFight: () => void }) {
     setWalking(true)
     setTimeout(() => {
       setWalking(false)
-      if (run.here.kind === 'treasure') run.openTreasure()
-      else if (run.busy) onFight()
+      if (run.busy) onEnter()
     }, WALK_MS)
   }
 
   const show = (what: 'cards' | 'settings') => {
+    if (walking) return // the next stop opens in a moment
     sfx('draw')
     setOpen(what)
   }
@@ -63,19 +61,20 @@ export function MapScreen({ run, onFight }: { run: Run; onFight: () => void }) {
     <div className="map-screen">
       <MapBoard run={run} onTravel={travel} />
       <TopBar run={run} onCards={() => show('cards')} onSettings={() => show('settings')} />
-      {run.relicOffer.length > 0 && (
-        <div className="end-screen" role="dialog" aria-modal="true" aria-label="Treasure">
-          <div className="panel offer">
-            <h1>Treasure!</h1>
-            <p className="reward">
-              <img src={icons.coin} alt="Coins" />+{TREASURE_COINS}
-            </p>
-            <RelicChoice offer={run.relicOffer} onChoose={(id) => run.takeRelic(id)} />
-          </div>
-        </div>
-      )}
       {open === 'cards' && <DeckView deck={run.deck} onClose={() => setOpen(null)} />}
       {open === 'settings' && <Settings onClose={() => setOpen(null)} />}
+    </div>
+  )
+}
+
+/** A look at the map while you are somewhere else. */
+export function MapPeek({ run, onClose }: { run: Run; onClose: () => void }) {
+  return (
+    <div className="map-peek" role="dialog" aria-modal="true" aria-label="Map" onClick={onClose}>
+      <MapBoard run={run} />
+      <button className="close" onClick={onClose} aria-label="Close" autoFocus>
+        ×
+      </button>
     </div>
   )
 }

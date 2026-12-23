@@ -83,10 +83,10 @@ export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big
 export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: 'Keep' | 'Not sure' | 'Dropped'; note: string }[] = [
   { icon: 'battle', name: 'Battle', verdict: 'Keep', note: 'Choose one of three cards, each from another kind of magic. Idea: the map shows which kinds.' },
   { icon: 'elite', name: 'Elite', verdict: 'Keep', note: 'A huge reward for the risk: choose one of three big relics, and then a card.' },
-  { icon: 'treasure', name: 'Treasure', verdict: 'Keep', note: 'Always good, never a catch: choose one of two small relics, and get some coins.' },
+  { icon: 'treasure', name: 'Treasure', verdict: 'Keep', note: 'A room with a chest. Always good, never a catch: choose one of two small relics, and get some coins.' },
   { icon: 'mystery', name: 'Mystery', verdict: 'Keep', note: 'Two deals, and you see exactly what you get. Better than treasure, but with a downside. You can always walk away.' },
   { icon: 'boss', name: 'Boss', verdict: 'Keep', note: 'The end of the second map, and of the run.' },
-  { icon: 'shop', name: 'Merchant', verdict: 'Not sure', note: 'Idea: sells cards and small relics for coins. Removing cards is not needed with a fixed deck of 12.' },
+  { icon: 'shop', name: 'Merchant', verdict: 'Keep', note: 'A shop you walk into. Sells three cards (20 to 30 coins) and three small relics (50 to 60). A new card replaces an old one, so removing cards is not needed.' },
   { icon: 'rest', name: 'Campfire', verdict: 'Dropped', note: 'We do not want card upgrades, and healing is pointless.' },
 ]
 

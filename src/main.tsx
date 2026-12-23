@@ -52,7 +52,11 @@ async function boot() {
   const combat = new Combat(battle, sfx)
   const run = new Run(combat)
   const showScene = async (screen: Screen) => {
-    if (screen === 'title') return void battle.scene.switch('title')
+    if (screen === 'title') {
+      // Before the first fight the title is still there, and starting it twice would load everything again.
+      if (!title.scene.isActive()) battle.scene.switch('title')
+      return
+    }
     if (!battle.scene.isActive()) title.scene.switch('battle')
     await battle.ready
   }

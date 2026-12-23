@@ -35,6 +35,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   transform: translateX(-50%);
   width: max-content;
   max-width: 210px;
+  text-wrap: balance;
   padding: 7px 11px;
   border-radius: 10px;
   background: #2b2140f2;
@@ -140,15 +141,15 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   transition: filter 0.3s;
 }
 .mana.empty { filter: grayscale(0.75) brightness(0.85); }
-.end-turn, .panel button {
+.end-turn, .panel button, .leave-run button {
   font: 23px var(--display) !important; text-transform: uppercase; text-shadow: var(--outline);
   background: linear-gradient(#cf8b4a, #9a582c); border: 4px solid #f0bd72 !important; border-radius: 14px;
   box-shadow: 0 0 0 3px var(--ink), 0 6px 0 3px #5a3423; transition: transform 0.12s, filter 0.2s;
 }
 .end-turn { position: absolute; right: 58px; top: 502px; width: 162px; height: 56px; }
-.end-turn:hover:enabled, .panel button:hover { filter: brightness(1.12); transform: translateY(-2px); }
-.end-turn:active:enabled, .panel button:active { transform: translateY(4px); }
-.end-turn:disabled { filter: grayscale(0.7) brightness(0.8); cursor: default; }
+.end-turn:hover:enabled, .panel button:hover, .leave-run button:hover:enabled { filter: brightness(1.12); transform: translateY(-2px); }
+.end-turn:active:enabled, .panel button:active, .leave-run button:active:enabled { transform: translateY(4px); }
+.end-turn:disabled, .leave-run button:disabled { filter: grayscale(0.7) brightness(0.8); cursor: default; }
 .end-turn.ready { animation: glow 0.9s ease-in-out infinite alternate; }
 .pile { position: absolute !important; bottom: 6px; width: 96px; height: 96px; }
 .pile.deck { left: 6px; }
@@ -215,6 +216,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .settings { z-index: 95; }
 .settings .modal-panel { width: 520px; }
+.leave-run { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding: 20px 0 8px; border-top: 2px solid #e3c793; }
+.leave-run button { flex: 1; padding: 9px 12px; color: #fff; font-size: 20px !important; }
+.leave-run .stay { background: linear-gradient(#79a65a, #4c7a3d); border-color: #c3e39b !important; }
+.leave-run p { flex-basis: 100%; margin: 0; text-align: center; font-size: 17px; }
 .volume { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
 .volume .mute { width: 52px; height: 52px; border-radius: 14px; background: #c98947; border: 3px solid var(--ink); display: grid; place-items: center; }
 .volume .mute:hover { filter: brightness(1.12); }
@@ -229,7 +234,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* Map. Places on it are in stage units, straight from map.ts. */
 .map-screen, .map-board { position: absolute; inset: 0; background: #7a5236; }
 .map-board { pointer-events: auto; }
-.map-screen .topbar { background: linear-gradient(#36526b, #263c52); border-bottom: 2px solid #1a2937; box-shadow: 0 2px 6px #0005; }
+.map-screen .topbar, .room .topbar { background: linear-gradient(#36526b, #263c52); border-bottom: 2px solid #1a2937; box-shadow: 0 2px 6px #0005; }
 .portrait { position: relative; align-self: flex-start; width: 64px; height: 64px; margin: 4px -4px 0 -6px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 60% 35%, #7fb4d8, #35567c); border: 3px solid #d9b46a; box-shadow: 0 0 0 2.5px #1a2937, 0 3px 7px 2px #0006; z-index: 3; }
 .portrait img { width: 100%; display: block; }
 .card-count { display: flex; align-items: center; gap: 7px; height: 100%; font: 20px var(--display); text-shadow: var(--outline); }
@@ -294,10 +299,80 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* Choosing a relic after an elite or in a treasure */
 .relic-picks { display: flex; justify-content: center; gap: 18px; margin-top: 16px; }
-.panel .relic-picks button { flex: 0 1 220px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 14px 16px; border: 3px solid #dcb57c; border-radius: 18px; background: #fffaf0; box-shadow: none; text-transform: none; text-shadow: none; font: 800 15px/1.35 'Nunito', sans-serif !important; color: var(--ink); }
-.panel .relic-picks button:hover { filter: none; border-color: #ffb52e; background: #fff; box-shadow: 0 0 18px 3px #ffc94d; }
-.relic-picks img { width: 104px; }
+.relic-picks button { position: relative; flex: 0 1 220px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px 14px; border: 0 !important; border-radius: 18px; background: none; box-shadow: none; text-transform: none; text-shadow: none; font: 800 15px/1.35 'Nunito', sans-serif !important; text-wrap: balance; color: var(--ink); transition: transform 0.2s, background 0.2s; }
+.relic-picks button:hover { filter: none; background: radial-gradient(closest-side, #ffd97a90, #ffd97a00); }
+.relic-picks img { width: 104px; filter: drop-shadow(0 5px 6px #0004); transition: transform 0.2s, filter 0.2s; }
+.relic-picks button:hover img { transform: translateY(-5px) scale(1.1); filter: drop-shadow(0 0 7px #ffe9a8) drop-shadow(0 0 18px #ffc93c); }
 .relic-picks strong { font: 22px/1.1 var(--display); }
+
+/* Rooms: stops you walk into. Places are measured on the pictures in images/rooms. */
+.room { position: absolute; inset: 0; background: #5b4a3d; pointer-events: auto; }
+.room .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room > h1 { position: absolute; left: 470px; top: 47px; width: 340px; height: 58px; margin: 0; display: grid; place-items: center; background: center / 100% 100%; font: 800 17px/1 'Alegreya Sans SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff3d0; text-shadow: 0 1px 2px #2b1b12, 0 0 5px #2b1b12; }
+.room .leave { position: absolute; right: 26px; bottom: 16px; width: 250px; height: 58px; transition: transform 0.15s, filter 0.2s; animation: fade-in 0.4s; }
+.room .leave:hover { transform: scale(1.04); filter: brightness(1.1); }
+.room .leave img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room .leave span { position: relative; font: 800 22px/1 'Alegreya Sans SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff8e6; text-shadow: 0 1px 2px #2b1b12, 0 0 5px #2b1b12b0; }
+
+/* One picture, cut along his jaw and his sleeve, so his head and raised hand can move. */
+.merchant { position: absolute; left: 197px; top: 258px; width: 300px; height: 274px; }
+.merchant img { position: absolute; width: 300px; will-change: transform; }
+.merchant .arm { clip-path: polygon(227.2px 159.4px, 226.5px 165.4px, 219.4px 166.5px, 212.2px 176.2px, 210.4px 187.5px, 212.2px 198.8px, 217.5px 208.1px, 224.2px 212.6px, 232.5px 213.8px, 241.9px 205.5px, 300px 225px, 300px 112.5px, 240px 112.5px); transform-origin: 226px 191px; animation: offer 4.3s ease-in-out infinite; }
+.merchant .body { clip-path: polygon(61.12px 109.5px, 0px 131.2px, 0px 274.1px, 300px 274.1px, 300px 225px, 243.8px 225px, 240px 204.8px, 231.8px 210.8px, 225.4px 208.5px, 222.4px 205.9px, 217.9px 196.9px, 216.4px 187.5px, 217.9px 175.5px, 222px 168.8px, 226.5px 166.1px, 226.5px 159.4px, 210px 146.2px, 189.4px 125.6px, 178.1px 120.8px, 170.6px 117px, 165px 112.5px, 112.5px 112.5px, 75px 107.6px); }
+.merchant .head { clip-path: polygon(0px 0px, 0px 109.5px, 60.75px 109.9px, 68.62px 112.5px, 66px 115.9px, 81.75px 117px, 75px 121.1px, 80.62px 122.6px, 93.75px 125.2px, 112.5px 125.6px, 129.4px 126px, 135px 129px, 142.5px 132.8px, 150px 133.5px, 157.9px 129.8px, 162.4px 124.1px, 165px 119.6px, 170.6px 116.6px, 176.2px 115.5px, 191.2px 118.1px, 210px 118.1px, 210px 0px); transform-origin: 124px 124px; animation: nod 0.7s ease-in-out, look 5.6s 0.7s ease-in-out infinite; }
+/* The back edge of the counter, in front of his vest but behind his hand. */
+.room .counter { clip-path: polygon(313px 506px, 330px 505px, 450px 491px, 450px 545px, 331px 545px, 331px 511px, 313px 509px); }
+.lantern { position: absolute; width: 190px; height: 190px; margin: -95px; border-radius: 50%; background: radial-gradient(#ffdf8a80, #ffc45a30 40%, #ffc45a00 70%); mix-blend-mode: screen; animation: flicker 2.3s ease-in-out infinite alternate; }
+.lantern + .lantern { animation-duration: 3.1s; }
+.lantern.crystal { background: radial-gradient(#8fe4ff90, #4fb8ff38 40%, #4fb8ff00 70%); }
+.speech { position: absolute; left: 402px; top: 236px; width: 190px; min-height: 76px; margin: 0; padding: 11px 14px; display: grid; place-items: center; border-radius: 20px; background: #fbf3df; border: 3px solid #4a372c; font-size: 16px; line-height: 1.25; text-align: center; text-wrap: balance; color: #3d2f2b; animation: pop 0.35s; transform-origin: 10% 100%; }
+/* One shape: the fill covers the border of the box, and the outline starts in the middle of that border. */
+.speech::after { content: ''; position: absolute; left: 22px; top: calc(100% - 1px); width: 34px; height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 34 30'%3E%3Cpath d='M10-1V1.5C10 12 8 19 2 26C15 22 26 14 30 1.5V-1Z' fill='%23fbf3df'/%3E%3Cpath d='M10 1.5C10 12 8 19 2 26C15 22 26 14 30 1.5' fill='none' stroke='%234a372c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.wares { position: absolute; left: 748px; top: 218px; width: 434px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 218px 180px; justify-items: center; }
+.ware { position: relative; align-self: start; display: flex; flex-direction: column; align-items: center; transition: transform 0.15s; }
+/* Only the picture grows: text that moves while you read it is annoying. */
+.ware:hover { z-index: 5; }
+.ware:has(.ware-card):hover { transform: scale(1.42); }
+.ware.refused { animation: shake 0.3s; }
+.ware-card { width: 152px; height: 212px; zoom: 0.79; }
+.ware-card .card { box-shadow: 0 0 0 2px #ffe08a, 0 0 14px 3px #ffc94d; }
+.ware > img { width: 92px; height: 92px; filter: drop-shadow(0 5px 5px #0007); transition: transform 0.15s; }
+.ware:hover > img { transform: scale(1.12); filter: drop-shadow(0 0 8px #ffe08a) drop-shadow(0 0 14px #ffc93c); }
+.ware strong { margin-top: 3px; font: 17px/1.05 var(--display); text-shadow: var(--outline); white-space: nowrap; }
+.price { display: flex; align-items: center; gap: 5px; margin-top: 6px; padding: 2px 13px 3px 9px; border-radius: 8px; background: linear-gradient(#f6d99a, #dba95c); border: 2px solid #5a3a22; box-shadow: 0 2px 4px #0006; font: 19px var(--display); color: #4a2c1a; }
+.price img { width: 24px; }
+.ware-card + .price { margin-top: 9px; }
+.dear .price { background: linear-gradient(#e87363, #b83a33); color: #fff; text-shadow: var(--outline); }
+.sold { align-self: start; margin-top: 66px; padding: 5px 16px; border-radius: 8px; background: #4a3023cc; border: 2px solid #2f1d14; font: 18px var(--display); color: #e6c79a; transform: rotate(-7deg); animation: pop 0.35s; }
+
+.chest { position: absolute; left: 640px; top: 542px; width: 250px; height: 200px; margin: -200px 0 0 -125px; transform-origin: 50% 100%; animation: chest-wait 2.4s ease-in-out infinite; }
+.chest img { position: absolute; left: 0; bottom: 0; width: 100%; filter: drop-shadow(0 6px 8px #0006); }
+.chest:hover:enabled img { filter: drop-shadow(0 0 10px #ffe08a) drop-shadow(0 0 22px #ffc93c); }
+.chest.opened { animation: none; cursor: default; }
+.chest.opened img { animation: pop 0.45s; transform-origin: 50% 100%; filter: drop-shadow(0 0 16px #ffe08a) drop-shadow(0 0 40px #ffc93c); }
+.hint { position: absolute; left: 0; right: 0; top: 582px; margin: 0; text-align: center; font: 22px var(--display); text-shadow: var(--outline); pointer-events: none; }
+.flying-coin { position: absolute; left: 624px; top: 420px; width: 32px; pointer-events: none; opacity: 0; animation: coin-x 0.9s linear, coin-y 0.9s; }
+.loot { position: absolute; left: 0; right: 0; top: 566px; margin: 0; display: flex; justify-content: center; align-items: center; gap: 8px; font: 32px var(--display); text-shadow: var(--outline); animation: pop 0.45s; }
+.loot img { width: 38px; }
+.found { position: absolute; left: 0; right: 0; top: 116px; text-align: center; color: var(--ink); animation: found 0.6s 0.35s backwards; }
+.found h2 { margin: 0; font: 30px var(--display); color: #fff; text-shadow: var(--outline); }
+/* On both sides of the chest. */
+.found .relic-picks { gap: 270px; margin-top: 26px; }
+.found .relic-picks button, .found .relic-picks button:hover { flex-basis: 240px; isolation: isolate; padding: 0 20px 18px; background: none; color: #f4ead6; }
+/* Light behind the relic, and a soft shadow without edges behind the text. */
+.found .relic-picks button::before { content: ''; position: absolute; left: 50%; top: 70px; width: 270px; height: 270px; margin: -135px; z-index: -1; border-radius: 50%; background: radial-gradient(#fff2bd 0, #ffd66b99 24%, #ffc93c33 48%, #ffc93c00 68%); opacity: 0.6; transition: opacity 0.2s; animation: flicker 2.6s ease-in-out infinite alternate; }
+.found .relic-picks button::after { content: ''; position: absolute; inset: 138px -4px -4px; z-index: -1; border-radius: 40px; background: #0f1824c4; filter: blur(15px); transition: background 0.2s; }
+.found .relic-picks button:hover::after { background: #0f1824ea; }
+.found .relic-picks button:hover::before { opacity: 1; }
+.found .relic-picks button > * { position: relative; }
+.found .relic-picks img { width: 142px; will-change: transform; animation: hover-float 1.05s ease-in-out infinite alternate; }
+.found .relic-picks button + button img { animation-delay: -0.6s; }
+.found .relic-picks img { transition: scale 0.2s, filter 0.2s; }
+.found .relic-picks button:hover img { scale: 1.14; }
+.found .relic-picks strong { font-size: 24px; color: #ffe08a; text-shadow: 0 2px 3px #0009; }
+.found .relic-picks span { text-shadow: 0 1px 3px #000c; }
+.found.taken { animation-delay: 0s; }
+.found.taken img { width: 112px; margin-top: 8px; will-change: transform; animation: hover-float 0.9s ease-in-out infinite alternate; filter: drop-shadow(0 0 10px #ffe08a) drop-shadow(0 0 24px #ffc93c); }
 
 /* Test fight: every card, your deck and the enemies. Only in development. */
 .title .test { position: absolute; right: 18px; bottom: 14px; width: 176px; height: 40px; }
@@ -350,6 +425,16 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.18); } }
+/* Quick moves with rests in between. Something that creeps along slowly looks like lag. */
+@keyframes offer { 0%, 30%, 100% { transform: rotate(2.5deg); } 39% { transform: rotate(-5deg); } 46% { transform: rotate(-1deg); } 53%, 72% { transform: rotate(-4.5deg); } 84% { transform: rotate(2.5deg); } }
+@keyframes look { 0%, 24%, 100% { transform: none; } 32%, 55% { transform: rotate(3deg); } 63%, 76% { transform: rotate(-1.4deg); } 84% { transform: none; } }
+@keyframes hover-float { from { transform: translateY(6px) rotate(-2deg); } to { transform: translateY(-9px) rotate(2deg); } }
+@keyframes nod { 30% { transform: rotate(3deg) translateY(2px); } 65% { transform: rotate(-1.2deg); } }
+@keyframes flicker { 0% { opacity: 0.65; } 40% { opacity: 0.9; } 60% { opacity: 0.75; } 100% { opacity: 1; transform: scale(1.07); } }
+@keyframes chest-wait { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: rotate(-1.6deg) scale(1.02); } 86%, 94% { transform: rotate(1.6deg) scale(1.02); } }
+@keyframes found { from { opacity: 0; transform: translateY(170px) scale(0.35); } 70% { transform: translateY(-8px) scale(1.03); } }
+@keyframes coin-x { from { translate: 0 0; } to { translate: var(--x) 0; } }
+@keyframes coin-y { 0% { opacity: 1; transform: none; animation-timing-function: ease-out; } 40% { transform: translateY(var(--rise)) rotate(180deg); animation-timing-function: ease-in; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(130px) rotate(420deg); } }
 @keyframes relic-used { 0% { transform: scale(1); } 25% { transform: scale(1.45); filter: drop-shadow(0 0 5px #fff3b0) drop-shadow(0 0 12px #ffc93c); } 60% { transform: scale(1.1); filter: drop-shadow(0 0 5px #ffe08a) drop-shadow(0 0 9px #ffc93c); } }
 @keyframes to-deck { 0% { opacity: 0; transform: translate(1228px, 664px); } 10%, 96% { opacity: 1; } 100% { opacity: 0; transform: translate(52px, 664px); } }
 @keyframes arc {

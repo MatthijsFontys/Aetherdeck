@@ -10,6 +10,18 @@ const PRIZES = Object.values(CARDS).filter((def) => !STARTER_DECK.includes(def.i
 export const TREASURE_COINS = 25
 const SCHOOLS: School[] = ['fire', 'storm', 'ward', 'arcane']
 
+/** Something the merchant sells. */
+export interface Ware<Id> {
+  id: Id
+  price: number
+  sold: boolean
+}
+
+interface ShopStock {
+  cards: Ware<SpellId>[]
+  relics: Ware<RelicId>[]
+}
+
 /** A walk over the map, from the first stop to the boss. */
 export class Run {
   readonly place = 'Sunny Meadow'
@@ -23,9 +35,11 @@ export class Run {
   relics: RelicId[] = []
   /** Relics to choose one from, after an elite or in a treasure. */
   relicOffer: RelicId[] = []
+  /** What the merchant sells at this stop. */
+  shop: ShopStock = { cards: [], relics: [] }
   /** Stops you have been to, in order. The last one is where you are. */
   trail: number[] = []
-  /** There is still a fight to win or a treasure to take at this stop. */
+  /** You are not done at this stop: a fight to win, or a room you are in. */
   busy = false
 
   /** Goes up on every change, so React knows when to render. */
@@ -82,26 +96,36 @@ export class Run {
     return this.here.kind === 'boss'
   }
 
+  /** A stop you walk into, without a fight. */
+  get isRoom() {
+    return this.here.kind === 'shop' || this.here.kind === 'treasure'
+  }
+
   /** Coins for the fight you are in. */
   get reward() {
     return this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
   }
 
-  /** Nothing happens yet at the merchant and mysteries, so there you can walk on right away. */
+  /** Nothing happens yet at a mystery, so there you can walk on right away. */
   travel(id: number): boolean {
     if (!this.choices.includes(id)) return false
     this.trail = [...this.trail, id]
-    this.busy = ['battle', 'elite', 'boss', 'treasure'].includes(this.here.kind)
+    this.busy = this.here.kind !== 'mystery'
+    if (this.here.kind === 'shop') this.shop = this.fillShop()
     this.changed()
     return true
   }
 
   /** Puts a card from the offer in the place of an old one. */
   swap(old: SpellId, card: SpellId) {
+    if (this.offer.includes(card) && this.replace(old, card)) this.skipOffer()
+  }
+
+  private replace(old: SpellId, card: SpellId): boolean {
     const place = this.deck.indexOf(old)
-    if (place < 0 || !this.offer.includes(card)) return
+    if (place < 0) return false
     this.deck = this.deck.with(place, card)
-    this.skipOffer()
+    return true
   }
 
   skipOffer() {
@@ -112,7 +136,6 @@ export class Run {
   openTreasure() {
     this.coins += TREASURE_COINS
     this.relicOffer = this.rollRelics('small', 2)
-    this.busy = this.relicOffer.length > 0
     this.changed()
   }
 
@@ -120,6 +143,43 @@ export class Run {
     if (!this.relicOffer.includes(id)) return
     this.relics = [...this.relics, id]
     this.relicOffer = []
+    this.changed()
+  }
+
+  /** Three cards of different kinds of magic, and three relics. After one fight you can pay for a card. */
+  private fillShop(): ShopStock {
+    const ware = <Id,>(id: Id, from: number): Ware<Id> => ({ id, price: from + 5 * Math.floor(Math.random() * 3), sold: false })
+    return { cards: rollOffer().map((id) => ware(id, 20)), relics: this.rollRelics('small', 3).map((id) => ware(id, 50)) }
+  }
+
+  /** The new card takes the place of an old one, like after a fight. */
+  buyCard(id: SpellId, old: SpellId): boolean {
+    const ware = this.shop.cards.find((w) => w.id === id)
+    if (!ware || !this.canBuy(ware) || !this.replace(old, id)) return false
+    this.pay(ware)
+    return true
+  }
+
+  buyRelic(id: RelicId): boolean {
+    const ware = this.shop.relics.find((w) => w.id === id)
+    if (!ware || !this.canBuy(ware)) return false
+    this.relics = [...this.relics, id]
+    this.pay(ware)
+    return true
+  }
+
+  private canBuy({ price, sold }: Ware<unknown>) {
+    return !sold && price <= this.coins
+  }
+
+  private pay(ware: Ware<unknown>) {
+    this.coins -= ware.price
+    ware.sold = true
+    this.changed()
+  }
+
+  /** Back to the map, from the merchant or a treasure. */
+  leaveRoom() {
     this.busy = false
     this.changed()
   }

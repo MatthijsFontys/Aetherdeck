@@ -4,6 +4,7 @@ import { CARDS, type SpellId } from '../combat/cards'
 import type { RelicId } from '../combat/relics'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
+import { CardSwap } from './CardSwap'
 import { CardFace } from './Hand'
 import { RelicChoice } from './Relics'
 
@@ -32,31 +33,7 @@ export function Reward({ run, summary, onMap }: { run: Run; summary: string; onM
     onMap()
   }
 
-  if (picked) {
-    const kinds = [...new Set(deck)].sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name))
-    return (
-      <div className="panel swap">
-        <h2>Which card makes way for {CARDS[picked].name}?</h2>
-        <div className="swap-row">
-          <div className="pick new">
-            <CardFace def={CARDS[picked]} />
-          </div>
-          <i aria-hidden="true">→</i>
-          <div className="picks deck">
-            {kinds.map((id) => (
-              <button key={id} className="pick" aria-label={`Replace ${CARDS[id].name}`} onClick={() => replace(id)}>
-                <CardFace def={CARDS[id]} />
-                <b className="copies">{deck.filter((other) => other === id).length}×</b>
-              </button>
-            ))}
-          </div>
-        </div>
-        <button className="quiet" onClick={() => pick(null)}>
-          Back
-        </button>
-      </div>
-    )
-  }
+  if (picked) return <CardSwap card={picked} deck={deck} onReplace={replace} onBack={() => pick(null)} />
   const cards = (
     <>
       <h2>Choose a new card</h2>

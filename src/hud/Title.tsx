@@ -8,8 +8,8 @@ import { sfx } from '../sfx'
 import { CardPanel } from './PileView'
 import { Settings } from './Settings'
 
-const GOLD = uri(titleArt.buttonGold)
-const STONE = uri(titleArt.buttonStone)
+export const GOLD = uri(titleArt.buttonGold)
+export const STONE = uri(titleArt.buttonStone)
 
 /** The menu on the title screen. The picture behind it is drawn by TitleScene. */
 export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => void }) {
@@ -53,7 +53,7 @@ export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => v
   )
 }
 
-function MenuButton({ art, className = '', onClick, children }: { art: string; className?: string; onClick: () => void; children: React.ReactNode }) {
+export function MenuButton({ art, className = '', onClick, children }: { art: string; className?: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button className={className} onClick={onClick}>
       <img src={art} alt="" />

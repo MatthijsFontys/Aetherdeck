@@ -1,9 +1,14 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { createContext, useContext, useRef, useState, type CSSProperties } from 'react'
 import { icons } from '../art/hud'
 import { getMusicVolume, setMusicVolume } from '../music'
 import { getSfxVolume, setSfxVolume, sfx } from '../sfx'
 
-export function Settings({ onClose }: { onClose: () => void }) {
+/** Ways to stop with the current run. Null on the title screen. */
+export const LeaveRun = createContext<{ onNewRun: () => void; onTitle: () => void } | null>(null)
+
+/** `wait` is for moments when you cannot leave, such as the turn of the enemy. */
+export function Settings({ onClose, wait }: { onClose: () => void; wait?: boolean }) {
+  const leave = useContext(LeaveRun)
   return (
     <div className="modal settings" role="dialog" aria-modal="true" aria-label="Settings" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
@@ -16,7 +21,43 @@ export function Settings({ onClose }: { onClose: () => void }) {
         </header>
         <Volume label="Music" on={icons.musicOn} off={icons.musicOff} get={getMusicVolume} set={setMusicVolume} />
         <Volume label="Sound effects" on={icons.soundOn} off={icons.soundOff} get={getSfxVolume} set={setSfxVolume} onDone={() => sfx('shield')} />
+        {leave && <Leave {...leave} wait={wait} onClose={onClose} />}
       </div>
+    </div>
+  )
+}
+
+/** Both ways end the run, so it asks first. */
+function Leave({ onNewRun, onTitle, wait, onClose }: { onNewRun: () => void; onTitle: () => void; wait?: boolean; onClose: () => void }) {
+  const [choice, setChoice] = useState<'new' | 'title' | null>(null)
+  const choose = (next: typeof choice) => {
+    sfx('draw')
+    setChoice(next)
+  }
+  if (!choice) {
+    return (
+      <div className="leave-run">
+        <button onClick={() => choose('new')}>New run</button>
+        <button onClick={() => choose('title')}>Main menu</button>
+      </div>
+    )
+  }
+  return (
+    <div className="leave-run" role="alert">
+      <p>{wait ? 'One moment, the fight is still busy…' : 'You will lose your progress. Are you sure?'}</p>
+      <button
+        disabled={wait}
+        onClick={() => {
+          onClose()
+          if (choice === 'new') onNewRun()
+          else onTitle()
+        }}
+      >
+        {choice === 'new' ? 'Start new run' : 'To main menu'}
+      </button>
+      <button className="stay" onClick={() => choose(null)}>
+        Keep playing
+      </button>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import type { Combat, Enemy, Unit } from '../combat/combat'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { Hand } from './Hand'
-import { MapBoard } from './MapScreen'
+import { MapPeek } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
 import { RelicBar } from './Relics'
 import { Reward } from './Reward'
@@ -116,16 +116,9 @@ export function Hud(props: HudProps) {
         </div>
       )}
       {(open === 'deck' || open === 'discard') && !combat.settled && <PileView combat={combat} kind={open} onClose={close} />}
-      {open === 'map' && run && !combat.settled && (
-        <div className="map-peek" role="dialog" aria-modal="true" aria-label="Map" onClick={close}>
-          <MapBoard run={run} />
-          <button className="close" onClick={close} aria-label="Close" autoFocus>
-            ×
-          </button>
-        </div>
-      )}
+      {open === 'map' && run && !combat.settled && <MapPeek run={run} onClose={close} />}
       <EndScreen {...props} />
-      {open === 'settings' && <Settings onClose={close} />}
+      {open === 'settings' && <Settings onClose={close} wait={!combat.idle && !combat.settled} />}
     </>
   )
 }
