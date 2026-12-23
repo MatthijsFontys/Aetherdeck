@@ -2,12 +2,20 @@ import { CARDS, STARTER_DECK, type School, type SpellId } from './combat/cards'
 import { shuffle, type Combat } from './combat/combat'
 import { ENCOUNTERS } from './combat/enemies'
 import { RELICS, type RelicDef, type RelicId } from './combat/relics'
+import { possibleDeals, type Deal } from './deals'
 import { BOSS_ROW, createMap, type RunMap, type Stop } from './map'
 
 /** Cards you can win. You already start with the others. */
 const PRIZES = Object.values(CARDS).filter((def) => !STARTER_DECK.includes(def.id))
 /** In a treasure, on top of the relic. */
 export const TREASURE_COINS = 25
+/** What the merchant asks. Stronger things cost more, so what he sells early on is simpler, not cheaper. */
+export const PRICES: Partial<Record<SpellId | RelicId, number>> = {
+  kindle: 20, spark: 20, tailwind: 20, healingRain: 20, radiance: 20, focus: 20, darkBargain: 20,
+  stoke: 25, flameWave: 25, staticCharge: 25, shatter: 25, moonwell: 25, shadowPact: 25, vengeance: 25,
+  combust: 30, thunderstorm: 30, soulDrain: 30, supernova: 30,
+  bottledEmber: 50, overflowingChalice: 50, bloodRuby: 55, bubbleWand: 55, stormBell: 60, crackedHourglass: 60,
+}
 const SCHOOLS: School[] = ['fire', 'storm', 'ward', 'arcane']
 
 /** Something the merchant sells. */
@@ -28,6 +36,8 @@ export class Run {
   readonly length = BOSS_ROW
   map!: RunMap
   coins = 0
+  /** All coins you got in this run, also the ones you spent. */
+  earned = 0
   /** Always the same number of cards: a new card replaces an old one. */
   deck: SpellId[] = []
   /** Cards to choose from after a won fight. */
@@ -37,6 +47,12 @@ export class Run {
   relicOffer: RelicId[] = []
   /** What the merchant sells at this stop. */
   shop: ShopStock = { cards: [], relics: [] }
+  /** What you can choose from at a mystery. */
+  deals: Deal[] = []
+  /** What the deals you took cost, see `Deal`. */
+  bossHealth = 0
+  private wound = 0
+  private lostHealth = 0
   /** Stops you have been to, in order. The last one is where you are. */
   trail: number[] = []
   /** You are not done at this stop: a fight to win, or a room you are in. */
@@ -52,7 +68,7 @@ export class Run {
   constructor(private combat: Combat) {
     combat.onWon = () => {
       if (!this.busy) return // a test fight
-      this.coins += this.reward
+      this.earn(this.reward)
       this.busy = false
       if (!this.isBoss) this.offer = rollOffer()
       if (this.here.kind === 'elite') this.relicOffer = this.rollRelics('big', 3)
@@ -74,10 +90,14 @@ export class Run {
   begin() {
     this.map = createMap()
     this.coins = 0
+    this.earned = 0
     this.deck = [...STARTER_DECK]
     this.offer = []
     this.relics = []
     this.relicOffer = []
+    this.bossHealth = 0
+    this.wound = 0
+    this.lostHealth = 0
     this.trail = [0]
     this.busy = false
     this.changed()
@@ -98,7 +118,7 @@ export class Run {
 
   /** A stop you walk into, without a fight. */
   get isRoom() {
-    return this.here.kind === 'shop' || this.here.kind === 'treasure'
+    return this.here.kind === 'shop' || this.here.kind === 'treasure' || this.here.kind === 'mystery'
   }
 
   /** Coins for the fight you are in. */
@@ -106,14 +126,19 @@ export class Run {
     return this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
   }
 
-  /** Nothing happens yet at a mystery, so there you can walk on right away. */
   travel(id: number): boolean {
     if (!this.choices.includes(id)) return false
     this.trail = [...this.trail, id]
-    this.busy = this.here.kind !== 'mystery'
+    this.busy = true
     if (this.here.kind === 'shop') this.shop = this.fillShop()
+    if (this.here.kind === 'mystery') this.deals = shuffle(possibleDeals(this.rollRelics('big', 2), this.rollRelics('small', 2), shuffle(this.relics.filter((id) => RELICS[id].size === 'small')))).slice(0, 2)
     this.changed()
     return true
+  }
+
+  private earn(coins: number) {
+    this.coins += coins
+    this.earned += coins
   }
 
   /** Puts a card from the offer in the place of an old one. */
@@ -134,7 +159,7 @@ export class Run {
   }
 
   openTreasure() {
-    this.coins += TREASURE_COINS
+    this.earn(TREASURE_COINS)
     this.relicOffer = this.rollRelics('small', 2)
     this.changed()
   }
@@ -146,10 +171,15 @@ export class Run {
     this.changed()
   }
 
-  /** Three cards of different kinds of magic, and three relics. After one fight you can pay for a card. */
+  /**
+   * Three cards of different kinds of magic, and up to three relics. Only things you could have paid for
+   * if you had saved all your coins, so early in a run there are fewer relics, or none.
+   */
   private fillShop(): ShopStock {
-    const ware = <Id,>(id: Id, from: number): Ware<Id> => ({ id, price: from + 5 * Math.floor(Math.random() * 3), sold: false })
-    return { cards: rollOffer().map((id) => ware(id, 20)), relics: this.rollRelics('small', 3).map((id) => ware(id, 50)) }
+    const price = (id: SpellId | RelicId) => PRICES[id] ?? Infinity
+    const inReach = (id: SpellId | RelicId) => price(id) <= this.earned
+    const ware = <Id extends SpellId | RelicId>(id: Id): Ware<Id> => ({ id, price: price(id), sold: false })
+    return { cards: rollOffer(inReach).map(ware), relics: this.rollRelics('small', Infinity).filter(inReach).slice(0, 3).map(ware) }
   }
 
   /** The new card takes the place of an old one, like after a fight. */
@@ -178,7 +208,18 @@ export class Run {
     this.changed()
   }
 
-  /** Back to the map, from the merchant or a treasure. */
+  takeDeal(deal: Deal) {
+    if (!this.deals.includes(deal)) return
+    this.deals = []
+    this.relics = [...this.relics.filter((id) => id !== deal.give), ...deal.relics]
+    this.earn(deal.coins)
+    this.bossHealth += deal.bossHealth
+    this.wound += deal.wound
+    this.lostHealth += deal.maxHealth
+    this.changed()
+  }
+
+  /** Back to the map, from a room. */
   leaveRoom() {
     this.busy = false
     this.changed()
@@ -197,13 +238,16 @@ export class Run {
     const fresh = fits.filter((encounter) => encounter.id !== this.lastBattle)
     const [encounter] = shuffle(fresh.length ? fresh : fits)
     if (encounter.stop === 'battle') this.lastBattle = encounter.id
-    void this.combat.start(encounter, this.deck, this.relics)
+    const enemies = this.isBoss ? encounter.enemies.map((enemy) => ({ ...enemy, hp: enemy.hp + this.bossHealth })) : encounter.enemies
+    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound })
+    this.wound = 0
   }
 }
 
 /** Three cards, each from another kind of magic, so there is usually one that fits your deck. */
-function rollOffer(): SpellId[] {
+function rollOffer(allowed: (id: SpellId) => boolean = () => true): SpellId[] {
   return shuffle(SCHOOLS)
+    .map((school) => shuffle(PRIZES.filter((def) => def.school === school && allowed(def.id)))[0]?.id)
+    .filter(Boolean)
     .slice(0, 3)
-    .map((school) => shuffle(PRIZES.filter((def) => def.school === school))[0].id)
 }

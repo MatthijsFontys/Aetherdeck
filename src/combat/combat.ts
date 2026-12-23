@@ -61,6 +61,7 @@ export interface Stage {
 
 export type Sound = 'draw' | 'shuffle' | 'turn' | 'relic' | 'win' | 'lose'
 
+const HERO_HEALTH = 60
 const HAND_SIZE = 5
 const MAX_HAND = 9
 /** The slowest enemy is back in its place this long after its blow. */
@@ -139,7 +140,8 @@ export class Combat {
     this.listeners.forEach((l) => l())
   }
 
-  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = []) {
+  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = [], { lostHealth = 0, wound = 0 } = {}) {
+    const maxHp = HERO_HEALTH - lostHealth
     this.phase = 'intro'
     this.settled = false
     this.turn = 0
@@ -149,7 +151,7 @@ export class Combat {
     this.relics = relics
     this.relicUses = {}
     this.lastSchool = null
-    this.hero = { id: 'hero', name: 'Mage', hp: 60, maxHp: 60, block: 0, burn: 0, strength: 0 }
+    this.hero = { id: 'hero', name: 'Mage', hp: Math.max(1, maxHp - wound), maxHp, block: 0, burn: 0, strength: 0 }
     this.foe = name
     this.places = places
     this.enemies = enemies.map((def, place) => this.meet(def, place))

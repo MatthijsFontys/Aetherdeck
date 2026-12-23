@@ -43,6 +43,11 @@ const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items
 export function createMap(): RunMap {
   const stops = layBalancedPaths()
   chooseKinds(stops)
+  if (import.meta.env.DEV) {
+    // To try something out: /?only=mystery makes every stop before the boss a mystery. Works for every kind of stop.
+    const only = new URLSearchParams(location.search).get('only') as StopKind | null
+    if (only) for (const stop of stops) if (stop.row > 0 && stop.row < BOSS_ROW) stop.kind = only
+  }
   const river = pick(['left', 'right'] as const)
   return { stops, river, decor: decorate(stops, river) }
 }

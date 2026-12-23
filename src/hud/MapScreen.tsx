@@ -30,7 +30,7 @@ const decorArt = art(mapProps)
 /** Width and height of each drawing in stage units, from its viewBox. */
 const decorSize = Object.fromEntries(Object.entries(mapProps).map(([name, source]) => [name, source.match(/viewBox="\S+ \S+ (\S+) (\S+)"/)!.slice(1).map(Number)]))
 
-export function MapScreen({ run, onEnter }: { run: Run; /** You walked to a stop where something happens. */ onEnter: () => void }) {
+export function MapScreen({ run, onEnter }: { run: Run; /** You walked to the next stop. */ onEnter: () => void }) {
   useSyncExternalStore(run.subscribe, () => run.version)
   const [walking, setWalking] = useState(false)
   const [open, setOpen] = useState<'cards' | 'settings' | null>(null)
@@ -47,7 +47,7 @@ export function MapScreen({ run, onEnter }: { run: Run; /** You walked to a stop
     setWalking(true)
     setTimeout(() => {
       setWalking(false)
-      if (run.busy) onEnter()
+      onEnter()
     }, WALK_MS)
   }
 
@@ -115,14 +115,15 @@ export function MapBoard({ run, onTravel }: { run: Run; onTravel?: (id: number) 
         if (stop.kind === 'start') return null
         const visited = run.trail.includes(stop.id)
         const open = choices.includes(stop.id)
+        const label = stop.kind === 'boss' && run.bossHealth ? `Boss with ${run.bossHealth} more health` : LABELS[stop.kind]
         const state = visited ? 'visited' : open ? 'open' : reachable.has(stop.id) ? '' : 'closed'
         return (
           <button
             key={stop.id}
             className={`stop ${stop.kind} ${state}`}
             style={{ left: stop.x, top: stop.y }}
-            data-tip={LABELS[stop.kind]}
-            aria-label={LABELS[stop.kind]}
+            data-tip={label}
+            aria-label={label}
             aria-disabled={!open || !onTravel}
             onClick={() => open && onTravel?.(stop.id)}
           >

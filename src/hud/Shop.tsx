@@ -10,13 +10,14 @@ import { CardFace } from './Hand'
 import { RoomFrame } from './Room'
 
 const WELCOME = 'Welcome, traveler! Seeking some arcane wonders?'
+const NO_RELICS = 'Welcome! My relics are for travelers with more coins. But these cards…'
 const THANKS = ['A fine choice!', 'Take good care of it!', 'Oh, I will miss that one.']
 const TOO_POOR = 'You are a few coins short, my friend.'
 const SOLD_OUT = 'You bought everything! What a day!'
 
 export function Shop({ run, onMap }: { run: Run; onMap: () => void }) {
   useSyncExternalStore(run.subscribe, () => run.version)
-  const [line, setLine] = useState(WELCOME)
+  const [line, setLine] = useState(run.shop.relics.length ? WELCOME : NO_RELICS)
   const [picked, setPicked] = useState<SpellId | null>(null)
   const { cards, relics } = run.shop
 

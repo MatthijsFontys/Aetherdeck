@@ -3,6 +3,7 @@ import { roomArt } from '../art/pictures'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { MapPeek } from './MapScreen'
+import { Mystery } from './Mystery'
 import { DeckView } from './PileView'
 import { Settings } from './Settings'
 import { Shop } from './Shop'
@@ -19,7 +20,8 @@ interface RoomProps {
 export function Room(props: RoomProps) {
   // Which room it is does not change while you are in it, also not when the curtain closes.
   const [kind] = useState(props.run.here.kind)
-  return kind === 'shop' ? <Shop {...props} /> : <Treasure {...props} />
+  if (kind === 'shop') return <Shop {...props} />
+  return kind === 'mystery' ? <Mystery {...props} /> : <Treasure {...props} />
 }
 
 interface RoomFrameProps extends RoomProps {

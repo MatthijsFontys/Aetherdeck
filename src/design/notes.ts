@@ -84,9 +84,9 @@ export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: '
   { icon: 'battle', name: 'Battle', verdict: 'Keep', note: 'Choose one of three cards, each from another kind of magic. Idea: the map shows which kinds.' },
   { icon: 'elite', name: 'Elite', verdict: 'Keep', note: 'A huge reward for the risk: choose one of three big relics, and then a card.' },
   { icon: 'treasure', name: 'Treasure', verdict: 'Keep', note: 'A room with a chest. Always good, never a catch: choose one of two small relics, and get some coins.' },
-  { icon: 'mystery', name: 'Mystery', verdict: 'Keep', note: 'Two deals, and you see exactly what you get. Better than treasure, but with a downside. You can always walk away.' },
+  { icon: 'mystery', name: 'Mystery', verdict: 'Keep', note: 'A room where you get two of four deals, and you see exactly what you get. A big relic, but the boss gets 50 more health. A big relic for one of your small ones. 60 coins, but 15 less health at the start of your next fight. Two small relics for 10 maximum health. You can always walk away.' },
   { icon: 'boss', name: 'Boss', verdict: 'Keep', note: 'The end of the second map, and of the run.' },
-  { icon: 'shop', name: 'Merchant', verdict: 'Keep', note: 'A shop you walk into. Sells three cards (20 to 30 coins) and three small relics (50 to 60). A new card replaces an old one, so removing cards is not needed.' },
+  { icon: 'shop', name: 'Merchant', verdict: 'Keep', note: 'A shop you walk into. Sells three cards (20 to 30 coins) and up to three small relics (50 to 60). Stronger things cost more. He never sells something you could not have saved up for, so early in a run he has fewer relics, or none. A new card replaces an old one, so removing cards is not needed.' },
   { icon: 'rest', name: 'Campfire', verdict: 'Dropped', note: 'We do not want card upgrades, and healing is pointless.' },
 ]
 
@@ -108,6 +108,6 @@ export const DECIDED = [
 export const QUESTIONS = [
   'May a relic have a downside? Idea: only the ones from a mystery.',
   'Which cards are too strong or too weak? Their numbers are a first guess.',
-  'What else can a mystery cost? Ideas: less maximum health, a bad card in your deck, or all your coins.',
+  'Are the four deals of the mystery good? Other ideas for a cost: a bad card in your deck, or all your coins.',
   'What makes the second map tougher: new enemies, stronger versions of the same ones, or bigger groups?',
 ]

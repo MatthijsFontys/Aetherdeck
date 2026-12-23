@@ -374,6 +374,27 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .found.taken { animation-delay: 0s; }
 .found.taken img { width: 112px; margin-top: 8px; will-change: transform; animation: hover-float 0.9s ease-in-out infinite alternate; filter: drop-shadow(0 0 10px #ffe08a) drop-shadow(0 0 24px #ffc93c); }
 
+/* The mystery: who you meet stands in the middle, with a deal on both sides. */
+.stranger { position: absolute; left: 500px; top: 243px; width: 260px; height: 301px; transform-origin: 54% 97%; animation: sway 6.4s ease-in-out infinite; }
+.stranger::before { content: ''; position: absolute; left: 20px; right: 4px; bottom: -12px; height: 38px; border-radius: 50%; background: radial-gradient(closest-side, #0a0f1cb0, #0a0f1c00); }
+.stranger img { position: absolute; width: 100%; }
+/* The tail is its own picture, and turns around the tip of the cloak that hangs in front of it. */
+.stranger .tail { transform-origin: 32.3% 91.1%; will-change: transform; animation: wag 4.6s ease-in-out infinite; }
+.stranger.pleased { animation: hop 0.55s; }
+.stranger.pleased .tail { animation: wag 1.3s ease-in-out infinite; }
+.lantern.mushroom { width: 150px; height: 150px; margin: -75px; background: radial-gradient(#86b4ff80, #7a7bff30 45%, #7a7bff00 70%); }
+.found .deals { gap: 276px; margin-top: 18px; }
+.found .deals button, .found .deals button:hover { flex-basis: 330px; gap: 7px; }
+.deals button + button .gains img { animation-delay: -0.6s; }
+.gains { display: flex; justify-content: center; gap: 14px; height: 142px; align-items: center; }
+.found .gains img { width: 128px; margin: 0; }
+.found.taken .gains { height: 88px; }
+.found.taken .gains img { width: 84px; }
+.found .gains img + img { animation-delay: -0.4s; }
+.found span b { color: #ffe08a; }
+.found .price-of-deal { margin-top: 3px; color: #ff9d8f; }
+.deal-cost { position: absolute; left: 0; right: 0; top: 574px; margin: 0; text-align: center; font: 21px var(--display); color: #ffb3a6; text-shadow: var(--outline); animation: fade-in 0.5s 0.3s backwards; }
+
 /* Test fight: every card, your deck and the enemies. Only in development. */
 .title .test { position: absolute; right: 18px; bottom: 14px; width: 176px; height: 40px; }
 .title .test:hover { filter: brightness(1.15); }
@@ -428,6 +449,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* Quick moves with rests in between. Something that creeps along slowly looks like lag. */
 @keyframes offer { 0%, 30%, 100% { transform: rotate(2.5deg); } 39% { transform: rotate(-5deg); } 46% { transform: rotate(-1deg); } 53%, 72% { transform: rotate(-4.5deg); } 84% { transform: rotate(2.5deg); } }
 @keyframes look { 0%, 24%, 100% { transform: none; } 32%, 55% { transform: rotate(3deg); } 63%, 76% { transform: rotate(-1.4deg); } 84% { transform: none; } }
+@keyframes wag { 0%, 48%, 100% { transform: none; } 56% { transform: rotate(8deg); } 65% { transform: rotate(-4deg); } 74% { transform: rotate(7deg); } 84% { transform: rotate(-3deg); } 92% { transform: none; } }
+@keyframes sway { 0%, 34%, 100% { transform: none; } 43%, 70% { transform: rotate(1.6deg); } 80% { transform: rotate(-0.6deg); } 87% { transform: none; } }
+@keyframes hop { 25% { transform: scale(1.03, 0.95); } 55% { transform: translateY(-14px); } 85% { transform: scale(1.02, 0.97); } }
 @keyframes hover-float { from { transform: translateY(6px) rotate(-2deg); } to { transform: translateY(-9px) rotate(2deg); } }
 @keyframes nod { 30% { transform: rotate(3deg) translateY(2px); } 65% { transform: rotate(-1.2deg); } }
 @keyframes flicker { 0% { opacity: 0.65; } 40% { opacity: 0.9; } 60% { opacity: 0.75; } 100% { opacity: 1; transform: scale(1.07); } }
