@@ -395,6 +395,70 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .found .price-of-deal { margin-top: 3px; color: #ff9d8f; }
 .deal-cost { position: absolute; left: 0; right: 0; top: 574px; margin: 0; text-align: center; font: 21px var(--display); color: #ffb3a6; text-shadow: var(--outline); animation: fade-in 0.5s 0.3s backwards; }
 
+/* Masteries. --a and --b are the colours of a branch or a big mastery. */
+.title .try-masteries { bottom: 60px; }
+.masteries { position: absolute; inset: 0; z-index: 85; pointer-events: auto; background: radial-gradient(circle at 50% 42%, #2e2a5ed8, #10142cf2 70%); backdrop-filter: blur(5px); animation: fade-in 0.2s; }
+.masteries header { position: absolute; left: 0; right: 0; top: 20px; text-align: center; }
+.masteries h2 { margin: 0; font: 40px/1 var(--display); color: #ffe08a; text-shadow: var(--outline); }
+.points { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 9px 0 0; font: 19px var(--display); }
+.points i { width: 15px; height: 15px; border-radius: 3px; rotate: 45deg; background: #ffffff1f; box-shadow: inset 0 0 0 2px #ffffff50; transition: 0.2s; }
+.points i.full { background: linear-gradient(135deg, #fff6cf, #ffc02e); box-shadow: 0 0 9px #ffc93c; }
+.points i:last-of-type { margin-right: 6px; }
+
+.branch { position: absolute; top: 118px; width: 190px; transition: opacity 0.2s; }
+.branch:nth-of-type(1) { left: 32px; }
+.branch:nth-of-type(2) { left: 232px; }
+.branch:nth-of-type(4) { left: 858px; }
+.branch:nth-of-type(5) { left: 1058px; }
+.branch.beside { opacity: 0.35; }
+.branch ol { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.branch li { position: relative; display: grid; justify-items: center; gap: 3px; height: 104px; }
+/* Keeps the pop-up above the other icons. */
+.branch:hover, .branch li:hover, .branch li:focus-within { z-index: 2; }
+/* The line to the one above. */
+.branch li + li::before { content: ''; position: absolute; top: -15px; left: 50%; width: 6px; height: 16px; margin-left: -3px; border-radius: 3px; background: #ffffff26; }
+.branch li + li.taken::before { background: var(--a); box-shadow: 0 0 8px var(--a); }
+.branch li button { width: 80px; height: 80px; border-radius: 50%; border: 4px solid #6d6f91; box-shadow: 0 4px 10px #0007; transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s; }
+.branch li button:hover { transform: scale(1.09); border-color: var(--a); }
+.branch li img, .ring button img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transition: filter 0.2s; }
+.branch li span { font: 15px/1 var(--display); color: #c3c4dc; text-shadow: 0 1px 3px #000a; }
+.branch .open img { filter: grayscale(0.75) brightness(0.8); }
+.branch .closed img { filter: grayscale(1) brightness(0.45); }
+.branch .closed span { color: #7e80a0; }
+.branch .taken button { border-color: var(--a); box-shadow: 0 0 0 3px #fff6, 0 0 20px var(--a); }
+.branch .taken span { color: #fff; }
+.branch .needed button { border-color: #fff; animation: needed 0.6s ease-in-out infinite alternate; }
+.branch h3 { margin: 0 0 12px; font: 25px/1 var(--display); text-align: center; color: var(--a); text-shadow: var(--outline); }
+
+.big-mastery { position: absolute; left: 440px; top: 128px; width: 400px; }
+.ring { position: relative; width: 320px; height: 320px; margin: 0 auto; }
+.ring::before { content: ''; position: absolute; inset: 22px; border-radius: 50%; border: 2px solid #ffffff24; }
+.ring button { position: absolute; width: 60px; height: 60px; margin: -30px; padding: 4px; border-radius: 50%; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 3px 8px #0008; transition: transform 0.15s, filter 0.2s, opacity 0.2s, box-shadow 0.2s; filter: saturate(0.6) brightness(0.75); }
+.ring button.far { opacity: 0.42; }
+.ring button.goal { transform: scale(1.22); filter: none; opacity: 1; z-index: 1; }
+.ring button.active { filter: none; box-shadow: 0 0 0 3px #fff, 0 0 22px 5px var(--a), 0 0 30px 9px var(--b); }
+.crystal-core { position: absolute; left: 105px; top: 88px; width: 110px; height: 143px; overflow: visible; }
+.crystal-core .half-a, .crystal-core .half-b { fill: #565a80; }
+.crystal-core .light { fill: #fff; opacity: 0.28; }
+.crystal-core .shade { fill: #1a1440; opacity: 0.25; }
+.crystal-core .edges { fill: none; stroke: #231b45; stroke-width: 2.5; stroke-linejoin: round; }
+.crystal-core.lit { filter: drop-shadow(-6px 0 14px var(--a)) drop-shadow(6px 0 14px var(--b)); animation: pop 0.45s; }
+.crystal-core.lit .half-a { fill: var(--a); }
+.crystal-core.lit .half-b { fill: var(--b); }
+.explanation { margin-top: 14px; text-align: center; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+.explanation h3 { margin: 0 0 4px; font: 28px/1.1 var(--display); text-shadow: var(--outline); }
+.explanation p { margin: 0 0 3px; }
+.explanation b { color: #ffe08a; }
+.explanation small { display: block; margin-top: 7px; font-size: 14px; color: #b9bbdb; }
+.masteries .done { position: absolute; left: 515px; bottom: 18px; width: 250px; height: 58px; transition: transform 0.15s, filter 0.2s; }
+.masteries .done:hover { transform: scale(1.04); filter: brightness(1.1); }
+.masteries .done img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.masteries .done span { position: relative; font: 800 22px/1 'Alegreya Sans SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff8e6; text-shadow: 0 1px 2px #2b1b12, 0 0 5px #2b1b12b0; }
+.start-over { position: absolute; right: 30px; top: 28px; padding: 7px 16px; border-radius: 10px; background: #ffffff1a; box-shadow: inset 0 0 0 1.5px #ffffff45; font: 17px var(--display); }
+.start-over:hover:enabled { background: #ffffff30; }
+.start-over:disabled { opacity: 0.35; cursor: default; }
+@keyframes needed { from { box-shadow: 0 0 0 2px var(--a), 0 0 10px var(--a); } to { box-shadow: 0 0 0 5px var(--a), 0 0 28px var(--a); } }
+
 /* Test fight: every card, your deck and the enemies. Only in development. */
 .title .test { position: absolute; right: 18px; bottom: 14px; width: 176px; height: 40px; }
 .title .test:hover { filter: brightness(1.15); }

@@ -1,0 +1,177 @@
+import { useState, type CSSProperties } from 'react'
+import { cardArt } from '../art/pictures'
+import { CARDS, type School } from '../combat/cards'
+import { BIG_MASTERIES, bigMasteryOf, MASTERIES, MAX_POINTS, missing, NO_POINTS, spent, type BigMastery, type Mastery, type Points } from '../masteries'
+import { sfx } from '../sfx'
+import { GOLD, MenuButton } from './Title'
+
+const STORE = 'masteries'
+const NAMES: Record<School, string> = { fire: 'Fire', storm: 'Storm', ward: 'Ward', arcane: 'Arcane' }
+const COLORS: Record<School, string> = { fire: '#ff7a4d', storm: '#ffd04a', ward: '#5cc3ff', arcane: '#b57bff' }
+
+/** What you chose last time. */
+function lastPoints(): Points {
+  try {
+    const points = { ...NO_POINTS, ...JSON.parse(localStorage.getItem(STORE)!) }
+    return spent(points) <= MAX_POINTS ? points : NO_POINTS
+  } catch {
+    return NO_POINTS
+  }
+}
+
+const pictureOf = ({ picture }: Mastery) => cardArt(CARDS[picture].name)
+const schoolsOf = ({ needs }: BigMastery) => Object.keys(needs) as School[]
+/** The two colours of a big mastery. Twice the same when it belongs to one branch. */
+const colorsOf = (big: BigMastery) => {
+  const [first, second = first] = schoolsOf(big)
+  return { '--a': COLORS[first], '--b': COLORS[second] } as CSSProperties
+}
+
+/** Choose your masteries: two branches on each side, and in the middle the big one that follows from them. */
+export function Masteries({ onClose }: { onClose: () => void }) {
+  const [points, setPoints] = useState(lastPoints)
+  /** The big mastery you point at, to see how to get it. */
+  const [goal, setGoal] = useState<BigMastery | null>(null)
+  const used = spent(points)
+  const left = MAX_POINTS - used
+  const big = bigMasteryOf(points)
+
+  const change = (next: Points) => {
+    if (spent(next) > MAX_POINTS) return sfx('nope')
+    const unlocked = bigMasteryOf(next)
+    sfx(unlocked && unlocked !== big ? 'relic' : spent(next) > used ? 'spark' : 'hover')
+    setPoints(next)
+    localStorage.setItem(STORE, JSON.stringify(next))
+  }
+
+  const branch = (school: School) => (
+    <Branch key={school} school={school} taken={points[school]} left={left} needed={goal ? (goal.needs[school] ?? 0) : null} onTake={(count) => change({ ...points, [school]: count })} />
+  )
+
+  return (
+    <div className="masteries" role="dialog" aria-modal="true" aria-label="Masteries">
+      <header>
+        <h2>Masteries</h2>
+        <p className="points">
+          {Array.from({ length: MAX_POINTS }, (_, i) => (
+            <i key={i} className={i < used ? 'full' : ''} />
+          ))}
+          {used} of {MAX_POINTS} points used
+        </p>
+      </header>
+      {branch('fire')}
+      {branch('storm')}
+      <section className="big-mastery">
+        <div className="ring">
+          {BIG_MASTERIES.map((option, i) => {
+            const needs = missing(points, option)
+            const reach = needs.reduce((sum, { count }) => sum + count, 0) <= left
+            const angle = ((i * 36 + 144) * Math.PI) / 180
+            return (
+              <button
+                key={option.name}
+                className={`${option === big ? 'active' : ''} ${reach ? '' : 'far'} ${option === goal ? 'goal' : ''}`}
+                style={{ ...colorsOf(option), left: 160 + Math.cos(angle) * 138, top: 160 + Math.sin(angle) * 138 }}
+                aria-label={`${option.name}: ${option.text}`}
+                onMouseEnter={() => setGoal(option)}
+                onMouseLeave={() => setGoal(null)}
+                onFocus={() => setGoal(option)}
+                onBlur={() => setGoal(null)}
+                onClick={() => option !== big && change({ ...NO_POINTS, ...option.needs })}
+              >
+                <img src={pictureOf(option)} alt="" />
+              </button>
+            )
+          })}
+          <Crystal key={big?.name} big={big} />
+        </div>
+        <Explanation points={points} left={left} big={big} goal={goal} />
+      </section>
+      {branch('ward')}
+      {branch('arcane')}
+      <button className="start-over" disabled={!used} onClick={() => change(NO_POINTS)}>
+        Start over
+      </button>
+      <MenuButton art={GOLD} className="done" onClick={onClose}>
+        Done
+      </MenuButton>
+    </div>
+  )
+}
+
+interface BranchProps {
+  school: School
+  taken: number
+  left: number
+  /** How many of these the big mastery you point at needs. Null when you do not point at one. */
+  needed: number | null
+  onTake: (count: number) => void
+}
+
+/** Fills from top to bottom. Clicking one further down also takes the ones above it. */
+function Branch({ school, taken, left, needed, onTake }: BranchProps) {
+  return (
+    <section className={`branch ${needed === 0 ? 'beside' : ''}`} style={{ '--a': COLORS[school] } as CSSProperties}>
+      <h3>{NAMES[school]}</h3>
+      <ol>
+        {MASTERIES[school].map((mastery, i) => {
+          const has = i < taken
+          const state = has ? 'taken' : i - taken < left ? 'open' : 'closed'
+          return (
+            <li key={mastery.name} className={`${state} ${needed && i < needed ? 'needed' : ''}`}>
+              {/* Clicking one you have gives it back, with the ones below it. */}
+              <button aria-pressed={has} aria-label={`${mastery.name}: ${mastery.text}`} data-tip={mastery.text} onClick={() => onTake(has ? i : i + 1)}>
+                <img src={pictureOf(mastery)} alt="" />
+              </button>
+              <span>{mastery.name}</span>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+/** Lights up in the colours of your big mastery. */
+function Crystal({ big }: { big?: BigMastery }) {
+  return (
+    <svg className={`crystal-core ${big ? 'lit' : ''}`} style={big && colorsOf(big)} viewBox="0 0 100 130" aria-hidden="true">
+      <path className="half-a" d="M50 4 12 42 22 92 50 126Z" />
+      <path className="half-b" d="M50 4 88 42 78 92 50 126Z" />
+      <path className="light" d="M50 4 12 42 34 48ZM50 4 34 48 50 54Z" />
+      <path className="shade" d="M66 48 88 42 78 92 50 126Z" />
+      <path className="edges" d="M50 4 12 42 22 92 50 126 78 92 88 42ZM12 42 34 48 50 54 66 48 88 42M50 4 34 48 50 126 66 48Z" />
+    </svg>
+  )
+}
+
+function Explanation({ points, left, big, goal }: { points: Points; left: number; big?: BigMastery; goal: BigMastery | null }) {
+  const shown = goal ?? big
+  if (shown) {
+    const recipe = schoolsOf(shown).map((school) => `${shown.needs[school]} in ${NAMES[school]}`)
+    return (
+      <div className="explanation" style={colorsOf(shown)}>
+        <h3>{shown.name}</h3>
+        <p>{shown.text}</p>
+        <small>{shown === big ? 'This is your big mastery' : `Needs ${recipe.join(' and ')}. Click to choose`}</small>
+      </div>
+    )
+  }
+  // The big masteries you are closest to, if you still have the points for them.
+  const count = (option: BigMastery) => missing(points, option).reduce((sum, m) => sum + m.count, 0)
+  const near = BIG_MASTERIES.filter((option) => count(option) <= left).sort((a, b) => count(a) - count(b))
+  const closest = near.filter((option) => count(option) === count(near[0])).slice(0, 2)
+  return (
+    <div className="explanation">
+      <h3>Your big mastery</h3>
+      {spent(points) === 0 && <p>Go deep into one branch, or mix two. Point at an icon to see where it leads.</p>}
+      {spent(points) > 0 && !near.length && <p>You cannot reach one like this. Click a mastery to take your point back.</p>}
+      {spent(points) > 0 &&
+        closest.map((option) => (
+          <p key={option.name}>
+            {missing(points, option).map((m) => `${m.count} more in ${NAMES[m.school]}`).join(' and ')} for <b>{option.name}</b>
+          </p>
+        ))}
+    </div>
+  )
+}

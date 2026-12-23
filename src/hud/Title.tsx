@@ -5,6 +5,7 @@ import { uri } from '../art/icon'
 import { titleArt } from '../art/title'
 import { CARDS, STARTER_DECK, type CardDef } from '../combat/cards'
 import { sfx } from '../sfx'
+import { Masteries } from './Masteries'
 import { CardPanel } from './PileView'
 import { Settings } from './Settings'
 
@@ -13,7 +14,7 @@ export const STONE = uri(titleArt.buttonStone)
 
 /** The menu on the title screen. The picture behind it is drawn by TitleScene. */
 export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => void }) {
-  const [open, setOpen] = useState<'cards' | 'settings' | null>(null)
+  const [open, setOpen] = useState<'cards' | 'settings' | 'masteries' | null>(null)
   const close = () => setOpen(null)
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => v
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const show = (what: 'cards' | 'settings') => {
+  const show = (what: 'cards' | 'settings' | 'masteries') => {
     sfx('draw')
     setOpen(what)
   }
@@ -46,9 +47,16 @@ export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => v
           Test fight
         </MenuButton>
       )}
+      {/* Not for players yet: the masteries do nothing in the game. */}
+      {import.meta.env.DEV && (
+        <MenuButton art={STONE} className="test try-masteries" onClick={() => show('masteries')}>
+          Masteries
+        </MenuButton>
+      )}
       <small>Version {version}</small>
       {open === 'cards' && <Compendium onClose={close} />}
       {open === 'settings' && <Settings onClose={close} />}
+      {open === 'masteries' && <Masteries onClose={close} />}
     </div>
   )
 }
