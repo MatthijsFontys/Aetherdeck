@@ -51,12 +51,12 @@ async function boot() {
   const run = new Run(combat)
   const showScene = async (screen: Screen) => {
     if (screen === 'title') return void battle.scene.switch('title')
-    title.scene.switch('battle')
+    if (!battle.scene.isActive()) title.scene.switch('battle')
     await battle.ready
   }
   createRoot(document.getElementById('hud')!).render(<App combat={combat} run={run} showScene={showScene} />)
   void playMusic(meadowMusic) // loads in the background, so the title screen does not wait for it
-  if (import.meta.env.DEV) Object.assign(window, { combat })
+  if (import.meta.env.DEV) Object.assign(window, { combat, run })
 }
 
 void boot()

@@ -1,40 +1,77 @@
 import type { Combat } from './combat/combat'
 import { ENEMIES } from './combat/enemies'
+import { BOSS_ROW, createMap, type RunMap, type Stop } from './map'
 
-/** A walk through one area: a row of fights, with coins for every win. */
+/** A walk over the map, from the first stop to the boss. */
 export class Run {
   readonly place = 'Sunny Meadow'
-  readonly fights = 5
-  /** The fight we are in, counted from 1. */
-  fight = 1
+  readonly length = BOSS_ROW
+  map!: RunMap
   coins = 0
+  /** Stops you have been to, in order. The last one is where you are. */
+  trail: number[] = []
+  /** There is still a fight to win at this stop. */
+  busy = false
+
+  /** Goes up on every change, so React knows when to render. */
+  version = 0
+  private listeners = new Set<() => void>()
 
   constructor(private combat: Combat) {
-    combat.onWon = () => (this.coins += this.reward)
+    combat.onWon = () => {
+      this.coins += this.reward
+      this.busy = false
+      this.changed()
+    }
+    this.begin()
   }
 
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => void this.listeners.delete(listener)
+  }
+
+  private changed() {
+    this.version++
+    this.listeners.forEach((l) => l())
+  }
+
+  begin() {
+    this.map = createMap()
+    this.coins = 0
+    this.trail = [0]
+    this.busy = false
+    this.changed()
+  }
+
+  get here(): Stop {
+    return this.map.stops[this.trail.at(-1)!]
+  }
+
+  /** Where you can go now. */
+  get choices(): number[] {
+    return this.busy ? [] : this.here.next
+  }
+
+  get isBoss() {
+    return this.here.kind === 'boss'
+  }
+
+  /** Coins for the fight you are in. */
   get reward() {
     return this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
   }
 
-  get isLastFight() {
-    return this.fight === this.fights
+  /** Nothing happens yet at stops without a fight, so there you can walk on right away. */
+  travel(id: number): boolean {
+    if (!this.choices.includes(id)) return false
+    this.trail = [...this.trail, id]
+    this.busy = ['battle', 'elite', 'boss'].includes(this.here.kind)
+    this.changed()
+    return true
   }
 
-  begin() {
-    this.fight = 1
-    this.coins = 0
-    this.startFight()
-  }
-
-  /** After a win: on to the next stop. After a loss or the last fight: a new run. */
-  next() {
-    if (this.combat.phase !== 'won' || this.isLastFight) return this.begin()
-    this.fight++
-    this.startFight()
-  }
-
-  private startFight() {
-    void this.combat.start([ENEMIES.jellyfish]) // every stop has the same enemy, until there are more
+  startFight() {
+    void this.combat.start([ENEMIES.jellyfish]) // the same enemy everywhere, until there are more
   }
 }

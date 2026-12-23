@@ -58,7 +58,7 @@ function MenuButton({ art, className = '', onClick, children }: { art: string; c
 }
 
 /** Every card in the game, and how many of each are in the deck you start with. */
-function Compendium({ onClose }: { onClose: () => void }) {
+export function Compendium({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Deck and compendium" onClick={onClose}>
       <div className="modal-panel compendium" onClick={(e) => e.stopPropagation()}>

@@ -4,16 +4,28 @@ import type { Combat, Enemy, Unit } from '../combat/combat'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { Hand } from './Hand'
+import { MapBoard } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
 import { Settings } from './Settings'
+import { TopBar } from './TopBar'
 
 /** Where the bars float, in stage units. High enough to fit the status icons above the character. */
 const HERO_SPOT = { left: 385, top: 140 }
 const ENEMY_SPOTS = [{ left: 890, top: 206 }]
 
-export function Hud({ combat, run, onTitle }: { combat: Combat; run: Run; onTitle: () => void }) {
+interface HudProps {
+  combat: Combat
+  run: Run
+  onMap: () => void
+  onNewRun: () => void
+  onTitle: () => void
+}
+
+type Panel = PileKind | 'settings' | 'map'
+
+export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
   useSyncExternalStore(combat.subscribe, () => combat.version)
-  const [open, setOpen] = useState<PileKind | 'settings' | null>(null)
+  const [open, setOpen] = useState<Panel | null>(null)
   const close = () => setOpen(null)
   const { phase } = combat
   const myTurn = phase === 'player'
@@ -34,28 +46,14 @@ export function Hud({ combat, run, onTitle }: { combat: Combat; run: Run; onTitl
     return () => window.removeEventListener('keydown', onKey)
   }, [combat, open])
 
-  const show = (what: PileKind | 'settings') => {
+  const show = (what: Panel) => {
     sfx('draw')
     setOpen(what)
   }
 
-  const goOn = () => {
-    close() // a pile may still be open from when the fight ended
-    run.next()
-  }
-
   return (
     <>
-      <header className="topbar">
-        <RunMap run={run} won={phase === 'won'} />
-        <div className="coins" data-tip="Coins: earned by winning fights" aria-label={`${run.coins} coins`}>
-          <img src={icons.coin} alt="" />
-          <span key={run.coins}>{run.coins}</span>
-        </div>
-        <button className="gear" onClick={() => show('settings')} aria-label="Settings">
-          <img src={icons.gear} alt="" />
-        </button>
-      </header>
+      <TopBar run={run} onMap={() => show('map')} onSettings={() => show('settings')} />
 
       {phase !== 'intro' && <Vitals unit={combat.hero} style={HERO_SPOT} side="hero" />}
       {phase !== 'intro' &&
@@ -83,8 +81,16 @@ export function Hud({ combat, run, onTitle }: { combat: Combat; run: Run; onTitl
           {myTurn ? 'Your turn' : 'Enemy turn'}
         </div>
       )}
-      {open && open !== 'settings' && !combat.settled && <PileView combat={combat} kind={open} onClose={close} />}
-      <EndScreen combat={combat} run={run} onContinue={goOn} onTitle={onTitle} />
+      {(open === 'deck' || open === 'discard') && !combat.settled && <PileView combat={combat} kind={open} onClose={close} />}
+      {open === 'map' && !combat.settled && (
+        <div className="map-peek" role="dialog" aria-modal="true" aria-label="Map" onClick={close}>
+          <MapBoard run={run} />
+          <button className="close" onClick={close} aria-label="Close" autoFocus>
+            ×
+          </button>
+        </div>
+      )}
+      <EndScreen combat={combat} run={run} onMap={onMap} onNewRun={onNewRun} onTitle={onTitle} />
       {open === 'settings' && <Settings onClose={close} />}
     </>
   )
@@ -162,43 +168,30 @@ function Pile({ kind, count, tip, receiving, onOpen }: { kind: PileKind; count: 
   )
 }
 
-function RunMap({ run, won }: { run: Run; won: boolean }) {
-  const stops = Array.from({ length: run.fights }, (_, i) => {
-    const fight = i + 1
-    if (fight < run.fight || (fight === run.fight && won)) return 'done'
-    return fight === run.fight ? 'current' : 'ahead'
-  })
-  const label = `${run.place}: fight ${run.fight} of ${run.fights}`
-  return (
-    <div className="run-map" data-tip={label} role="img" aria-label={label}>
-      <img src={icons.map} alt="" />
-      {stops.map((state, i) => (
-        <i key={i} className={state} />
-      ))}
-    </div>
-  )
-}
-
-function EndScreen({ combat, run, onContinue, onTitle }: { combat: Combat; run: Run; onContinue: () => void; onTitle: () => void }) {
+function EndScreen({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
   if (!combat.settled) return null
   const won = combat.phase === 'won'
-  const cleared = won && run.isLastFight
-  const goesOn = won && !cleared
+  const cleared = won && run.isBoss
+  const foe = combat.enemies[0].name
   return (
     <div className="end-screen">
       <div className="panel">
         <h1>{cleared ? 'Meadow cleared!' : won ? 'Victory!' : 'Defeated'}</h1>
-        <p>{won ? `You defeated the Cloud Jelly in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : `You made it to fight ${run.fight} of ${run.fights}.`}</p>
-        {won && (
+        <p>{won ? `You defeated the ${foe} in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : `The ${foe} beat you at stop ${run.here.row} of ${run.length}.`}</p>
+        {won && !cleared && (
           <p className="reward">
             <img src={icons.coin} alt="Coins" />+{run.reward}
           </p>
         )}
-        <button onClick={onContinue}>{goesOn ? 'Next fight' : 'New run'}</button>
-        {!goesOn && (
-          <button className="quiet" onClick={onTitle}>
-            Title screen
-          </button>
+        {won && !cleared ? (
+          <button onClick={onMap}>To the map</button>
+        ) : (
+          <>
+            <button onClick={onNewRun}>New run</button>
+            <button className="quiet" onClick={onTitle}>
+              Title screen
+            </button>
+          </>
         )}
       </div>
     </div>

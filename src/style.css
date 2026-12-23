@@ -89,6 +89,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .coins { display: flex; align-items: center; gap: 8px; height: 100%; color: #ffdf9a; font-size: 22px; text-shadow: var(--outline); }
 .coins img { width: 30px; }
 .coins span { animation: pop 0.45s; }
+.run-map:hover { filter: brightness(1.15); }
 .gear { margin-left: auto; }
 .gear img { width: 32px; display: block; transition: transform 0.3s; }
 .gear:hover img { transform: rotate(60deg); }
@@ -210,6 +211,39 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .volume input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 60% 30%, #fff3c4, #e9982f 70%); border: 3px solid var(--ink); }
 .volume input:focus-visible { outline: 3px solid #8a68de; outline-offset: 3px; }
 
+/* Map. Places on it are in stage units, straight from map.ts. */
+.map-screen, .map-board { position: absolute; inset: 0; background: #7a5236; }
+.map-board { pointer-events: auto; }
+.map-screen .topbar { background: linear-gradient(#36526b, #263c52); border-bottom: 2px solid #1a2937; box-shadow: 0 2px 6px #0005; }
+.portrait { position: relative; align-self: flex-start; width: 64px; height: 64px; margin: 4px -4px 0 -6px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 60% 35%, #7fb4d8, #35567c); border: 3px solid #d9b46a; box-shadow: 0 0 0 2.5px #1a2937, 0 3px 7px 2px #0006; z-index: 3; }
+.portrait img { width: 100%; display: block; }
+.card-count { display: flex; align-items: center; gap: 7px; height: 100%; font: 20px var(--display); text-shadow: var(--outline); }
+.card-count img { width: 36px; }
+.card-count:hover { filter: brightness(1.15); }
+.map-board .layer { position: absolute; pointer-events: none; }
+.map-board h1 { position: absolute; left: 340px; top: 58px; width: 600px; height: 50px; margin: 0; display: grid; place-items: center; font: 800 25px 'Alegreya Sans SC', sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #4b2f1c; }
+.paths { position: absolute; inset: 0; pointer-events: none; }
+.paths path { fill: none; stroke: #7d5a3a; stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: 7 9; }
+.paths .closed { opacity: 0.3; }
+.paths .walked { stroke: #d9902b; stroke-width: 4.5; }
+.paths .open { stroke: #ffb52e; stroke-width: 5.5; filter: drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 5px #ffb52e); animation: march 0.8s linear infinite; }
+.stop { position: absolute !important; width: 56px; height: 56px; margin: -28px; border-radius: 50%; cursor: default; }
+.stop img { display: block; width: 100%; transition: transform 0.15s; }
+.stop.boss { width: 138px; height: 138px; margin: -69px; }
+.stop b { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 1px 15px 2px; border-radius: 9px; background: #5b4a3d; border: 2.5px solid #d9b46a; font: 800 17px 'Alegreya Sans SC', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.stop.closed { opacity: 0.4; filter: grayscale(0.6); }
+.stop.visited > img:first-child { filter: grayscale(0.75) opacity(0.65); }
+.stop .check { position: absolute; right: -5px; bottom: -5px; width: 30px; }
+.stop.open { cursor: pointer; animation: beckon 0.9s ease-in-out infinite alternate; }
+.stop.open:hover img { transform: scale(1.14); }
+.stop[data-tip]:hover { z-index: 5; }
+.stop.boss[data-tip]:hover::after { bottom: auto; top: calc(100% + 14px); }
+.pawn { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 4; transition: left 0.75s ease-in-out, top 0.75s ease-in-out; }
+.pawn img { position: absolute; left: -23px; top: -59px; width: 46px; filter: drop-shadow(0 0 7px #7fdcff); animation: hop 0.25s ease-in-out 3; }
+.map-peek { position: absolute; inset: 0; z-index: 85; pointer-events: auto; animation: fade-in 0.2s; }
+.map-peek .close { position: absolute; right: 26px; top: 56px; width: 44px; height: 44px; border-radius: 50%; background: #c98947; border: 3px solid var(--ink); font: 28px/1 var(--display); }
+.map-peek .stop { cursor: default; animation: none; }
+
 /* Banners and end screen */
 .banner {
   position: absolute; left: 0; right: 0; top: 280px; text-align: center; font: 58px var(--display);
@@ -234,6 +268,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   100% { transform: rotate(-372deg) scale(0.45); }
 }
 @keyframes receive { from { transform: rotate(-2deg); } to { transform: translateY(-3px) rotate(2deg) scale(1.05); } }
+@keyframes march { to { stroke-dashoffset: -16; } }
+@keyframes beckon { from { filter: drop-shadow(0 0 3px #ffcf5a); } to { filter: drop-shadow(0 0 7px #fff0a8) drop-shadow(0 0 14px #ffb52e); transform: scale(1.06); } }
+@keyframes hop { 50% { transform: translateY(-13px); } }
 @keyframes bob { to { transform: translateY(-7px); } }
 @keyframes glow { to { filter: brightness(1.2); box-shadow: 0 0 0 3px var(--ink), 0 6px 0 3px #5a3423, 0 0 30px 8px #ffe08a; } }
 @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-5px); } }
