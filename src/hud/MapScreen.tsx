@@ -6,8 +6,8 @@ import { mapScene } from '../art/map-scene'
 import type { Stop, StopKind } from '../map'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
+import { DeckView } from './PileView'
 import { Settings } from './Settings'
-import { Compendium } from './Title'
 import { TopBar } from './TopBar'
 
 /** Matches the transition of .pawn in style.css. */
@@ -61,7 +61,7 @@ export function MapScreen({ run, onFight }: { run: Run; onFight: () => void }) {
     <div className="map-screen">
       <MapBoard run={run} onTravel={travel} />
       <TopBar run={run} onCards={() => show('cards')} onSettings={() => show('settings')} />
-      {open === 'cards' && <Compendium onClose={() => setOpen(null)} />}
+      {open === 'cards' && <DeckView deck={run.deck} onClose={() => setOpen(null)} />}
       {open === 'settings' && <Settings onClose={() => setOpen(null)} />}
     </div>
   )

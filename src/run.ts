@@ -1,6 +1,11 @@
-import type { Combat } from './combat/combat'
+import { CARDS, STARTER_DECK, type School, type SpellId } from './combat/cards'
+import { shuffle, type Combat } from './combat/combat'
 import { ENEMIES } from './combat/enemies'
 import { BOSS_ROW, createMap, type RunMap, type Stop } from './map'
+
+/** Cards you can win. You already start with the others. */
+const PRIZES = Object.values(CARDS).filter((def) => !STARTER_DECK.includes(def.id))
+const SCHOOLS: School[] = ['fire', 'storm', 'ward', 'arcane']
 
 /** A walk over the map, from the first stop to the boss. */
 export class Run {
@@ -8,6 +13,10 @@ export class Run {
   readonly length = BOSS_ROW
   map!: RunMap
   coins = 0
+  /** Always the same number of cards: a new card replaces an old one. */
+  deck: SpellId[] = []
+  /** Cards to choose from after a won fight. */
+  offer: SpellId[] = []
   /** Stops you have been to, in order. The last one is where you are. */
   trail: number[] = []
   /** There is still a fight to win at this stop. */
@@ -21,6 +30,7 @@ export class Run {
     combat.onWon = () => {
       this.coins += this.reward
       this.busy = false
+      if (!this.isBoss) this.offer = rollOffer()
       this.changed()
     }
     this.begin()
@@ -39,6 +49,8 @@ export class Run {
   begin() {
     this.map = createMap()
     this.coins = 0
+    this.deck = [...STARTER_DECK]
+    this.offer = []
     this.trail = [0]
     this.busy = false
     this.changed()
@@ -71,7 +83,27 @@ export class Run {
     return true
   }
 
-  startFight() {
-    void this.combat.start([ENEMIES.jellyfish]) // the same enemy everywhere, until there are more
+  /** Puts a card from the offer in the place of an old one. */
+  swap(old: SpellId, card: SpellId) {
+    const place = this.deck.indexOf(old)
+    if (place < 0 || !this.offer.includes(card)) return
+    this.deck = this.deck.with(place, card)
+    this.skipOffer()
   }
+
+  skipOffer() {
+    this.offer = []
+    this.changed()
+  }
+
+  startFight() {
+    void this.combat.start([ENEMIES.jellyfish], this.deck) // the same enemy everywhere, until there are more
+  }
+}
+
+/** Three cards, each from another kind of magic, so there is usually one that fits your deck. */
+function rollOffer(): SpellId[] {
+  return shuffle(SCHOOLS)
+    .slice(0, 3)
+    .map((school) => shuffle(PRIZES.filter((def) => def.school === school))[0].id)
 }

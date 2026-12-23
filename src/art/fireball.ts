@@ -1,4 +1,4 @@
-import { nib, patch, radial, shaded, softFilter, svg } from './rig'
+import { nib, radial, shaded, softFilter, svg } from './rig'
 
 // Drawn once, in the coordinates of the concept art (10 units per pixel): the head is around
 // 430,640 and the tail licks to the upper right. The projectile is the same fire, turned.
@@ -54,32 +54,8 @@ const flame = `
   ${nib([222, 520], [270, 410], [392, 356], 8, '#ffc27a', 0.85)}
   ${nib([330, 838], [460, 880], [610, 832], 7, '#fff0b0', 0.7)}`
 
-/** Loose flake of fire: x, y, length, angle. */
-const flake = (x: number, y: number, len: number, angle: number) =>
-  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${len / 100})"><path d="M-50 10 C-36 -16 -4 -24 16 -14 C28 -9 40 -12 56 -20 C46 4 24 20 -4 18 C-22 17 -36 16 -50 10Z" fill="#ff8230"/><path d="M-32 7 C-22 -8 -2 -13 12 -6 C20 -3 28 -4 36 -8 C24 8 6 12 -8 11 C-18 11 -26 10 -32 7Z" fill="#ffd968"/></g>`
-const spark = (x: number, y: number, r: number) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.5}" ry="${r * 0.8}" transform="rotate(-46 ${x} ${y})" fill="#ffb45a"/>`
-
-/** Fireball on the card, and the spell that flies to the right across the battlefield. */
+/** The spell that flies to the right across the battlefield. */
 export const fireballArt = {
-  card: svg(
-    '0 0 1280 880', 640, 440,
-    defs + radial('bg', [[0, '#d4502e'], [0.35, '#a0322e'], [0.7, '#672034'], [1, '#43162f']], 'gradientUnits="userSpaceOnUse" cx="450" cy="580" r="880"'),
-    `<rect width="1280" height="880" fill="url(#bg)"/>
-     <g fill="#35102e" filter="url(#smoke)">
-       <path opacity=".35" d="M-60 560 C60 560 130 470 100 370 C90 330 130 300 170 310 C250 320 300 250 270 180 C260 130 310 100 360 110 C430 110 480 50 470 -60 L-60 -60Z"/>
-       <path opacity=".45" d="M-60 340 C40 340 90 270 70 200 C64 160 100 140 130 150 C200 150 250 90 240 -60 L-60 -60Z"/>
-       <path opacity=".35" d="M1340 300 C1240 310 1180 390 1210 480 C1220 530 1180 560 1140 550 C1050 550 1000 630 1030 700 C1040 750 1000 780 950 770 C870 770 820 840 830 940 L1340 940Z"/>
-       <path opacity=".45" d="M1340 560 C1260 570 1210 630 1230 690 C1236 730 1200 750 1170 740 C1100 740 1050 800 1060 940 L1340 940Z"/>
-     </g>
-     ${nib([84, 600], [90, 360], [330, 190], 16, '#ff7a45', 0.35)}${nib([60, 420], [100, 250], [230, 170], 10, '#ff7a45', 0.25)}
-     ${nib([700, 850], [980, 800], [1100, 620], 16, '#ff7a45', 0.35)}${nib([980, 840], [1130, 780], [1190, 660], 10, '#ff7a45', 0.25)}
-     <g transform="translate(22 -44) scale(.98)">
-       ${patch(RED, '#ff8a2e', 0.8, true)}
-       ${flame}
-     </g>
-     ${flake(160, 330, 140, -54)}${flake(420, 128, 90, -40)}${flake(1164, 270, 100, -60)}${flake(1096, 470, 140, -46)}${flake(1010, 700, 120, -38)}${flake(1200, 560, 56, -50)}${flake(270, 190, 56, -48)}
-     ${spark(100, 480, 10)}${spark(560, 70, 9)}${spark(1130, 110, 9)}${spark(880, 800, 10)}${spark(1130, 640, 8)}${spark(1200, 400, 7)}${spark(740, 846, 7)}`,
-  ),
   projectile: svg(
     '-870 -433 1300 867', 225, 150,
     defs + radial('halo', [[0, '#ffd35a', 0.9], [0.5, '#ff8a2b', 0.4], [1, '#ff6a1b', 0]]),

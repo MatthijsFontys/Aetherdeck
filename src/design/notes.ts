@@ -25,35 +25,34 @@ interface Note {
 export const GAME_CARDS: Record<SpellId, Note> = {
   fireball: { why: 'The basic attack, with a bit of Burn to start the fire build.', goodWith: ['Combust', 'Stoke'] },
   lightning: { why: 'The answer to groups of enemies.', goodWith: ['Thunderstorm'], open: 'Against one enemy it does less than Fireball for the same mana, and so far every fight has one enemy.' },
-  shield: { why: 'The basic defence.', goodWith: ['Shatter'], open: 'The new picture is only on this page. The game still shows the old shield.' },
+  shield: { why: 'The basic defence.', goodWith: ['Shatter'] },
   arcane: { why: 'A big hit that replaces itself.', goodWith: ['Focus', 'Dark Bargain'] },
+  kindle: { why: 'Weak right now, strong if the fight lasts: 4 Burn deals 10 damage in total, and block does not stop it.', goodWith: ['Combust'] },
+  combust: { why: 'The payoff of the fire build. Useless without Burn, huge with it.', goodWith: ['Kindle', 'Fireball'], open: 'For now it uses up the Burn. Is it still worth 2 mana?' },
+  spark: { why: 'Free, so it always fits in your turn and counts for Thunderstorm.', goodWith: ['Thunderstorm'] },
+  thunderstorm: { why: 'Rewards playing a lot of cards first and saving this one for last.', goodWith: ['Spark', 'Focus'], open: 'For now it hits one enemy and counts itself.' },
+  shatter: { why: 'Makes blocking exciting: the bigger your bubble, the bigger the bang.', goodWith: ['Mystic Bubble'], open: 'For now it uses up your block, so you choose between safe and strong.' },
+  focus: { why: 'A calm turn now for a huge turn later.', goodWith: ['Supernova', 'Arcane Blast'] },
+  stoke: { why: 'Turns a small fire into a big one.', goodWith: ['Kindle', 'Combust'], open: 'Maybe too strong: Kindle and then Stoke makes 8 Burn, which deals 36 damage if the fight lasts.' },
+  flameWave: { why: 'Lets a Fire deck handle groups too.', goodWith: ['Stoke', 'Lightning Bolt'] },
+  tailwind: { why: 'Keeps a turn with many cards going. Useful in every deck.', goodWith: ['Spark', 'Thunderstorm'] },
+  staticCharge: { why: 'Play it first, then empty your hand. Works with cards of every kind.', goodWith: ['Spark', 'Dark Bargain'], open: 'For now every zap hits the first enemy.' },
+  healingRain: { why: 'Lets you survive a long fight, and wins back what Arcane costs you.', goodWith: ['Radiance', 'Dark Bargain'] },
+  moonwell: { why: 'A safe turn that feeds both Ward attacks.', goodWith: ['Shatter', 'Radiance'] },
+  radiance: { why: 'Does for healing what Shatter does for block.', goodWith: ['Healing Rain', 'Soul Drain'], open: 'For now healing also counts when you are at full health.' },
+  darkBargain: { why: 'The warlock classic: pay with health instead of mana.', goodWith: ['Vengeance', 'Healing Rain'], open: 'For now paying health can kill you.' },
+  shadowPact: { why: 'Mana right now, for the turn that decides the fight.', goodWith: ['Supernova', 'Vengeance'] },
+  supernova: { why: 'The finisher. You get 3 mana per turn, so you have to work towards it with Focus and Shadow Pact.', goodWith: ['Focus', 'Shadow Pact', 'Dark Bargain'] },
+  soulDrain: { why: 'Wins back the health you paid.', goodWith: ['Radiance', 'Dark Bargain'] },
+  vengeance: { why: 'The lower your health, the harder it hits. Exciting, because you are almost dead.', goodWith: ['Dark Bargain'] },
 }
 
 export interface CardIdea extends Note, Pick<CardDef, 'school' | 'name' | 'cost' | 'text'> {
   status: 'idea' | 'dropped'
 }
 
-/** Costs and numbers are a first guess. */
-export const CARD_IDEAS: CardIdea[] = [
-  { status: 'idea', school: 'fire', name: 'Kindle', cost: 1, text: 'Apply {4 Burn}.', why: 'Weak right now, strong if the fight lasts: 4 Burn deals 10 damage in total, and block does not stop it.', goodWith: ['Combust'] },
-  { status: 'idea', school: 'fire', name: 'Combust', cost: 2, text: 'Deal damage equal to {3×} the enemy’s {Burn}.', why: 'The payoff of the fire build. Useless without Burn, huge with it.', goodWith: ['Kindle', 'Fireball'], open: 'Does it use up the Burn? If not, playing it twice may be too strong.' },
-  { status: 'idea', school: 'storm', name: 'Spark', cost: 0, text: 'Deal {3} damage.', why: 'Free, so it always fits in your turn and counts for Thunderstorm.', goodWith: ['Thunderstorm'] },
-  { status: 'idea', school: 'storm', name: 'Thunderstorm', cost: 2, text: 'Deal {3} damage for every card you played this turn.', why: 'Rewards playing a lot of cards first and saving this one for last.', goodWith: ['Spark', 'Focus'], open: 'Does it hit one enemy or all of them, and does it count itself?' },
-  { status: 'idea', school: 'ward', name: 'Shatter', cost: 1, text: 'Deal damage equal to your {block}.', why: 'Makes blocking exciting: the bigger your bubble, the bigger the bang.', goodWith: ['Mystic Bubble'], open: 'Do you keep the block, or does it shatter with the bubble? I would let it go away.' },
-  { status: 'idea', school: 'arcane', name: 'Focus', cost: 1, text: 'Next turn, gain {2} extra mana.', why: 'A calm turn now for a huge turn later.', goodWith: ['Supernova', 'Arcane Blast'] },
-  { status: 'idea', school: 'fire', name: 'Stoke', cost: 1, text: '{Double} the enemy’s {Burn}.', why: 'Turns a small fire into a big one.', goodWith: ['Kindle', 'Combust'], open: 'Maybe too strong: Kindle and then Stoke makes 8 Burn, which deals 36 damage if the fight lasts.' },
-  { status: 'idea', school: 'fire', name: 'Flame Wave', cost: 2, text: 'Deal {5} damage and apply {2 Burn} to ALL enemies.', why: 'Lets a Fire deck handle groups too.', goodWith: ['Stoke', 'Lightning Bolt'] },
-  { status: 'idea', school: 'storm', name: 'Tailwind', cost: 1, text: 'Draw {2} cards.', why: 'Keeps a turn with many cards going. Useful in every deck.', goodWith: ['Spark', 'Thunderstorm'] },
-  { status: 'idea', school: 'storm', name: 'Static Charge', cost: 1, text: 'This turn, every card you play also deals {2} damage.', why: 'Play it first, then empty your hand. Works with cards of every kind.', goodWith: ['Spark', 'Dark Bargain'], open: 'Does the damage hit one enemy, a random one, or all of them?' },
-  { status: 'idea', school: 'ward', name: 'Healing Rain', cost: 1, text: 'Heal {7} health.', why: 'Lets you survive a long fight, and wins back what Arcane costs you.', goodWith: ['Radiance', 'Dark Bargain'] },
-  { status: 'idea', school: 'ward', name: 'Moonwell', cost: 2, text: 'Gain {8} block. Heal {5} health.', why: 'A safe turn that feeds both Ward attacks.', goodWith: ['Shatter', 'Radiance'] },
-  { status: 'idea', school: 'ward', name: 'Radiance', cost: 1, text: 'Deal damage equal to what you {healed} this turn.', why: 'Does for healing what Shatter does for block.', goodWith: ['Healing Rain', 'Soul Drain'], open: 'Does healing count when you are already at full health?' },
-  { status: 'idea', school: 'arcane', name: 'Dark Bargain', cost: 0, text: 'Lose {5} health. Draw {2} cards.', why: 'The warlock classic: pay with health instead of mana.', goodWith: ['Vengeance', 'Healing Rain'], open: 'Can you lose the fight by paying health, or do you always keep 1?' },
-  { status: 'idea', school: 'arcane', name: 'Shadow Pact', cost: 0, text: 'Lose {6} health. Gain {2} mana.', why: 'Mana right now, for the turn that decides the fight.', goodWith: ['Supernova', 'Vengeance'] },
-  { status: 'idea', school: 'arcane', name: 'Supernova', cost: 10, text: '{Stays in your hand.} Deal {80} damage.', why: 'The finisher. You get 3 mana per turn, so you have to work towards it with Focus and Shadow Pact.', goodWith: ['Focus', 'Shadow Pact', 'Dark Bargain'] },
-  { status: 'idea', school: 'arcane', name: 'Soul Drain', cost: 2, text: 'Deal {8} damage. Heal the damage {dealt}.', why: 'Wins back the health you paid.', goodWith: ['Radiance', 'Dark Bargain'] },
-  { status: 'idea', school: 'arcane', name: 'Vengeance', cost: 2, text: 'Deal damage equal to {half} your missing health.', why: 'The lower your health, the harder it hits. Exciting, because you are almost dead.', goodWith: ['Dark Bargain'] },
-]
+/** Cards we are only talking about. */
+export const CARD_IDEAS: CardIdea[] = []
 
 export const ENEMY_NOTES: { status: Status; name: string; picture?: 'jelly' | 'queen'; does: string; tests: string }[] = [
   { status: 'game', name: 'Cloud Jelly', picture: 'jelly', does: 'Puffs up every third turn and hits harder after that.', tests: 'Are you quick enough?' },
@@ -71,7 +70,7 @@ export const RELIC_IDEAS: { status: Status; name: string; size: 'big' | 'small';
 ]
 
 export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: 'Keep' | 'Not sure' | 'Dropped'; note: string }[] = [
-  { icon: 'battle', name: 'Battle', verdict: 'Keep', note: 'Win a card. Idea: the map shows which magic it will be.' },
+  { icon: 'battle', name: 'Battle', verdict: 'Keep', note: 'Choose one of three cards, each from another kind of magic. Idea: the map shows which kinds.' },
   { icon: 'elite', name: 'Elite', verdict: 'Keep', note: 'Needs a huge reward, or nobody would take the risk. Idea: choose one of three big relics.' },
   { icon: 'treasure', name: 'Treasure', verdict: 'Keep', note: 'Always good, never a catch. Idea: a small relic or coins.' },
   { icon: 'mystery', name: 'Mystery', verdict: 'Keep', note: 'Two deals, and you see exactly what you get. Better than treasure, but with a downside. You can always walk away.' },
@@ -96,7 +95,7 @@ export const DECIDED = [
 ]
 
 export const QUESTIONS = [
-  'Which of these cards do we keep?',
+  'Which cards are too strong or too weak? Their numbers are a first guess.',
   'What else can a mystery cost? Ideas: less maximum health, a bad card in your deck, or all your coins.',
   'What makes the second map tougher: new enemies, stronger versions of the same ones, or bigger groups?',
 ]

@@ -106,7 +106,7 @@ export function Hand({ combat }: { combat: Combat }) {
             onPointerCancel={() => setDrag(null)}
           >
             {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
-            <CardFace card={card} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
+            <CardFace def={card.def} now={zone === 'hand' || zone === 'drag' ? combat.damageNow(card) : null} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
           </div>
         )
       })}
@@ -114,21 +114,31 @@ export function Hand({ combat }: { combat: Combat }) {
   )
 }
 
-export function CardFace({ card: { def }, className }: { card: Card; className: string }) {
-  return <CardLook look={def} art={cardArt[def.id]} className={className} />
+interface CardFaceProps {
+  /** Only what you can see of a card, so the design page can also show cards that do not exist yet. */
+  def: Pick<CardDef, 'school' | 'name' | 'cost' | 'text'>
+  className?: string
+  /** Used when the card has no picture yet. */
+  fallbackArt?: string
+  /** Damage it would do now, for cards where that changes. */
+  now?: number | null
 }
 
-/** Only what you can see of a card. The design page uses it for cards that do not exist yet. */
-export function CardLook({ look, art, className }: { look: Pick<CardDef, 'school' | 'name' | 'cost' | 'text'>; art: string; className: string }) {
+export function CardFace({ def: look, className = '', fallbackArt, now = null }: CardFaceProps) {
   const frame = cardFrames[look.school]
   return (
     <div className={`card ${look.school} ${className}`}>
       <img className="frame" src={frame.back} alt="" draggable={false} />
-      <img className="art" src={art} alt="" draggable={false} />
+      <img className="art" src={cardArt(look.name) ?? fallbackArt} alt="" decoding="sync" draggable={false} />
       <img className="frame" src={frame.front} alt="" draggable={false} />
       <CardName name={look.name} />
       <div className="cost">{look.cost}</div>
       <p>{look.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
+      {now !== null && (
+        <span className="now" aria-label={`${now} damage now`}>
+          {now}
+        </span>
+      )}
     </div>
   )
 }

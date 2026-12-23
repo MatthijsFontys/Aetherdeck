@@ -3,9 +3,9 @@ import { version } from '../../package.json'
 import { icons } from '../art/hud'
 import { uri } from '../art/icon'
 import { titleArt } from '../art/title'
-import { CARDS, STARTER_DECK } from '../combat/cards'
+import { CARDS, STARTER_DECK, type CardDef } from '../combat/cards'
 import { sfx } from '../sfx'
-import { CardFace } from './Hand'
+import { CardPanel } from './PileView'
 import { Settings } from './Settings'
 
 const GOLD = uri(titleArt.buttonGold)
@@ -57,28 +57,11 @@ function MenuButton({ art, className = '', onClick, children }: { art: string; c
   )
 }
 
-/** Every card in the game, and how many of each are in the deck you start with. */
-export function Compendium({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Deck and compendium" onClick={onClose}>
-      <div className="modal-panel compendium" onClick={(e) => e.stopPropagation()}>
-        <header>
-          <img src={icons.deck} alt="" />
-          <h2>Deck & Compendium</h2>
-          <p>Your starting deck has {STARTER_DECK.length} cards</p>
-          <button className="close" onClick={onClose} aria-label="Close" autoFocus>
-            ×
-          </button>
-        </header>
-        <div className="pile-cards">
-          {Object.values(CARDS).map((def, uid) => (
-            <figure key={def.id}>
-              <CardFace card={{ uid, def }} className="" />
-              <figcaption>{STARTER_DECK.filter((id) => id === def.id).length}× in your deck</figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
+/** Every card in the game. */
+function Compendium({ onClose }: { onClose: () => void }) {
+  const caption = ({ id }: CardDef) => {
+    const copies = STARTER_DECK.filter((other) => other === id).length
+    return copies ? `${copies}× at the start` : 'Win it in a fight'
+  }
+  return <CardPanel title="Deck & Compendium" icon={icons.deck} note={`You start every run with ${STARTER_DECK.length} of them`} cards={Object.values(CARDS)} caption={caption} onClose={onClose} />
 }

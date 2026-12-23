@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { icons } from '../art/hud'
 import { portrait } from '../art/portrait'
-import { STARTER_DECK } from '../combat/cards'
 import type { Run } from '../run'
 
 interface TopBarProps {
@@ -28,9 +27,9 @@ export function TopBar({ run, onMap, onCards, onSettings }: TopBarProps) {
         <span key={run.coins}>{run.coins}</span>
       </div>
       {onCards && (
-        <button className="card-count" data-tip="Look at your cards" onClick={onCards}>
+        <button className="card-count" data-tip="Look at your deck" onClick={onCards}>
           <img src={icons.deck} alt="" />
-          {STARTER_DECK.length} cards
+          {run.deck.length} cards
         </button>
       )}
       <button className="gear" onClick={onSettings} aria-label="Settings">

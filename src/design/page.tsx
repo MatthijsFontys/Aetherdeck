@@ -6,13 +6,12 @@ import '../style.css'
 import './design.css'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { cardArt } from '../art/cards'
 import { uri } from '../art/icon'
 import { jellyfishArt } from '../art/jellyfish'
 import { mapIcons } from '../art/map-icons'
 import { radial, svg } from '../art/rig'
 import { CARDS, STARTER_DECK, type School } from '../combat/cards'
-import { CardLook } from '../hud/Hand'
+import { CardFace } from '../hud/Hand'
 import { BUILDS, CARD_IDEAS, DECIDED, ENEMY_NOTES, GAME_CARDS, QUESTIONS, RELIC_IDEAS, STOP_NOTES, type Status } from './notes'
 
 const STATUS: Record<Status, string> = { game: 'In the game', idea: 'Idea', dropped: 'Dropped' }
@@ -30,16 +29,12 @@ const placeholders: Record<School, string> = {
   arcane: placeholder('#9563c4', '#3a2160'),
 }
 
-/** Pictures we are trying out, by file name: flame-wave.webp belongs to Flame Wave. The game itself still uses its own. */
-const trialArt = import.meta.glob<string>('./card-art/*.webp', { eager: true, import: 'default' })
-const trialFile = (name: string) => `./card-art/${name.toLowerCase().replaceAll(' ', '-')}.webp`
-
 const jelly = uri(svg('0 0 960 992', 240, 248, jellyfishArt.defs, jellyfishArt.parts.filter((part) => !part.hidden).map((part) => part.svg).join('')))
 const pictures = { jelly, queen: uri(mapIcons.boss) }
 
 const cards = [
-  ...Object.values(CARDS).map((def) => ({ ...def, ...GAME_CARDS[def.id], status: 'game' as Status, art: cardArt[def.id], copies: STARTER_DECK.filter((id) => id === def.id).length })),
-  ...CARD_IDEAS.map((idea) => ({ ...idea, art: placeholders[idea.school], copies: 0 })),
+  ...Object.values(CARDS).map((def) => ({ ...def, ...GAME_CARDS[def.id], status: 'game' as Status, copies: STARTER_DECK.filter((id) => id === def.id).length })),
+  ...CARD_IDEAS.map((idea) => ({ ...idea, copies: 0 })),
 ]
 const alive = cards.filter((card) => card.status !== 'dropped')
 const list = new Intl.ListFormat('en')
@@ -51,7 +46,7 @@ function Page() {
       <header>
         <h1>Aetherdeck design notes</h1>
         <p>
-          {count(alive.filter((c) => c.status === 'game').length, 'card')} in the game, {count(alive.filter((c) => c.status === 'idea').length, 'idea')}. Costs and numbers of ideas are a first guess.
+          {count(alive.filter((c) => c.status === 'game').length, 'card')} in the game, {count(alive.filter((c) => c.status === 'idea').length, 'idea')}. All costs and numbers are a first guess.
         </p>
         <nav>
           {Object.entries(BUILDS).map(([school, { title }]) => (
@@ -71,7 +66,7 @@ function Page() {
             {cards.filter((card) => card.school === school).map((card) => (
               <article key={card.name} className={card.status}>
                 <div className="slot">
-                  <CardLook look={card} art={trialArt[trialFile(card.name)] ?? card.art} className="" />
+                  <CardFace def={card} fallbackArt={placeholders[card.school]} />
                 </div>
                 <div>
                   <Tag status={card.status} />

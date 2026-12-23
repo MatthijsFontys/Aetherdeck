@@ -1,4 +1,4 @@
-import { CARDS, STARTER_DECK, type CardDef, type SpellId } from './cards'
+import { CARDS, type CardDef, type Situation, type SpellId } from './cards'
 import type { EnemyDef, Intent } from './enemies'
 
 export interface Unit {
@@ -26,16 +26,19 @@ export type Phase = 'intro' | 'player' | 'enemy' | 'won' | 'lost'
 export interface Hit {
   dealt: number
   blocked: number
-  by: SpellId | 'burn' | 'enemy'
+  /** `self` is health you pay for a card. `charge` is the extra zap of Static Charge. */
+  by: SpellId | 'burn' | 'enemy' | 'self' | 'charge'
 }
 
 /** What the rules need from the battlefield. Awaited calls end when the blow lands. */
 export interface Stage {
   start(enemyIds: string[]): Promise<void>
-  cast(spell: SpellId, targetIds: string[]): Promise<void>
+  /** `damage` is what each target is about to get, so big hits can look big. */
+  cast(spell: SpellId, targetIds: string[], damage: number): Promise<void>
   attack(enemyId: string): Promise<void>
   puff(enemyId: string): Promise<void>
   hurt(unitId: string, hit: Hit): void
+  heal(unitId: string, amount: number): void
   setBurning(unitId: string, burning: boolean): void
   die(unitId: string): Promise<void>
   celebrate(): Promise<void>
@@ -65,6 +68,14 @@ export class Combat {
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
+  /** Extra mana you get at the start of your next turn. */
+  savedMana = 0
+  /** Damage that every next card also deals this turn. */
+  charge = 0
+  /** This turn, for cards that count. */
+  private healed = 0
+  private played = 0
+
   /** The last animation is done, so the result can be shown. */
   settled = false
 
@@ -92,16 +103,18 @@ export class Combat {
     this.listeners.forEach((l) => l())
   }
 
-  async start(defs: EnemyDef[]) {
+  async start(defs: EnemyDef[], deck: SpellId[]) {
     this.phase = 'intro'
     this.settled = false
     this.turn = 0
     this.mana = 0
+    this.savedMana = 0
+    this.charge = 0
     this.hero = { id: 'hero', name: 'Mage', hp: 60, maxHp: 60, block: 0, burn: 0, strength: 0 }
     this.enemies = defs.map((def, i) => ({
       id: `enemy${i}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0,
     }))
-    this.cards = STARTER_DECK.map((id, uid) => ({ uid, def: CARDS[id] }))
+    this.cards = deck.map((id, uid) => ({ uid, def: CARDS[id] }))
     this.drawPile = shuffle(this.cards)
     this.hand = []
     this.playing = []
@@ -133,8 +146,8 @@ export class Combat {
     await this.queue
     if (this.isOver()) return
 
-    this.discardPile = [...this.discardPile, ...this.hand]
-    this.hand = []
+    this.discardPile = [...this.discardPile, ...this.hand.filter((c) => !c.def.stays)]
+    this.hand = this.hand.filter((c) => c.def.stays)
     this.changed()
     await wait(450)
 
@@ -151,6 +164,18 @@ export class Combat {
     return intent.kind === 'attack' ? { ...intent, damage: intent.damage + enemy.strength } : intent
   }
 
+  /** Damage a card in your hand would do now, or null if that never changes. */
+  damageNow({ def }: Card): number | null {
+    if (typeof def.damage !== 'function') return null
+    const [target] = this.livingEnemies()
+    return target ? def.damage(this.situation(target, this.played + this.playing.length + 1)) : null
+  }
+
+  private situation(target: Unit, played: number): Situation {
+    const { hp, maxHp, block } = this.hero
+    return { burn: target.burn, block, missingHp: maxHp - hp, healed: this.healed, played }
+  }
+
   livingEnemies() {
     return this.enemies.filter((e) => e.hp > 0)
   }
@@ -162,7 +187,11 @@ export class Combat {
   private async startTurn() {
     this.turn++
     this.hero.block = 0
-    this.mana = this.maxMana
+    this.mana = this.maxMana + this.savedMana
+    this.savedMana = 0
+    this.charge = 0
+    this.healed = 0
+    this.played = 0
     this.phase = 'player'
     this.sound('turn')
     this.changed()
@@ -206,15 +235,20 @@ export class Combat {
   private async resolve(card: Card) {
     const { def } = card
     if (!this.isOver()) {
+      this.played++
+      const { charge } = this // before the card itself, so Static Charge does not zap for its own card
       const living = this.livingEnemies()
       const targets = def.target === 'all' ? living : def.target === 'enemy' ? living.slice(0, 1) : []
-      await this.stage.cast(def.id, targets.map((t) => t.id))
-      if (def.block) this.hero.block += def.block
-      for (const target of targets) {
-        if (def.damage) this.damage(target, def.damage, def.id)
-        if (def.burn && target.hp > 0) {
-          target.burn += def.burn
-          this.stage.setBurning(target.id, true)
+      const amounts = targets.map((target) => (typeof def.damage === 'function' ? def.damage(this.situation(target, this.played)) : (def.damage ?? 0)))
+      await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...amounts))
+      this.affectHero(def)
+      if (this.hero.hp > 0) {
+        targets.forEach((target, i) => this.affectEnemy(def, target, amounts[i]))
+        const [next] = this.livingEnemies()
+        if (charge && next) {
+          this.changed()
+          await wait(140)
+          this.damage(next, charge, 'charge')
         }
       }
     }
@@ -224,6 +258,41 @@ export class Combat {
     if (def.draw && !this.isOver()) await this.draw(def.draw)
     this.discardPile = [...this.discardPile, card]
     this.changed()
+  }
+
+  private affectHero(def: CardDef) {
+    const { hero } = this
+    if (def.pay) {
+      const dealt = Math.min(hero.hp, def.pay)
+      hero.hp -= dealt
+      this.stage.hurt('hero', { dealt, blocked: 0, by: 'self' })
+      if (!hero.hp) return
+    }
+    this.mana += def.mana ?? 0
+    this.savedMana += def.nextMana ?? 0
+    this.charge += def.charge ?? 0
+    hero.block += def.block ?? 0
+    if (def.heal) this.heal(def.heal)
+    if (def.uses === 'block') hero.block = 0
+  }
+
+  private affectEnemy(def: CardDef, target: Enemy, amount: number) {
+    if (def.uses === 'burn') target.burn = 0
+    if (amount) {
+      const dealt = this.damage(target, amount, def.id)
+      if (def.drain && dealt) this.heal(dealt)
+    }
+    if (target.hp > 0) {
+      target.burn += def.burn ?? 0
+      if (def.doubleBurn) target.burn *= 2
+    }
+    this.stage.setBurning(target.id, target.burn > 0 && target.hp > 0)
+  }
+
+  private heal(amount: number) {
+    this.healed += amount
+    this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + amount)
+    this.stage.heal('hero', amount)
   }
 
   private async enemyTurn(enemy: Enemy) {
@@ -257,12 +326,14 @@ export class Combat {
     await this.checkEnd()
   }
 
-  private damage(unit: Unit, amount: number, by: Hit['by']) {
+  /** Returns the damage that got through the block. */
+  private damage(unit: Unit, amount: number, by: Hit['by']): number {
     const blocked = by === 'burn' ? 0 : Math.min(unit.block, amount)
     const dealt = Math.min(unit.hp, amount - blocked)
     unit.block -= blocked
     unit.hp -= dealt
     this.stage.hurt(unit.id, { dealt: amount - blocked, blocked, by })
+    return amount - blocked
   }
 
   private async checkEnd() {
@@ -285,7 +356,7 @@ export class Combat {
   }
 }
 
-function shuffle<T>(items: T[]): T[] {
+export function shuffle<T>(items: T[]): T[] {
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))

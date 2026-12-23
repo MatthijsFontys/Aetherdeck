@@ -1,22 +1,47 @@
+import type { ReactNode } from 'react'
 import { icons } from '../art/hud'
-import type { Card, Combat } from '../combat/combat'
+import { CARDS, type CardDef, type SpellId } from '../combat/cards'
+import type { Combat } from '../combat/combat'
 import { CardFace } from './Hand'
 
 export type PileKind = 'deck' | 'discard'
 
+const byCostAndName = (a: CardDef, b: CardDef) => a.cost - b.cost || a.name.localeCompare(b.name)
+
 /** Full-screen list of the cards in a pile. */
 export function PileView({ combat, kind, onClose }: { combat: Combat; kind: PileKind; onClose: () => void }) {
-  const isDeck = kind === 'deck'
-  // Sorted, so looking through the draw pile does not give away which card comes next.
-  const cards = isDeck ? [...combat.drawPile].sort(byCostAndName) : [...combat.discardPile].reverse()
-  const title = isDeck ? 'Draw pile' : 'Graveyard'
-  const note = isDeck ? 'Sorted by cost, not in draw order' : 'Latest card first. Shuffled into the draw pile when that runs out'
+  if (kind === 'deck') {
+    // Sorted, so looking through the draw pile does not give away which card comes next.
+    const cards = combat.drawPile.map((card) => card.def).sort(byCostAndName)
+    return <CardPanel title="Draw pile" icon={icons.deck} note="Sorted by cost, not in draw order" cards={cards} empty="No cards left. The graveyard gets shuffled in on your next draw." onClose={onClose} />
+  }
+  const cards = combat.discardPile.map((card) => card.def).reverse()
+  return <CardPanel title="Graveyard" icon={icons.discard} note="Latest card first. Shuffled into the draw pile when that runs out" cards={cards} empty="Nothing here yet. Cards you play or discard end up here." onClose={onClose} />
+}
 
+/** All cards you take into the next fight. */
+export function DeckView({ deck, onClose }: { deck: SpellId[]; onClose: () => void }) {
+  const cards = deck.map((id) => CARDS[id]).sort(byCostAndName)
+  return <CardPanel title="Your deck" icon={icons.deck} note="A new card always replaces an old one" cards={cards} onClose={onClose} />
+}
+
+interface CardPanelProps {
+  title: string
+  icon: string
+  note: string
+  cards: CardDef[]
+  empty?: string
+  onClose: () => void
+  /** Text below a card. */
+  caption?: (card: CardDef) => ReactNode
+}
+
+export function CardPanel({ title, icon, note, cards, empty, onClose, caption }: CardPanelProps) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <header>
-          <img src={icons[kind]} alt="" />
+          <img src={icon} alt="" />
           <h2>
             {title} <small>{cards.length}</small>
           </h2>
@@ -27,16 +52,17 @@ export function PileView({ combat, kind, onClose }: { combat: Combat; kind: Pile
         </header>
         {cards.length ? (
           <div className="pile-cards">
-            {cards.map((card) => (
-              <CardFace key={card.uid} card={card} className="" />
+            {cards.map((card, i) => (
+              <figure key={i}>
+                <CardFace def={card} />
+                {caption && <figcaption>{caption(card)}</figcaption>}
+              </figure>
             ))}
           </div>
         ) : (
-          <p className="none">{isDeck ? 'No cards left. The graveyard gets shuffled in on your next draw.' : 'Nothing here yet. Cards you play or discard end up here.'}</p>
+          <p className="none">{empty}</p>
         )}
       </div>
     </div>
   )
 }
-
-const byCostAndName = (a: Card, b: Card) => a.def.cost - b.def.cost || a.def.name.localeCompare(b.def.name)

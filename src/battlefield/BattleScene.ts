@@ -5,20 +5,21 @@ import type { Hit, Stage } from '../combat/combat'
 import { sfx } from '../sfx'
 import { Character } from './Character'
 import { bringMageToLife } from './mage'
+import { SPELLS, zap } from './spells'
 
 export const STAGE_W = 1280
 export const STAGE_H = 720
 /** The canvas has more pixels than the stage has units, so art stays sharp on big screens. */
 export const PIXELS = 1.5
 
-const GROUND = 484
-type Point = { x: number; y: number }
+export const GROUND = 484
+export type Point = { x: number; y: number }
 type TweenConfig = Phaser.Types.Tweens.TweenBuilderConfig
 
 export class BattleScene extends Phaser.Scene implements Stage {
   readonly ready: Promise<void>
   private markReady!: () => void
-  private hero!: Character
+  hero!: Character
   /** The beaten mage on one knee. Takes the place of the hero when he loses. */
   private kneeling!: Character
   private staffHeight = 0
@@ -137,12 +138,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await Promise.all([this.tween({ targets: this.hero.act, x: 0, duration: 750, ease: 'Back.out' }), ...landings])
   }
 
-  async cast(spell: SpellId, targetIds: string[]) {
-    const targets = targetIds.map((id) => this.foe(id))
-    if (spell === 'fireball') return this.castFireball(targets[0])
-    if (spell === 'shield') return this.castShield()
-    if (spell === 'lightning') return this.castLightning(targets)
-    return this.castArcane(targets[0])
+  cast(spell: SpellId, targetIds: string[], damage: number) {
+    return SPELLS[spell](this, targetIds.map((id) => this.foe(id)), damage)
   }
 
   async attack(enemyId: string) {
@@ -170,6 +167,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   hurt(unitId: string, { dealt, blocked, by }: Hit) {
     const isHero = unitId === 'hero'
     const unit = isHero ? this.hero : this.foe(unitId)
+    if (by === 'charge') zap(this, unit.center)
     if (blocked) {
       this.floatText({ x: unit.center.x - 34, y: unit.center.y - 20 }, dealt ? `-${blocked}` : 'Blocked!', '#a9dcff', 30)
       this.burst('spark', unit.center, 8, { tint: 0xbfe6ff, speed: { min: 120, max: 300 } })
@@ -179,13 +177,16 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
     unit.flash()
     unit.wince()
-    this.floatText(unit.center, `${dealt}`, by === 'burn' ? '#ffb03a' : isHero ? '#ff6b6b' : '#ffffff', 40 + Math.min(dealt, 20) * 1.6)
+    const color = by === 'burn' ? '#ffb03a' : by === 'self' ? '#d79bff' : by === 'charge' ? '#ffe27a' : isHero ? '#ff6b6b' : '#ffffff'
+    this.floatText(unit.center, `${dealt}`, color, 40 + Math.min(dealt, 40) * 1.6)
     if (by === 'burn') {
       sfx('burn')
       return
     }
     if (isHero) sfx('hurt')
-    this.cameras.main.shake(140 + dealt * 8, 0.0025 + dealt * 0.0004)
+    if (by === 'self') return // he pays for a spell, nobody hits him
+    const force = Math.min(dealt, 40)
+    this.cameras.main.shake(140 + force * 8, 0.0025 + force * 0.0004)
     const push = isHero ? -1 : 1
     // The foe may still be flying back from its own attack, so only the unit that was hit moves.
     this.tweens.killTweensOf(unit.act)
@@ -193,10 +194,17 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.chain({
       targets: unit.act,
       tweens: [
-        { x: push * (12 + dealt * 1.4), rotation: push * 0.12, scaleX: 0.88, scaleY: 1.1, duration: 80, ease: 'Quad.out' },
+        { x: push * (12 + force * 1.4), rotation: push * 0.12, scaleX: 0.88, scaleY: 1.1, duration: 80, ease: 'Quad.out' },
         { x: 0, rotation: 0, scaleX: 1, scaleY: 1, duration: 480, ease: 'Elastic.out' },
       ],
     })
+  }
+
+  heal(unitId: string, amount: number) {
+    const unit = unitId === 'hero' ? this.hero : this.foe(unitId)
+    sfx('heal')
+    this.floatText({ x: unit.center.x + 40, y: unit.center.y - 10 }, `+${amount}`, '#8dffb0', 38)
+    this.burst('spark', { x: unit.x, y: unit.y - 50 }, 16, { x: { min: -70, max: 70 }, speed: 0, speedY: { min: -190, max: -80 }, tint: [0x9dffc8, 0xeafff2], scale: { start: 0.55, end: 0 }, lifespan: 900 })
   }
 
   setBurning(unitId: string, burning: boolean) {
@@ -304,106 +312,15 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.pause(1500)
   }
 
-  // ---------------------------------------------------------------- spells
+  // ---------------------------------------------------------------- also used by spells.ts
 
-  private async castFireball(target: Character) {
-    await this.windUp(150)
-    sfx('castFire')
-    this.thrust()
-    await this.pause(80) // the staff points at the foe now
-    const from = this.hero.jointPosition('orb')
-    const ball = this.add.image(from.x, from.y, 'fireball').setScale(0.2).setDepth(50)
-    const trail = this.add
-      .particles(0, 0, 'glow', {
-        speed: { min: 10, max: 60 },
-        scale: { start: 0.7, end: 0.1 },
-        alpha: { start: 0.6, end: 0 },
-        tint: [0xffc23a, 0xff8a2b, 0xff5a2a],
-        lifespan: 380,
-        frequency: 10,
-      })
-      .setDepth(49)
-    this.tweens.add({ targets: ball, scale: 0.68, duration: 160 })
-    await this.fly(ball, from, target.center, -90, 330, trail)
-    ball.destroy()
-    sfx('hitFire')
-    this.flashColor(0xffa040, 0.25)
-    this.ring(target.center, 0xffb03a, 1.3)
-    this.burst('glow', target.center, 26, { tint: [0xffe08a, 0xff8a2b, 0xff4a2a], speed: { min: 80, max: 420 }, scale: { start: 1, end: 0 }, blendMode: 'ADD' })
-  }
-
-  private async castShield() {
-    await this.windUp(110)
-    sfx('shield')
-    this.thrust()
-    const { x, y } = this.hero.center
-    const bubble = this.add.image(x + 6, y - 6, 'shieldBubble').setScale(0.1).setAlpha(0.95).setDepth(50)
-    this.burst('spark', { x, y }, 14, { tint: 0xcfeeff, speed: { min: 120, max: 260 }, gravityY: -120, scale: { start: 0.6, end: 0 }, lifespan: 800 })
-    await this.tween({ targets: bubble, scale: 0.73, duration: 260, ease: 'Back.out' })
-    this.tweens.add({ targets: bubble, alpha: 0, scale: 0.79, duration: 420, delay: 160, onComplete: () => bubble.destroy() })
-  }
-
-  private async castLightning(targets: Character[]) {
-    await this.windUp(200)
-    this.thrust(-0.5)
-    const orb = this.hero.jointPosition('orb')
-    this.ring(orb, 0xfff0a0, 0.6)
-    await this.pause(110)
-    sfx('hitLightning')
-    this.flashColor(0xfffbe0, 0.5)
-    for (const { center } of targets) {
-      const bolts = this.add.graphics().setDepth(50)
-      let frame = 0
-      const strike = () => {
-        bolts.clear()
-        if (frame++ > 4) return void bolts.destroy()
-        const main = zigzag({ x: center.x + Phaser.Math.Between(-50, 50), y: -20 }, center, 9, 34)
-        const mid = main[4]
-        const fork = zigzag(mid, { x: mid.x + Phaser.Math.Between(-130, 130), y: mid.y + 110 }, 4, 18)
-        for (const [width, color, alpha] of [[24, 0x8fb8ff, 0.35], [11, 0xffd84a, 1], [5, 0xffffff, 1]]) {
-          bolts.lineStyle(width, color, alpha).strokePoints(main)
-          bolts.lineStyle(width * 0.5, color, alpha).strokePoints(fork)
-        }
-        this.time.delayedCall(55, strike)
-      }
-      strike()
-      this.burst('spark', center, 16, { tint: [0xfff3a8, 0xffffff], speed: { min: 160, max: 460 }, scale: { start: 0.7, end: 0 } })
-    }
-  }
-
-  private async castArcane(target: Character) {
-    sfx('castArcane')
-    const orb = this.hero.jointPosition('orb')
-    const halo = this.add.image(orb.x, orb.y, 'ring').setTint(0xe59bff).setScale(0.9).setAlpha(0).setDepth(50)
-    this.tweens.add({ targets: halo, scale: 0.05, alpha: 1, duration: 330, ease: 'Quad.in', onComplete: () => halo.destroy() })
-    await this.windUp(340)
-    this.thrust()
-    await this.pause(80)
-    const from = this.hero.jointPosition('orb')
-    const bolts = [-190, -95, 0, 80, 150].map(async (bend, i) => {
-      const bolt = this.add.image(from.x, from.y, 'arcane').setScale(0.5).setDepth(50)
-      const trail = this.add
-        .particles(0, 0, 'glow', { scale: { start: 0.5, end: 0 }, alpha: { start: 0.55, end: 0 }, tint: [0xe59bff, 0x9a5cff], lifespan: 320, frequency: 12 })
-        .setDepth(49)
-      this.tweens.add({ targets: bolt, angle: 360, duration: 420 })
-      await this.fly(bolt, from, target.center, bend, 360 + i * 14, trail)
-      bolt.destroy()
-    })
-    await Promise.all(bolts)
-    sfx('hitArcane')
-    this.flashColor(0xd9a0ff, 0.35)
-    this.ring(target.center, 0xe59bff, 1.7)
-    this.ring(target.center, 0xffffff, 1)
-    this.burst('spark', target.center, 28, { tint: [0xffffff, 0xe59bff, 0xb47bff], speed: { min: 120, max: 520 }, scale: { start: 0.9, end: 0 }, lifespan: 700 })
-  }
-
-  private windUp(duration: number) {
+  windUp(duration: number) {
     this.tweens.killTweensOf([this.hero.act, this.hero.joints.staffArm])
     this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.36, duration, ease: 'Quad.out' })
     return this.tween({ targets: this.hero.act, x: -9, y: 0, rotation: -0.045, scaleX: 1.02, scaleY: 0.975, duration, ease: 'Quad.out' })
   }
 
-  private thrust(swing = 0.3) {
+  thrust(swing = 0.3) {
     const { act, joints } = this.hero
     this.tweens.chain({
       targets: joints.staffArm,
@@ -421,45 +338,23 @@ export class BattleScene extends Phaser.Scene implements Stage {
     })
   }
 
-  // ---------------------------------------------------------------- helpers
-
   private foe(id: string): Character {
     const foe = this.foes.get(id)
     if (!foe) throw new Error(`No character on the battlefield for "${id}"`)
     return foe
   }
 
-  private tween(config: TweenConfig): Promise<void> {
+  tween(config: TweenConfig): Promise<void> {
     return new Promise((done) => {
       this.tweens.add({ ...config, onComplete: () => done(), onStop: () => done() })
     })
   }
 
-  private pause(ms: number): Promise<void> {
+  pause(ms: number): Promise<void> {
     return new Promise((done) => this.time.delayedCall(ms, () => done()))
   }
 
-  /** Moves an image along a curve. A negative bend curves upwards. */
-  private async fly(image: Phaser.GameObjects.Image, from: Point, to: Point, bend: number, duration: number, trail: Phaser.GameObjects.Particles.ParticleEmitter) {
-    const control = new Phaser.Math.Vector2((from.x + to.x) / 2, (from.y + to.y) / 2 + bend)
-    const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(from.x, from.y), control, new Phaser.Math.Vector2(to.x, to.y))
-    const place = (t: number) => {
-      const p = curve.getPoint(t)
-      image.setPosition(p.x, p.y)
-      if (image.texture.key === 'fireball') image.setRotation(curve.getTangent(t).angle())
-      // Move the point where particles appear. Moving the emitter would drag the whole trail along.
-      trail.particleX = p.x
-      trail.particleY = p.y
-    }
-    place(0)
-    await new Promise<void>((done) => {
-      this.tweens.addCounter({ from: 0, to: 1, duration, ease: 'Quad.in', onUpdate: (tw) => place(tw.getValue() ?? 1), onComplete: () => done() })
-    })
-    trail.stop()
-    this.time.delayedCall(600, () => trail.destroy())
-  }
-
-  private burst(texture: string, at: Point, count: number, config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) {
+  burst(texture: string, at: Point, count: number, config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) {
     const emitter = this.add
       .particles(at.x, at.y, texture, { lifespan: 600, scale: { start: 0.6, end: 0 }, speed: { min: 80, max: 300 }, ...config, emitting: false })
       .setDepth(51)
@@ -467,14 +362,14 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.time.delayedCall(1600, () => emitter.destroy())
   }
 
-  private ring(at: Point, color: number, size: number) {
+  ring(at: Point, color: number, size: number, duration = 420) {
     const ring = this.add.image(at.x, at.y, 'ring').setTint(color).setScale(0.08).setDepth(50)
-    this.tweens.add({ targets: ring, scale: size * 0.67, alpha: 0, duration: 420, ease: 'Quad.out', onComplete: () => ring.destroy() })
+    this.tweens.add({ targets: ring, scale: size * 0.67, alpha: 0, duration, ease: 'Quad.out', onComplete: () => ring.destroy() })
   }
 
-  private flashColor(color: number, alpha: number) {
+  flashColor(color: number, alpha: number, duration = 240) {
     this.flashScreen.setFillStyle(color).setAlpha(alpha)
-    this.tweens.add({ targets: this.flashScreen, alpha: 0, duration: 240 })
+    this.tweens.add({ targets: this.flashScreen, alpha: 0, duration })
   }
 
   private floatText(at: Point, text: string, color: string, size: number) {
@@ -495,12 +390,4 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: label, y: label.y - 74, duration: 950, ease: 'Quad.out' })
     this.tweens.add({ targets: label, alpha: 0, duration: 300, delay: 650, onComplete: () => label.destroy() })
   }
-}
-
-function zigzag(from: Point, to: Point, steps: number, spread: number): Phaser.Math.Vector2[] {
-  return Array.from({ length: steps + 1 }, (_, i) => {
-    const t = i / steps
-    const off = i === 0 || i === steps ? 0 : Phaser.Math.Between(-spread, spread)
-    return new Phaser.Math.Vector2(from.x + (to.x - from.x) * t + off, from.y + (to.y - from.y) * t)
-  })
 }

@@ -5,6 +5,7 @@ import './style.css'
 import Phaser from 'phaser'
 import { createRoot } from 'react-dom/client'
 import { App, type Screen } from './App'
+import { loadCardArt } from './art/cards'
 import { BattleScene, PIXELS, STAGE_H, STAGE_W } from './battlefield/BattleScene'
 import { drawTextures } from './battlefield/textures'
 import { TitleScene } from './battlefield/TitleScene'
@@ -25,6 +26,7 @@ window.addEventListener('resize', fit)
 fit()
 
 async function boot() {
+  loadCardArt() // no need to wait for it: the first cards show up after the title screen
   const [art] = await Promise.all([
     drawTextures(),
     document.fonts.load('40px "Lilita One"'),

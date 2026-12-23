@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { icons } from '../art/hud'
 import type { Combat, Enemy, Unit } from '../combat/combat'
 import type { Run } from '../run'
@@ -6,6 +6,7 @@ import { sfx } from '../sfx'
 import { Hand } from './Hand'
 import { MapBoard } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
+import { Reward } from './Reward'
 import { Settings } from './Settings'
 import { TopBar } from './TopBar'
 
@@ -55,7 +56,19 @@ export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
     <>
       <TopBar run={run} onMap={() => show('map')} onSettings={() => show('settings')} />
 
-      {phase !== 'intro' && <Vitals unit={combat.hero} style={HERO_SPOT} side="hero" />}
+      {phase !== 'intro' && (
+        <Vitals
+          unit={combat.hero}
+          style={HERO_SPOT}
+          side="hero"
+          statuses={
+            <>
+              {combat.charge > 0 && <Status icon={icons.charge} amount={combat.charge} tip={`Static Charge: every next card this turn also deals ${combat.charge} damage`} />}
+              {combat.savedMana > 0 && <Status icon={icons.savedMana} amount={combat.savedMana} tip={`Focus: ${combat.savedMana} extra mana next turn`} />}
+            </>
+          }
+        />
+      )}
       {phase !== 'intro' &&
         combat.enemies.map((enemy, i) =>
           enemy.hp > 0 ? (
@@ -96,7 +109,7 @@ export function Hud({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
   )
 }
 
-function Vitals({ unit, style, side, children }: { unit: Unit; style: CSSProperties; side: 'hero' | 'enemy'; children?: React.ReactNode }) {
+function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
   // Starts at the edge of the heart, so the last few health points stay visible.
   const width = unit.hp > 0 ? `calc(9px + (100% - 11px) * ${unit.hp / unit.maxHp})` : '0%'
   return (
@@ -126,6 +139,7 @@ function Vitals({ unit, style, side, children }: { unit: Unit; style: CSSPropert
       <div className="statuses">
         {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: takes ${unit.burn} damage at the start of its turn, then drops by 1`} />}
         {unit.strength > 0 && <Status icon={icons.strength} amount={unit.strength} tip={`Strength: every hit deals ${unit.strength} more damage`} />}
+        {statuses}
       </div>
     </div>
   )
@@ -173,27 +187,21 @@ function EndScreen({ combat, run, onMap, onNewRun, onTitle }: HudProps) {
   const won = combat.phase === 'won'
   const cleared = won && run.isBoss
   const foe = combat.enemies[0].name
+  const summary = won ? `You defeated the ${foe} in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : `The ${foe} beat you at stop ${run.here.row} of ${run.length}.`
   return (
     <div className="end-screen">
-      <div className="panel">
-        <h1>{cleared ? 'Meadow cleared!' : won ? 'Victory!' : 'Defeated'}</h1>
-        <p>{won ? `You defeated the ${foe} in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : `The ${foe} beat you at stop ${run.here.row} of ${run.length}.`}</p>
-        {won && !cleared && (
-          <p className="reward">
-            <img src={icons.coin} alt="Coins" />+{run.reward}
-          </p>
-        )}
-        {won && !cleared ? (
-          <button onClick={onMap}>To the map</button>
-        ) : (
-          <>
-            <button onClick={onNewRun}>New run</button>
-            <button className="quiet" onClick={onTitle}>
-              Title screen
-            </button>
-          </>
-        )}
-      </div>
+      {won && !cleared ? (
+        <Reward run={run} summary={summary} onMap={onMap} />
+      ) : (
+        <div className="panel">
+          <h1>{cleared ? 'Meadow cleared!' : 'Defeated'}</h1>
+          <p>{summary}</p>
+          <button onClick={onNewRun}>New run</button>
+          <button className="quiet" onClick={onTitle}>
+            Title screen
+          </button>
+        </div>
+      )}
     </div>
   )
 }
