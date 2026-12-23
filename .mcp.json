@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "mdn": {
+      "type": "http",
+      "url": "https://mcp.mdn.mozilla.net/"
+    },
+    "penpot": {
+      "type": "http",
+      "url": "https://design.penpot.app/mcp/stream"
+    },
+    "excalidraw": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "mcp-excalidraw-server@2.2.0"]
+    }
+  }
+}

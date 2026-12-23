@@ -1,0 +1,98 @@
+import Phaser from 'phaser'
+import { RIG_TEXTURE_SCALE, RIGS } from './textures'
+
+type Container = Phaser.GameObjects.Container
+
+/**
+ * A character built from SVG parts. Movement is split over nested containers so tweens never fight:
+ * `root` is the place on the stage, `act` is for attacks and hits, `idle` is for breathing and
+ * floating, and `joints` are the separate body parts.
+ */
+export class Character {
+  readonly root: Container
+  readonly act: Container
+  readonly idle: Container
+  readonly joints: Record<string, Container> = {}
+  readonly shadow: Phaser.GameObjects.Image
+  private images: Phaser.GameObjects.Image[] = []
+  private hurtTimer?: Phaser.Time.TimerEvent
+
+  constructor(
+    private scene: Phaser.Scene,
+    rigName: string,
+    readonly x: number,
+    readonly y: number,
+    readonly scale: number,
+    /** Middle of the body, measured up from the ground. */
+    private middle: number,
+  ) {
+    const art = RIGS[rigName]
+    this.shadow = scene.add.image(x, y, 'shadow').setDisplaySize(190, 34)
+    this.idle = scene.add.container()
+    this.act = scene.add.container(0, 0, [this.idle])
+    this.root = scene.add.container(x, y, [this.act]).setScale(scale)
+
+    const pivots: Record<string, [number, number]> = {}
+    for (const part of art.parts) {
+      const [px, py] = part.pivot
+      const [ox, oy] = part.parent ? pivots[part.parent] : art.origin
+      const image = scene.add
+        .image(part.box[0] - px, part.box[1] - py, `${rigName}.${part.name}`)
+        .setOrigin(0)
+        .setScale(1 / RIG_TEXTURE_SCALE)
+      const joint = scene.add.container(px - ox, py - oy, [image]).setVisible(!part.hidden)
+      ;(part.parent ? this.joints[part.parent] : this.idle).add(joint)
+      pivots[part.name] = part.pivot
+      this.joints[part.name] = joint
+      this.images.push(image)
+    }
+  }
+
+  get center() {
+    return { x: this.root.x + this.act.x * this.scale, y: this.root.y + this.act.y * this.scale - this.middle }
+  }
+
+  /** Stage position of a joint, for example the orb on the staff. */
+  jointPosition(name: string) {
+    const m = this.joints[name].getWorldTransformMatrix()
+    return { x: m.tx, y: m.ty }
+  }
+
+  reset() {
+    this.scene.tweens.killTweensOf(this.act)
+    this.act.setPosition(0, 0).setScale(1).setRotation(0).setAlpha(1)
+    this.root.setVisible(true)
+    this.shadow.setVisible(true).setAlpha(1)
+    this.setHurtFace(false)
+  }
+
+  flash() {
+    for (const image of this.images) image.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL)
+    this.scene.time.delayedCall(80, () => {
+      for (const image of this.images) image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY)
+    })
+  }
+
+  setHurtFace(hurt: boolean) {
+    this.hurtTimer?.remove()
+    this.joints.eyes.setVisible(!hurt)
+    this.joints.eyesHurt.setVisible(hurt)
+  }
+
+  wince(ms = 380) {
+    this.setHurtFace(true)
+    this.hurtTimer = this.scene.time.delayedCall(ms, () => this.setHurtFace(false))
+  }
+
+  /** Blinks now and then, forever. */
+  blink() {
+    this.scene.tweens.add({ targets: this.joints.eyes, scaleY: 0.08, duration: 70, yoyo: true })
+    this.scene.time.delayedCall(Phaser.Math.Between(1800, 4800), () => this.blink())
+  }
+
+  /** Swings a body part back and forth, forever. */
+  sway(joint: string, from: number, to: number, duration: number, delay = 0) {
+    this.joints[joint].setRotation(from)
+    this.scene.tweens.add({ targets: this.joints[joint], rotation: to, duration, delay, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+  }
+}

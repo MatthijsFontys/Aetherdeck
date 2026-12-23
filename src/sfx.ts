@@ -1,0 +1,46 @@
+import { zzfx, ZZFX } from 'zzfx'
+
+// ZzFX: volume, randomness, frequency, attack, sustain, release, shape, shapeCurve, slide,
+// deltaSlide, pitchJump, pitchJumpTime, repeatTime, noise, modulation, bitCrush, delay,
+// sustainVolume, decay, tremolo. Design sounds at https://killedbyapixel.github.io/ZzFX/
+const _ = undefined
+const SOUNDS = {
+  draw: [0.35, 0.1, 900, _, 0.01, 0.03, 4, 2, -30, _, _, _, _, 2],
+  hover: [0.15, 0.05, 700, _, 0.01, 0.02, 1, 1.5],
+  nope: [0.6, 0, 160, _, 0.04, 0.1, 2, 0.6, -2],
+  turn: [0.6, 0, 520, 0.01, 0.08, 0.2, 1, 1.4, _, _, 260, 0.07],
+  castFire: [0.7, 0.1, 180, 0.04, 0.12, 0.2, 4, 1.5, 3, _, _, _, _, 2],
+  hitFire: [1.2, 0.1, 90, 0.01, 0.08, 0.35, 4, 2, -1, _, _, _, _, 6],
+  shield: [0.8, 0.02, 340, 0.03, 0.12, 0.35, 0, 1, 4, _, 170, 0.08, _, _, _, _, 0.05],
+  hitLightning: [1.1, 0.1, 500, 0, 0.06, 0.4, 3, 2.5, -8, _, _, _, 0.03, 8],
+  castArcane: [0.7, 0.05, 220, 0.12, 0.2, 0.2, 1, 1, 8, _, _, _, 0.05, _, 4],
+  hitArcane: [1.1, 0.05, 420, 0.01, 0.12, 0.45, 1, 1.8, -5, _, -120, 0.08, _, 1, 6],
+  boing: [0.7, 0.1, 240, 0.02, 0.06, 0.12, 0, 1, 10],
+  hurt: [1, 0.1, 150, _, 0.05, 0.18, 2, 1.8, -3, _, _, _, _, 2],
+  blocked: [0.9, 0.05, 620, _, 0.03, 0.2, 1, 2.5, -2, _, 200, 0.03],
+  burn: [0.6, 0.15, 120, 0.02, 0.06, 0.2, 4, 1.5, _, _, _, _, _, 4],
+  puff: [0.8, 0.05, 160, 0.08, 0.2, 0.2, 0, 1, 5, _, _, _, 0.08],
+  pop: [1.1, 0.05, 500, 0.01, 0.05, 0.25, 0, 2, 14, _, _, _, _, 0.5],
+  win: [0.9, 0, 523, 0.02, 0.35, 0.5, 1, 1.4, _, _, 262, 0.12, 0.24],
+  lose: [0.9, 0, 220, 0.05, 0.3, 0.6, 1, 1.2, -1, _, -60, 0.2],
+} satisfies Record<string, (number | undefined)[]>
+
+export type SfxName = keyof typeof SOUNDS
+
+let muted = localStorage.getItem('muted') === 'yes'
+
+export const isMuted = () => muted
+
+export function setMuted(value: boolean) {
+  muted = value
+  localStorage.setItem('muted', value ? 'yes' : 'no')
+}
+
+export function sfx(name: SfxName) {
+  // Browsers keep audio off until the first click or key press.
+  if (!muted && ZZFX.audioContext.state === 'running') zzfx(...SOUNDS[name])
+}
+
+const unlock = () => void ZZFX.audioContext.resume()
+window.addEventListener('pointerdown', unlock)
+window.addEventListener('keydown', unlock)

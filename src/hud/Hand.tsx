@@ -1,0 +1,115 @@
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { cardArt } from '../art/hud'
+import type { Card, Combat } from '../combat/combat'
+import { sfx } from '../sfx'
+
+const DRAW_SPOT = { x: 52, y: 664 }
+const DISCARD_SPOT = { x: 1228, y: 664 }
+/** Let go of a dragged card above this line to play it. */
+const PLAY_LINE = 500
+
+interface Drag {
+  uid: number
+  startX: number
+  startY: number
+  x: number
+  y: number
+}
+
+/**
+ * Every card in the deck is always on the page. Cards only change place, so a single CSS
+ * transition covers drawing, playing, discarding and making room in the hand.
+ */
+export function Hand({ combat }: { combat: Combat }) {
+  const [hovered, setHovered] = useState<number | null>(null)
+  const [refused, setRefused] = useState<number | null>(null)
+  const [drag, setDrag] = useState<Drag | null>(null)
+  const layer = useRef<HTMLDivElement>(null)
+
+  const toStage = (e: PointerEvent) => {
+    const box = layer.current!.getBoundingClientRect()
+    return { x: ((e.clientX - box.left) / box.width) * 1280, y: ((e.clientY - box.top) / box.height) * 720 }
+  }
+
+  const tryPlay = (card: Card) => {
+    setHovered(null)
+    if (combat.play(card)) return
+    if (combat.phase !== 'player') return
+    sfx('nope')
+    setRefused(card.uid)
+    setTimeout(() => setRefused(null), 350)
+  }
+
+  const hoverIndex = combat.hand.findIndex((c) => c.uid === hovered)
+
+  const place = (card: Card): { style: CSSProperties; zone: string } => {
+    const at = (x: number, y: number, angle: number, scale: number) => `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`
+    const i = combat.hand.indexOf(card)
+    if (i >= 0) {
+      if (drag?.uid === card.uid) return { zone: 'drag', style: { transform: at(drag.x, drag.y, 0, 1.1), zIndex: 60 } }
+      const n = combat.hand.length
+      const offset = i - (n - 1) / 2
+      const spacing = Math.min(147, 780 / n)
+      if (i === hoverIndex) return { zone: 'hand', style: { transform: at(640 + offset * spacing, 574, 0, 1.32), zIndex: 50 } }
+      const shove = hoverIndex < 0 ? 0 : Math.sign(i - hoverIndex) * (Math.abs(i - hoverIndex) === 1 ? 34 : 16)
+      return { zone: 'hand', style: { transform: at(640 + offset * spacing + shove, 620 + offset * offset * 3.5, offset * 3, 1), zIndex: 10 + i } }
+    }
+    if (combat.playing.includes(card)) return { zone: 'playing', style: { transform: at(640, 330, 0, 0.9), zIndex: 70 } }
+    const inDraw = combat.drawPile.includes(card)
+    const spot = inDraw ? DRAW_SPOT : DISCARD_SPOT
+    return { zone: 'pile', style: { transform: at(spot.x, spot.y, inDraw ? -30 : 30, 0.15), zIndex: 5 } }
+  }
+
+  return (
+    <div className="hand" ref={layer}>
+      {combat.cards.map((card) => {
+        const { style, zone } = place(card)
+        const playable = combat.canPlay(card)
+        const armed = zone === 'drag' && playable && drag!.y < PLAY_LINE
+        return (
+          <div
+            key={card.uid}
+            className={`card-slot ${zone}`}
+            style={style}
+            onPointerEnter={() => {
+              if (zone !== 'hand' || drag) return
+              setHovered(card.uid)
+              sfx('hover')
+            }}
+            onPointerLeave={() => setHovered((h) => (h === card.uid ? null : h))}
+            onPointerDown={(e) => {
+              if (zone !== 'hand' || e.button !== 0) return
+              e.currentTarget.setPointerCapture(e.pointerId)
+              const { x, y } = toStage(e)
+              setDrag({ uid: card.uid, startX: x, startY: y, x, y })
+            }}
+            onPointerMove={(e) => {
+              if (drag?.uid === card.uid) setDrag({ ...drag, ...toStage(e) })
+            }}
+            onPointerUp={() => {
+              if (drag?.uid !== card.uid) return
+              const clicked = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 8
+              setDrag(null)
+              if (clicked || drag.y < PLAY_LINE) tryPlay(card)
+              else setHovered(null)
+            }}
+            onPointerCancel={() => setDrag(null)}
+          >
+            <CardFace card={card} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function CardFace({ card: { def }, className }: { card: Card; className: string }) {
+  return (
+    <div className={`card ${def.id} ${className}`}>
+      <div className="cost">{def.cost}</div>
+      <div className="name">{def.name}</div>
+      <img className="art" src={cardArt[def.id]} alt="" draggable={false} />
+      <p>{def.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
+    </div>
+  )
+}
