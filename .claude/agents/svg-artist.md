@@ -58,7 +58,9 @@ Look at the pictures with Read. `ERROR` lines must be fixed. `CHECK` lines are q
 
 # Style
 
-Bright and friendly, MapleStory-like, readable. Never dark or gloomy, and not childish either.
+Bright fantasy anime, readable, a little mature. `art-reference/concept-mature.png` is the look to aim for. Never dark or gloomy, and never childish.
+
+- **Characters** have grown-up proportions (the mage is about five heads tall), calm and confident faces with smaller eyes, and slender hands and limbs. No chibi heads, no open baby smiles, no blush. Enemies look magical and a bit dangerous, not like plush toys.
 
 - **Outlines** are thin (about 1.5 pixels on the stage) and use a dark tint of the material's own colour. Never black, never thick.
 - **Shading** has a base gradient, a clear cel shadow, a few soft shadows and some light strokes. Light comes from the upper right, unless the reference clearly shows something else.

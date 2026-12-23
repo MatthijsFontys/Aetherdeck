@@ -1,36 +1,47 @@
 import { gradient, nib, patch, radial, shaded, softFilter, type Part, type RigArt } from './rig'
 
-// The mage's glowing staff stands on its left, so this creature is lit from the upper left,
-// like in the concept art. Shadows fall to the lower right.
-const INK = { bell: '#4a4380', blue: '#3f4b88', pink: '#6d4286', lilac: '#514a8c', opal: '#58488f', bulb: '#8b4b8a', face: '#2a2050' }
+// A window into the night sky: dark in the middle, bright at the rim. The glass catches its
+// light at the upper left, like in the concept art, so shadows fall to the lower right.
+const INK = { bell: '#443c8a', blue: '#3b5a9c', pink: '#744593', lilac: '#51479a', opal: '#574a9a', bulb: '#8b4b9a', eye: '#1d3f7c', wisp: '#6b9fae' }
 
 type Point = [number, number]
 /** A point on the middle of a tube, with half the width of the tube there. */
 type Bead = [x: number, y: number, r: number]
 
+const flat = (id: string, y1: number, y2: number, stops: [number, string, number?][]) =>
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`
+const blur = (id: string, size: number, room = 40) =>
+  `<filter id="${id}" x="-${room}%" y="-${room}%" width="${100 + room * 2}%" height="${100 + room * 2}%"><feGaussianBlur stdDeviation="${size}"/></filter>`
+
 const defs = [
   softFilter(9),
-  '<filter id="blend" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter>',
-  '<filter id="flush" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>',
-  '<filter id="cloudy" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>',
-  '<linearGradient id="pearl" x1="0.2" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#fdf1f1"/><stop offset=".3" stop-color="#f3dcf0"/><stop offset=".55" stop-color="#dff0f0"/><stop offset=".78" stop-color="#c2efef"/><stop offset="1" stop-color="#aadcf6"/></linearGradient>',
-  '<linearGradient id="dusk" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stop-color="#9cc0ea"/><stop offset=".6" stop-color="#92aee6"/><stop offset="1" stop-color="#ab9fe4"/></linearGradient>',
-  gradient('frill', [[0, '#a3a6e6'], [0.45, '#cbc6f3'], [1, '#f6e6f6']]),
-  gradient('pink', [[0, '#9fb8ec'], [0.35, '#cbc8f4'], [0.6, '#f6cfe8'], [1, '#f9b4da']]),
-  gradient('pinkShade', [[0, '#7f90d4'], [0.35, '#a49ce0'], [0.6, '#d59fdb'], [1, '#de8dc8']]),
-  gradient('blue', [[0, '#8ccbea'], [0.4, '#b9ecef'], [0.7, '#c6d6f8'], [1, '#93d2f3']]),
-  gradient('blueShade', [[0, '#6f96d4'], [0.45, '#94abe6'], [0.7, '#a9a3e6'], [1, '#6fa6de']]),
-  gradient('lilac', [[0, '#8f8fd4'], [0.55, '#bcaae6'], [1, '#b4dcea']]),
-  gradient('lilacShade', [[0, '#7674be'], [0.55, '#9a88d0'], [1, '#84b2d6']]),
-  gradient('opal', [[0, '#a5b0ea'], [0.35, '#d6c6f2'], [0.6, '#f8d8e8'], [1, '#b4e4ee']]),
-  gradient('opalShade', [[0, '#8088cf'], [0.4, '#ae9ae0'], [0.65, '#cda3dc'], [1, '#82b4d8']]),
-  '<linearGradient id="under" gradientUnits="userSpaceOnUse" x1="0" y1="515" x2="0" y2="590"><stop offset="0" stop-color="#4b4a9a" stop-opacity=".6"/><stop offset="1" stop-color="#4b4a9a" stop-opacity="0"/></linearGradient>',
+  blur('blend', 2.5, 20),
+  blur('cloudy', 22, 150),
+  blur('dusk', 15),
+  // sky
+  gradient('rim', [[0, '#a4d8f4'], [0.3, '#e6b4ee'], [0.55, '#a6dff5'], [0.8, '#a9b6f4'], [1, '#f6b2e4']], 'h'),
+  flat('night', 170, 480, [[0, '#7257c0'], [0.3, '#40389a'], [0.55, '#2c2c80'], [0.8, '#3b55b4'], [1, '#6490dc']]),
+  flat('glass', 90, 385, [[0, '#ffffff'], [0.55, '#f8faff'], [0.72, '#eef4ff', 0.8], [1, '#f4e2ff', 0]]),
+  gradient('hem', [[0, '#f0b2e6'], [0.25, '#c9b4f0'], [0.7, '#d9b2ee'], [1, '#ffb0e0']], 'h'),
+  // jelly
+  gradient('frill', [[0, '#8389d8'], [0.45, '#bdb4ee'], [1, '#f3e2f8']]),
+  gradient('pink', [[0, '#7c9ee0'], [0.3, '#a8aeec'], [0.55, '#e6b6ec'], [1, '#f59fdc']]),
+  gradient('pinkShade', [[0, '#5f74c4'], [0.3, '#8480d0'], [0.55, '#bd84d2'], [1, '#d071c4']]),
+  gradient('blue', [[0, '#6fa9e4'], [0.4, '#9adcf3'], [0.7, '#aac6f6'], [1, '#8cc4f0']]),
+  gradient('blueShade', [[0, '#547cc8'], [0.45, '#7497de'], [0.7, '#8b8ede'], [1, '#5f95d6']]),
+  gradient('lilac', [[0, '#7a7ccc'], [0.55, '#ab98e2'], [1, '#9cc4e6']]),
+  gradient('lilacShade', [[0, '#6260b2'], [0.55, '#8272c6'], [1, '#6f98cc']]),
+  gradient('opal', [[0, '#8f9ce4'], [0.3, '#c5a6ea'], [0.5, '#f2b6e6'], [0.75, '#b4c4f2'], [1, '#94cdec']]),
+  gradient('opalShade', [[0, '#6c72c8'], [0.3, '#9a7cd2'], [0.5, '#c484d2'], [0.75, '#868fd8'], [1, '#669cd0']]),
+  flat('under', 530, 625, [[0, '#3f3fa6', 0.6], [1, '#4a48b0', 0]]),
   // The antennae melt into the bell at the bottom.
-  ...[['stalk', '#c4e6fb'], ['stalkShade', '#9db6ea'], ['stalkInk', INK.blue]].map(([id, color]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="192"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`),
-  radial('bulb', [[0, '#fffce4'], [0.35, '#ffeadb'], [0.7, '#fbc6e6'], [1, '#e79ddb']], 'cx="0.42" cy="0.4" r="0.62"'),
-  radial('halo', [[0, '#ffd9f2', 0.9], [0.55, '#ffc4ec', 0.45], [1, '#ffc4ec', 0]]),
-  radial('glint', [[0, '#fffbe6', 1], [0.25, '#fff6e0', 0.8], [0.6, '#fff3e4', 0.25], [1, '#fff3e4', 0]]),
-  '<linearGradient id="gem" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#2b2157"/><stop offset=".45" stop-color="#4a3385"/><stop offset=".8" stop-color="#7a4bb8"/><stop offset="1" stop-color="#9a5fd0"/></linearGradient>',
+  ...[['stalk', '#c4ecfd'], ['stalkShade', '#8fb0ea'], ['stalkInk', INK.blue]].map(([id, color]) => flat(id, 150, 194, [[0, color], [1, color, 0]])),
+  radial('bulb', [[0, '#fffce4'], [0.35, '#ffe6e4'], [0.7, '#fbb4e6'], [1, '#e08ade']], 'cx="0.42" cy="0.4" r="0.62"'),
+  radial('halo', [[0, '#ffc4ee', 0.95], [0.5, '#ff9fe2', 0.5], [0.75, '#ff9fe2', 0.14], [1, '#ff9fe2', 0]]),
+  radial('node', [[0, '#ffe6fa', 0.95], [0.4, '#ff9fe0', 0.6], [0.7, '#ff9fe0', 0.15], [1, '#ff9fe0', 0]]),
+  radial('gold', [[0, '#ffe9a0', 0.8], [0.4, '#ffc85a', 0.32], [0.7, '#ffc85a', 0.08], [1, '#ffc85a', 0]]),
+  radial('eye', [[0, '#ffffff'], [0.45, '#f2ffff'], [0.75, '#aef4ff'], [1, '#5fd4f8']]),
+  gradient('wisp', [[0, '#fbffff'], [1, '#c4e2ec']]),
 ].join('')
 
 // ---------------------------------------------------------------- tubes
@@ -76,13 +87,19 @@ function sheen(beads: Bead[], from: number, to: number, across: number, width: n
   return patch(`M${run(beside(spots, across, swell))} L${run(beside(spots, across, (t) => -swell(t)).reverse())}Z`, color, opacity)
 }
 
+/** Pointed line that swells with the beads, for the wind. */
+const ribbon = (beads: Bead[], color: string) => {
+  const spots = follow(beads)
+  return `<path d="M${run(beside(spots, 1))} L${run(beside(spots, -1).reverse())}Z" fill="${color}"/>`
+}
+
 type Tint = 'pink' | 'blue' | 'lilac' | 'opal'
 type Light = [from: number, to: number, across: number, width: number, color?: string, opacity?: number]
 
-/** The lit side is the same tube, moved towards the light, so the shadow always falls to the lower right. */
-function tentacle(i: number, tint: Tint, beads: Bead[], lights: Light[] = [], extra = ''): Part {
+/** The lit side is the same tube, moved towards the light. A pale edge all around makes it look like jelly. */
+function tentacle(i: number, tint: Tint, beads: Bead[], lights: Light[] = []): Part {
   const d = tube(beads)
-  const shift = beads[1][2] * 0.42
+  const shift = beads[1][2] * 0.4
   const xs = beads.flatMap(([x, , r]) => [x - r, x + r])
   const ys = beads.flatMap(([, y, r]) => [y - r, y + r])
   const [x, y] = [Math.min(...xs) - 14, Math.min(...ys) - 14]
@@ -92,13 +109,18 @@ function tentacle(i: number, tint: Tint, beads: Bead[], lights: Light[] = [], ex
     pivot: [beads[0][0], 506],
     svg: shaded(d, `url(#${tint}Shade)`, INK[tint], `
       <path d="${d}" fill="url(#${tint})" transform="translate(${-shift} ${-shift * 0.7})" filter="url(#blend)"/>
-      ${lights.map((light) => sheen(beads, ...light)).join('')}${extra}
-      <rect x="0" y="440" width="920" height="150" fill="url(#under)"/>`, 6),
+      <path d="${d}" fill="none" stroke="#eaf4ff" stroke-width="13" opacity=".5" filter="url(#blend)"/>
+      ${lights.map((light) => sheen(beads, ...light)).join('')}
+      <rect x="0" y="440" width="960" height="185" fill="url(#under)"/>`, 6),
   }
 }
 
 const dot = (x: number, y: number, r: number, opacity = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${opacity}"/>`
-const glint = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#glint)"/>`
+const glow = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${fill})"/>`
+
+/** Four-pointed star, a little taller than wide. */
+const sparkle = (x: number, y: number, r: number, color = '#fff3c4') =>
+  `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0 -10 Q.9 -1.6 7.6 0 Q.9 1.6 0 10 Q-.9 1.6 -7.6 0 Q-.9 -1.6 0 -10Z" fill="${color}"/>`
 
 function antenna(name: string, beads: Bead[], [bx, by]: Point): Part {
   const d = tube(beads)
@@ -110,102 +132,141 @@ function antenna(name: string, beads: Bead[], [bx, by]: Point): Part {
     box: [x, by - 62, Math.abs(px - bx) + 124, 200],
     pivot: [px, 172],
     svg: `
-      <circle cx="${bx}" cy="${by}" r="56" fill="url(#halo)"/>
+      ${glow(bx, by, 58, 'halo')}
       <path d="${d}" fill="url(#stalkShade)"/>
       <clipPath id="${name}"><path d="${d}"/></clipPath>
-      <g clip-path="url(#${name})"><path d="${d}" fill="url(#stalk)" transform="translate(0 -7)" filter="url(#blend)"/>${sheen(beads, 0.4, 0.95, bx < px ? 0.35 : -0.35, 2.4)}</g>
+      <g clip-path="url(#${name})"><path d="${d}" fill="url(#stalk)" transform="translate(-2 -5)" filter="url(#blend)"/></g>
       <path d="${d}" fill="none" stroke="url(#stalkInk)" stroke-width="6"/>
-      ${shaded(`M${bx - 31} ${by} a31 31 0 1 0 62 0 a31 31 0 1 0 -62 0Z`, 'url(#bulb)', INK.bulb,
-        `${patch(`M${bx - 28} ${by + 12} Q${bx + 14} ${by + 26} ${bx + 24} ${by - 20} L${bx + 40} ${by} L${bx + 10} ${by + 40} L${bx - 30} ${by + 34}Z`, '#d47fd0', 0.4)}
-         <ellipse cx="${bx - 10}" cy="${by - 12}" rx="10" ry="7" fill="#fff" transform="rotate(-35 ${bx - 10} ${by - 12})"/>${dot(bx + 13, by + 14, 3.5)}`)}`,
+      ${shaded(`M${bx - 28} ${by} a28 28 0 1 0 56 0 a28 28 0 1 0 -56 0Z`, 'url(#bulb)', INK.bulb,
+        `${patch(`M${bx - 25} ${by + 11} Q${bx + 13} ${by + 23} ${bx + 22} ${by - 18} L${bx + 38} ${by} L${bx + 10} ${by + 38} L${bx - 28} ${by + 32}Z`, '#d072d6', 0.45)}
+         <ellipse cx="${bx - 9}" cy="${by - 10}" rx="9" ry="6" fill="#fff" transform="rotate(-35 ${bx - 9} ${by - 10})"/>`)}`,
   }
 }
 
 // ---------------------------------------------------------------- bell and face
 
-const BELL =
-  'M312 163 C262 166 198 205 198 287 C150 298 130 342 131 382 C132 440 178 474 240 472 L262 473 C290 487 325 484 352 474 C392 506 466 506 507 477 C545 497 600 496 628 475 C700 492 776 462 777 380 C777 336 752 300 711 287 C710 218 672 164 596 167 C590 156 584 148 576 140 C540 108 500 97 455 97 C405 97 360 114 328 142 C320 150 316 156 312 163Z'
+/** The bright upper edge, from the left lobe over the dome to the right lobe. */
+const DOME =
+  'M126 368 C125 322 148 298 176 280 C190 271 198 261 203 244 C217 202 264 163 318 134 C362 106 408 88 456 87 C506 87 548 98 590 121 C656 153 700 204 713 248 C718 266 726 278 742 288 C770 304 784 334 782 372'
+/** The scalloped lower edge, back from the right lobe to the left one. */
+const HEM = 'C778 430 738 470 684 471 C664 472 646 471 630 466 C604 492 548 492 511 467 C474 496 392 496 348 464 C322 480 286 478 256 462 C232 472 202 466 176 451 C146 434 127 406 126 368Z'
+const BELL = DOME + HEM
 const SKIRT =
-  'M280 462 C256 474 238 492 240 507 C243 526 276 530 302 516 C318 546 356 544 379 524 C400 556 456 556 484 528 C508 552 554 550 579 518 C604 536 652 530 654 502 C654 488 644 476 632 462Z'
+  'M280 440 C246 456 228 488 237 506 C246 526 278 526 300 512 C316 540 352 542 379 521 C400 552 456 552 484 523 C506 548 554 546 579 516 C602 534 648 530 660 508 C670 488 656 456 618 440Z'
 
-const eye = (x: number, y: number, rx: number, ry: number, tilt: number) => `
-  <g transform="rotate(${tilt} ${x} ${y})">
-    <ellipse cx="${x}" cy="${y}" rx="${rx + 4}" ry="${ry + 4}" fill="#fff" opacity=".55"/>
-    ${shaded(`M${x - rx} ${y} a${rx} ${ry} 0 1 0 ${rx * 2} 0 a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`, 'url(#gem)', INK.face,
-      `<ellipse cx="${x}" cy="${y + ry * 0.62}" rx="${rx * 0.72}" ry="${ry * 0.4}" fill="#b06fdc" opacity=".8" filter="url(#blend)"/>
-       <path d="M${x - rx * 0.62} ${y + ry * 0.62} Q${x} ${y + ry * 1.08} ${x + rx * 0.62} ${y + ry * 0.62} Q${x} ${y + ry * 0.82} ${x - rx * 0.62} ${y + ry * 0.62}Z" fill="#f0b6f4" opacity=".9"/>
-       <ellipse cx="${x}" cy="${y - ry * 0.05}" rx="${rx * 0.5}" ry="${ry * 0.42}" fill="#1f1746" opacity=".6" filter="url(#blend)"/>`, 7)}
-  </g>
-  <ellipse cx="${x - rx * 0.24}" cy="${y - ry * 0.4}" rx="${rx * 0.37}" ry="${ry * 0.31}" fill="#fff"/>
-  <circle cx="${x + rx * 0.34}" cy="${y + ry * 0.36}" r="${rx * 0.2}" fill="#f7e2ff"/>`
+// Handpicked, so none of them ends up next to an eye.
+const STARS: [number, number, number, number][] = [
+  [254, 254, 5, 0.9], [294, 256, 4, 0.8], [464, 133, 6, 0.95], [452, 168, 5, 0.9], [490, 163, 5, 0.85], [428, 192, 5, 0.9], [612, 328, 5, 0.9],
+  [598, 385, 4, 0.8], [572, 408, 6, 0.95], [280, 398, 5, 0.85], [383, 423, 4, 0.8], [622, 297, 4, 0.6], [710, 386, 5, 0.9], [707, 416, 4, 0.75],
+  [470, 420, 3, 0.6], [246, 356, 3, 0.7], [600, 256, 3.5, 0.7], [640, 420, 3, 0.6], [180, 392, 4, 0.7],
+  [330, 268, 3, 0.7], [428, 398, 2.5, 0.6], [520, 268, 3, 0.6], [160, 372, 3, 0.7], [738, 350, 3, 0.7],
+]
+const NODES: [number, number, number][] = [[337, 222, 10], [414, 280, 9], [502, 215, 9], [559, 248, 8]]
 
-/** Follows the concept art, which was measured on an area of 920 by 880. */
+/** Both eyes are the same shape, mirrored around the middle of the face. */
+const pair = (d: string) => {
+  const one = `
+    <path d="${d}" fill="#49b4ff" stroke="#49b4ff" stroke-width="26" stroke-linejoin="round" opacity=".6" filter="url(#soft)"/>
+    <path d="${d}" fill="#7fd2ff" stroke="#7fd2ff" stroke-width="16" stroke-linejoin="round" opacity=".7" filter="url(#blend)"/>
+    <path d="${d}" fill="url(#eye)" stroke="${INK.eye}" stroke-width="6" stroke-linejoin="round"/>`
+  return `${one}<g transform="translate(826 0) scale(-1 1)">${one}</g>`
+}
+
+const WIND = '#e2fbf2'
+
+/** Follows the concept art, which was measured on an area of 960 by 992. */
 export const jellyfishArt: RigArt = {
-  textureScale: 0.54,
-  origin: [452, 836],
+  textureScale: 0.6,
+  origin: [452, 937],
   defs,
   parts: [
-    tentacle(0, 'pink', [[292, 486, 14], [292, 530, 14], [282, 572, 16], [240, 602, 16], [203, 626, 16], [198, 660, 15], [215, 684, 13]], [[0.5, 0.85, 0.4, 2.6]]),
-    tentacle(1, 'pink', [[606, 486, 14], [611, 533, 14], [628, 570, 15], [666, 588, 15], [710, 604, 15], [729, 638, 14], [724, 664, 13]], [[0.38, 0.68, -0.4, 2.6]]),
-    tentacle(2, 'blue', [[334, 486, 17], [334, 560, 17], [338, 620, 17], [334, 664, 16], [316, 696, 14], [290, 706, 12]]),
-    tentacle(3, 'lilac', [[380, 486, 21], [377, 550, 21], [364, 600, 21], [378, 644, 19], [404, 666, 15], [416, 690, 10]]),
-    tentacle(4, 'blue', [[572, 486, 18], [566, 545, 18], [592, 584, 16], [592, 622, 14]]),
-    tentacle(5, 'lilac', [[500, 486, 28], [495, 550, 29], [494, 600, 28], [526, 640, 21], [548, 668, 17], [572, 696, 15], [562, 718, 12]], [[0.3, 0.6, 0.45, 3.4, '#e6dcfc']]),
-    tentacle(6, 'pink', [[354, 486, 21], [356, 540, 19], [334, 584, 21], [324, 630, 23], [352, 664, 22], [390, 690, 19], [402, 724, 16], [380, 750, 14]], [[0.3, 0.58, 0.45, 4], [0.66, 0.86, 0.35, 2.6]]),
-    tentacle(7, 'opal', [[533, 486, 21], [531, 550, 19], [545, 600, 21], [578, 638, 21], [622, 648, 20], [642, 686, 17], [629, 724, 14]], [[0.28, 0.55, 0.45, 4], [0.68, 0.86, 0.3, 2.4]], glint(574, 618, 20)),
-    tentacle(8, 'blue', [[432, 486, 40], [434, 545, 40], [424, 600, 38], [468, 640, 33], [485, 678, 26], [469, 714, 24], [493, 742, 21], [525, 758, 16], [531, 788, 13]], [[0.2, 0.62, 0.5, 8, '#ecd0f6', 0.9], [0.24, 0.5, 0.68, 2.6], [0.6, 0.86, 0.45, 3]], `${glint(424, 590, 22)}${dot(424, 588, 6)}`),
+    // The pale light around the bell lifts it off the green meadow.
+    { name: 'aura', box: [66, 26, 776, 506], pivot: [452, 290], svg: `<path d="${BELL}" fill="#e6dcff" stroke="#e6dcff" stroke-width="22" opacity=".75" filter="url(#dusk)"/>` },
+    { name: 'sparkL', box: [62, 156, 112, 112], pivot: [118, 212], svg: `${glow(118, 212, 54, 'gold')}${sparkle(118, 212, 40, '#ffdf8a')}${sparkle(118, 212, 24)}` },
+    { name: 'sparkR', box: [719, 109, 136, 136], pivot: [787, 177], svg: `${glow(787, 177, 66, 'gold')}${sparkle(787, 177, 52, '#ffdf8a')}${sparkle(787, 177, 32, '#fffbe4')}` },
+    {
+      name: 'swirlL', box: [14, 470, 200, 140], pivot: [110, 540],
+      svg: `<g opacity=".85">${ribbon([[62, 512, 1.5], [70, 526, 4], [90, 522, 4.5], [86, 494, 4.5], [54, 484, 5], [28, 510, 5.5], [46, 552, 5.5], [112, 566, 5], [198, 550, 1]], WIND)}
+        ${ribbon([[36, 580, 1], [86, 598, 3.5], [146, 589, 1]], WIND)}<ellipse cx="142" cy="520" rx="9" ry="7" fill="${WIND}"/></g>`,
+    },
+    {
+      name: 'swirlR', box: [712, 432, 224, 166], pivot: [830, 520],
+      svg: `<g opacity=".85">${ribbon([[872, 486, 1.5], [868, 502, 4], [846, 502, 4.5], [840, 470, 5], [876, 446, 5.5], [922, 470, 5.5], [914, 530, 6], [844, 566, 5.5], [724, 546, 1]], WIND)}
+        ${ribbon([[738, 525, 1], [784, 529, 3.5], [832, 524, 1]], WIND)}${ribbon([[802, 584, 1], [830, 588, 3], [860, 584, 1]], WIND)}</g>`,
+    },
+    {
+      name: 'wispL', box: [64, 668, 180, 136], pivot: [120, 740],
+      svg: `<g opacity=".9">${shaded('M230 789 C200 785 166 766 149 731 C158 706 140 682 112 681 C86 682 70 706 74 734 C82 776 136 798 230 789Z', 'url(#wisp)', INK.wisp,
+        `${patch('M70 726 C90 768 130 786 232 784 L232 800 L70 800Z', '#9fc9da', 0.55)}`, 5)}${ribbon([[150, 732, 1], [130, 744, 2.4], [108, 737, 2.6], [103, 717, 2.6], [118, 704, 2.4], [132, 716, 2], [122, 725, 1]], INK.wisp)}</g>`,
+    },
+    {
+      name: 'wispR', box: [644, 660, 274, 172], pivot: [830, 750],
+      svg: `<g opacity=".9">${shaded('M658 819 C712 810 752 788 777 753 C762 718 780 682 814 675 C832 670 848 676 854 686 C884 674 908 696 902 720 C900 732 894 738 886 742 C892 764 878 778 864 778 C862 804 836 822 812 818 C802 816 796 812 792 806 C756 822 706 824 658 819Z', 'url(#wisp)', INK.wisp,
+        `${patch('M656 822 C740 812 800 792 826 768 C856 752 880 730 884 690 L920 690 L910 830 L656 836Z', '#9fc9da', 0.5)}`, 5)}${ribbon([[777, 753, 1], [800, 766, 2.4], [826, 758, 2.6], [834, 734, 2.6], [818, 718, 2.4], [802, 728, 2], [812, 740, 1]], INK.wisp)}
+        ${shaded('M704 760 q4 -12 14 -10 q12 2 10 12 q-4 10 -14 8 q-10 -2 -10 -10Z', 'url(#wisp)', INK.wisp, '', 4)}</g>`,
+    },
+    tentacle(0, 'pink', [[296, 462, 14], [294, 530, 14], [268, 576, 15], [216, 606, 15], [192, 646, 15], [193, 688, 13], [211, 717, 10]], [[0.45, 0.85, 0.4, 2.6]]),
+    tentacle(1, 'pink', [[606, 462, 14], [612, 536, 14], [636, 577, 15], [690, 601, 15], [727, 627, 14], [741, 662, 13], [734, 692, 9]], [[0.42, 0.72, 0.4, 2.6]]),
+    tentacle(2, 'blue', [[334, 462, 16], [330, 560, 16], [332, 630, 16], [330, 690, 15], [310, 730, 13], [276, 744, 9]]),
+    tentacle(3, 'lilac', [[384, 462, 21], [378, 555, 20], [366, 612, 20], [388, 662, 17], [414, 698, 13], [424, 738, 8]]),
+    tentacle(4, 'blue', [[572, 462, 17], [566, 545, 17], [588, 592, 16], [586, 634, 15], [560, 676, 15], [560, 714, 15], [580, 738, 12], [570, 764, 9]]),
+    tentacle(5, 'lilac', [[486, 462, 26], [483, 550, 27], [482, 604, 27], [506, 648, 22], [522, 690, 17], [518, 726, 13], [534, 752, 8]], [[0.36, 0.62, 0.45, 3, '#e6dcfc']]),
+    tentacle(6, 'pink', [[358, 462, 21], [350, 548, 20], [322, 610, 22], [320, 648, 22], [348, 684, 20], [384, 718, 18], [394, 768, 15], [376, 804, 10]], [[0.32, 0.6, 0.4, 5, '#fff', 0.85], [0.7, 0.9, 0.35, 2.8]]),
+    tentacle(7, 'opal', [[538, 462, 19], [538, 548, 19], [556, 602, 21], [590, 644, 21], [636, 672, 19], [650, 722, 16], [636, 770, 10]], [[0.32, 0.6, 0.35, 5, '#fff', 0.85], [0.72, 0.9, 0.3, 2.6]]),
+    tentacle(8, 'blue', [[432, 462, 40], [432, 556, 39], [420, 612, 39], [452, 658, 34], [480, 706, 26], [474, 748, 23], [506, 784, 20], [534, 818, 14], [526, 850, 9]], [[0.2, 0.58, 0.5, 9, '#f0d2fa', 0.85], [0.22, 0.46, 0.66, 3], [0.6, 0.86, 0.4, 3.4]]),
     {
       name: 'skirt',
-      box: [225, 450, 445, 115],
+      box: [222, 430, 454, 126],
       pivot: [447, 480],
       svg: shaded(SKIRT, 'url(#frill)', INK.bell, `
-        ${patch('M220 440 H680 V474 C656 492 604 506 566 506 C540 506 520 500 507 492 C470 516 396 516 352 488 C316 500 262 496 220 470Z', '#7b7fd0', 0.6)}
-        ${[[302, 516, 9], [379, 524, 4], [484, 528, -4], [579, 518, -9]].map(([x, y, lean]) => `
-          ${patch(`M${x} ${y + 4} C${x - 5} ${y - 16} ${x - 15 + lean} ${y - 30} ${x - 22 + lean} ${y - 46} H${x + 22 + lean} C${x + 15 + lean} ${y - 30} ${x + 5} ${y - 16} ${x} ${y + 4}Z`, '#8f8bd8', 0.5)}
+        ${patch('M220 440 H680 V474 C656 486 604 500 566 500 C540 500 520 494 511 484 C474 512 392 512 348 484 C316 496 262 490 220 470Z', '#4d4bae', 0.6, true)}
+        ${[[300, 512, 9], [379, 521, 4], [484, 523, -4], [579, 516, -9]].map(([x, y, lean]) => `
+          ${patch(`M${x} ${y + 4} C${x - 5} ${y - 16} ${x - 15 + lean} ${y - 30} ${x - 22 + lean} ${y - 46} H${x + 22 + lean} C${x + 15 + lean} ${y - 30} ${x + 5} ${y - 16} ${x} ${y + 4}Z`, '#7c78d0', 0.5)}
           ${nib([x, y], [x + lean * 0.3, y - 14], [x + lean, y - 28], 2.6, INK.bell, 0.85)}`).join('')}
-        ${nib([272, 516], [272, 504], [280, 494], 2, '#7d78c4', 0.8)}${nib([340, 536], [338, 522], [344, 508], 2, '#7d78c4', 0.8)}${nib([452, 544], [452, 530], [446, 514], 2, '#7d78c4', 0.8)}${nib([546, 538], [548, 524], [542, 510], 2, '#7d78c4', 0.8)}${nib([634, 520], [634, 510], [626, 498], 2, '#7d78c4', 0.8)}
-        ${nib([250, 506], [262, 522], [292, 514], 4, '#fff', 0.8)}${nib([318, 526], [342, 540], [368, 526], 4, '#fff', 0.8)}${nib([394, 534], [430, 552], [470, 532], 4, '#fff', 0.8)}${nib([498, 532], [532, 546], [566, 526], 4, '#fff', 0.8)}${nib([592, 520], [624, 530], [644, 508], 4, '#fff', 0.8)}
-        ${dot(258, 504, 6)}${dot(324, 516, 6)}${dot(406, 526, 4.5)}${dot(422, 529, 6)}${dot(516, 526, 5.5)}${dot(606, 512, 5)}`, 6),
+        ${nib([246, 506], [262, 522], [292, 510], 4, '#fff', 0.85)}${nib([316, 522], [340, 538], [368, 522], 4, '#fff', 0.85)}${nib([394, 530], [430, 548], [470, 528], 4, '#fff', 0.85)}${nib([498, 528], [532, 542], [566, 521], 4, '#fff', 0.85)}${nib([592, 517], [624, 528], [650, 506], 4, '#fff', 0.85)}
+        ${dot(330, 508, 5)}${dot(424, 519, 5)}${dot(438, 517, 3)}${dot(536, 514, 4)}`, 6),
     },
     {
       name: 'bell',
-      box: [118, 84, 672, 425],
+      box: [116, 76, 678, 424],
       pivot: [450, 480],
       svg: `
-        ${shaded(BELL, 'url(#dusk)', INK.bell, `
-          <path d="M240 472 L262 473 C290 487 325 484 352 474 C392 506 466 506 507 477 C545 497 600 496 628 475 C700 492 776 462 777 380 C777 336 752 300 711 287 C710 250 700 220 680 198" fill="none" stroke="#d9c4f5" stroke-width="36" filter="url(#soft)"/>
-          <path d="M628 475 C700 492 776 462 777 380 C777 356 770 336 758 320" fill="none" stroke="#f8b4de" stroke-width="42" filter="url(#soft)"/>
-          <path d="M140 420 C160 464 200 474 262 473" fill="none" stroke="#e6c4f0" stroke-width="34" filter="url(#soft)"/>
-          <path d="M80 40 H640 V174 C668 192 676 232 660 268 C656 278 650 284 640 287 C692 296 718 336 706 378 C696 402 660 408 640 392 C632 425 590 452 548 448 C530 446 516 442 508 436 C480 470 388 472 340 440 C300 456 250 446 228 420 C200 440 160 432 140 398 L80 380Z" fill="url(#pearl)" filter="url(#blend)"/>
-          <ellipse cx="330" cy="225" rx="150" ry="52" fill="#ffc4e2" opacity=".85" filter="url(#cloudy)" transform="rotate(-22 330 225)"/>
-          <ellipse cx="490" cy="180" rx="60" ry="50" fill="#e4cffa" opacity=".8" filter="url(#cloudy)"/>
-          <ellipse cx="590" cy="220" rx="50" ry="44" fill="#b4f2e6" opacity=".7" filter="url(#cloudy)"/>
-          <ellipse cx="420" cy="360" rx="150" ry="50" fill="#d2f7ea" opacity=".6" filter="url(#cloudy)"/>
-          <ellipse cx="600" cy="300" rx="44" ry="34" fill="#f0d8f4" opacity=".7" filter="url(#cloudy)"/>
-          ${patch('M322 158 C262 160 198 205 198 292 C214 238 254 192 334 172Z', '#fffdf0', 0.9)}
-          ${patch('M212 285 C150 296 128 342 132 412 C144 356 166 314 212 285Z', '#fffdf4', 0.85)}
-          ${patch('M322 150 C360 114 405 95 455 95 C500 95 544 108 582 146 C540 120 496 114 452 115 C404 116 366 130 336 158 Q326 162 322 150Z', '#fffef4', 0.9)}
-          <ellipse cx="393" cy="160" rx="42" ry="21" fill="#fffbdc" opacity=".9" filter="url(#blend)" transform="rotate(-32 393 160)"/>
-          <ellipse cx="264" cy="216" rx="28" ry="12" fill="#fffbe2" opacity=".85" filter="url(#blend)" transform="rotate(-30 264 216)"/>
-          ${glint(343, 206, 18)}${glint(554, 246, 24)}${glint(663, 337, 44)}
-          ${dot(459, 139, 9, 0.8)}${dot(200, 335, 8, 0.75)}${dot(706, 396, 6, 0.6)}${dot(706, 424, 7, 0.6)}
-          <ellipse cx="252" cy="378" rx="32" ry="17" fill="#ff93b0" opacity=".68" filter="url(#flush)"/>
-          <ellipse cx="566" cy="389" rx="35" ry="18" fill="#ff93b0" opacity=".68" filter="url(#flush)"/>`, 6)}
-        ${nib([262, 473], [240, 460], [228, 438], 4, INK.bell)}${nib([628, 475], [644, 462], [650, 442], 4, INK.bell)}
-        ${nib([198, 287], [212, 284], [226, 288], 4, INK.bell, 0.7)}${nib([711, 287], [696, 284], [680, 290], 4, INK.bell, 0.7)}
-        ${shaded('M366 360 C374 368 390 368 402 361 C414 369 432 368 443 360 C442 388 426 409 406 409 C386 409 369 388 366 360Z', '#8e2f55', INK.face,
-          `<ellipse cx="408" cy="396" rx="25" ry="19" fill="#f08ba0"/>${nib([392, 388], [406, 378], [420, 384], 3, '#ffc2cc', 0.9)}`, 5)}`,
+        ${shaded(BELL, 'url(#rim)', INK.bell, `
+          <path d="M196 392 C170 360 200 322 238 314 C270 262 350 250 408 212 C450 176 520 178 580 206 C632 226 650 274 688 300 C738 326 742 396 696 416 C640 440 560 446 420 452 C300 448 230 436 196 392Z" fill="url(#night)" filter="url(#dusk)"/>
+          <ellipse cx="330" cy="236" rx="116" ry="42" fill="#e58be6" opacity=".9" filter="url(#cloudy)" transform="rotate(-30 330 236)"/>
+          <ellipse cx="478" cy="256" rx="130" ry="24" fill="#a56ce0" opacity=".6" filter="url(#cloudy)" transform="rotate(-24 478 256)"/>
+          <ellipse cx="560" cy="150" rx="86" ry="26" fill="#8ee4f6" opacity=".9" filter="url(#cloudy)" transform="rotate(14 560 150)"/>
+          <ellipse cx="664" cy="240" rx="34" ry="44" fill="#74cdf0" opacity=".9" filter="url(#cloudy)" transform="rotate(-24 664 240)"/>
+          <ellipse cx="640" cy="380" rx="60" ry="44" fill="#8a4ac8" opacity=".55" filter="url(#cloudy)"/>
+          <ellipse cx="160" cy="344" rx="30" ry="44" fill="#7fd6f2" opacity=".9" filter="url(#cloudy)"/>
+          <ellipse cx="413" cy="336" rx="150" ry="52" fill="#25246c" opacity=".7" filter="url(#cloudy)"/>
+          <path d="M782 372 ${HEM.replace('Z', '')}" fill="none" stroke="url(#hem)" stroke-width="40" opacity=".9" filter="url(#soft)"/>
+          <path d="${DOME}" fill="none" stroke="url(#glass)" stroke-width="54" opacity=".45" filter="url(#soft)"/>
+          <path d="${DOME}" fill="none" stroke="url(#glass)" stroke-width="32" filter="url(#blend)"/>
+          ${patch('M252 452 C276 470 316 474 348 463 C318 462 282 458 252 452Z', '#eadafa', 0.8)}
+          ${patch('M356 466 C398 492 466 492 504 468 C464 480 396 480 356 466Z', '#e6dcfc', 0.8)}
+          ${patch('M520 470 C556 488 600 486 630 464 C596 474 556 476 520 470Z', '#fbdcf4', 0.8)}
+          ${STARS.map((s) => dot(...s)).join('')}
+          <path d="M${NODES.map(([x, y]) => `${x} ${y}`).join(' L')}" fill="none" stroke="#ff9fe6" stroke-width="13" opacity=".35" filter="url(#blend)"/>
+          <path d="M${NODES.map(([x, y]) => `${x} ${y}`).join(' L')}" fill="none" stroke="#ffeefc" stroke-width="4.5" opacity=".9"/>
+          ${NODES.map(([x, y, r]) => glow(x, y, r * 2.8, 'node') + dot(x, y, r, 1)).join('')}
+          ${glow(670, 347, 40, 'gold')}${sparkle(670, 347, 33, '#ffd98c')}${sparkle(670, 347, 24, '#fff8dc')}${sparkle(194, 338, 20, '#f4ffe0')}
+          <ellipse cx="390" cy="154" rx="44" ry="21" fill="#fff8e2" opacity=".95" filter="url(#blend)" transform="rotate(-34 390 154)"/>
+          <ellipse cx="281" cy="204" rx="32" ry="13" fill="#fff8e2" opacity=".9" filter="url(#blend)" transform="rotate(-38 281 204)"/>
+          ${patch('M628 200 Q648 204 656 236 Q652 246 645 238 Q640 218 628 200Z', '#fff', 0.9)}`, 6.5)}
+        ${nib([256, 462], [240, 454], [232, 436], 4, INK.bell, 0.75)}${nib([630, 466], [646, 456], [652, 438], 4, INK.bell, 0.75)}
+        ${nib([348, 464], [344, 454], [334, 446], 3, INK.bell, 0.6)}${nib([511, 467], [516, 456], [526, 449], 3, INK.bell, 0.6)}`,
     },
-    { name: 'eyes', parent: 'bell', box: [255, 270, 315, 125], pivot: [412, 331], svg: `${eye(306, 328, 34, 42, 6)}${eye(516, 334, 36, 43, -4)}` },
+    { name: 'eyes', parent: 'bell', box: [222, 258, 382, 160], pivot: [413, 338], svg: pair('M260 297 C308 302 344 328 353 378 C322 381 295 372 279 350 C267 334 262 316 260 297Z') },
     {
       name: 'eyesHurt',
       parent: 'bell',
       hidden: true,
-      box: [255, 270, 315, 125],
-      pivot: [412, 331],
-      svg: `<path d="M276 298 L334 328 L276 358 M546 304 L488 334 L546 364" fill="none" stroke="${INK.face}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`,
+      box: [222, 258, 382, 160],
+      pivot: [413, 338],
+      svg: pair('M246 296 C286 306 326 322 358 344 C330 360 296 374 256 390 C270 370 288 356 308 345 C290 328 268 314 246 296Z'),
     },
-    antenna('antennaL', [[345, 194, 12], [335, 150, 12], [308, 108, 12], [276, 84, 12], [246, 77, 12]], [231, 78]),
-    antenna('antennaR', [[549, 194, 12], [563, 146, 12], [592, 106, 12], [628, 84, 12], [664, 78, 12]], [684, 80]),
+    antenna('antennaL', [[341, 196, 10], [335, 162, 10], [314, 120, 10], [288, 88, 10], [250, 74, 9]], [224, 74]),
+    antenna('antennaR', [[555, 196, 10], [566, 156, 10], [588, 118, 10], [618, 88, 10], [660, 74, 9]], [688, 74]),
   ],
 }

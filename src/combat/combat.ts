@@ -50,8 +50,8 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 export class Combat {
   phase: Phase = 'intro'
   turn = 0
-  energy = 0
-  readonly maxEnergy = 3
+  mana = 0
+  readonly maxMana = 3
   hero!: Unit
   enemies: Enemy[] = []
   cards: Card[] = []
@@ -62,6 +62,9 @@ export class Combat {
 
   /** The last animation is done, so the result can be shown. */
   settled = false
+
+  /** Called once when the last enemy is gone, before the result is shown. */
+  onWon?: () => void
 
   /** Goes up on every change, so React knows when to render. */
   version = 0
@@ -88,7 +91,7 @@ export class Combat {
     this.phase = 'intro'
     this.settled = false
     this.turn = 0
-    this.energy = 0
+    this.mana = 0
     this.hero = { id: 'hero', name: 'Mage', hp: 60, maxHp: 60, block: 0, burn: 0, strength: 0 }
     this.enemies = defs.map((def, i) => ({
       id: `enemy${i}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0,
@@ -104,12 +107,12 @@ export class Combat {
   }
 
   canPlay(card: Card) {
-    return this.phase === 'player' && this.hand.includes(card) && card.def.cost <= this.energy
+    return this.phase === 'player' && this.hand.includes(card) && card.def.cost <= this.mana
   }
 
   play(card: Card): boolean {
     if (!this.canPlay(card)) return false
-    this.energy -= card.def.cost
+    this.mana -= card.def.cost
     this.hand = this.hand.filter((c) => c !== card)
     this.playing = [...this.playing, card]
     this.changed()
@@ -153,7 +156,7 @@ export class Combat {
   private async startTurn() {
     this.turn++
     this.hero.block = 0
-    this.energy = this.maxEnergy
+    this.mana = this.maxMana
     this.phase = 'player'
     this.sound('turn')
     this.changed()
@@ -251,6 +254,7 @@ export class Combat {
       await Promise.all(this.enemies.map((e) => this.stage.die(e.id)))
       this.stage.celebrate()
       this.sound('win')
+      this.onWon?.()
       this.settled = true
       this.changed()
     }

@@ -3,6 +3,8 @@ import { jellyfishArt } from '../art/jellyfish'
 import { mageArt } from '../art/mage'
 import { partSvg, type RigArt } from '../art/rig'
 import { scenery } from '../art/scenery'
+import { titleArt } from '../art/title'
+import titleBackground from '../images/title.webp'
 
 export const RIGS: Record<string, RigArt> = { mage: mageArt, jellyfish: jellyfishArt }
 
@@ -14,13 +16,22 @@ export async function drawTextures(): Promise<Map<string, HTMLCanvasElement>> {
   }
   for (const layer of scenery) sources.set(`scenery.${layer.name}`, layer.svg)
   for (const [name, source] of Object.entries(effects)) sources.set(name, source)
+  for (const name of ['cardBlue', 'cardGold', 'cardViolet'] as const) sources.set(name, titleArt[name])
 
-  const drawn = await Promise.all([...sources].map(async ([key, source]) => [key, await rasterize(key, source)] as const))
-  return new Map(drawn)
+  const drawn = [...sources].map(async ([key, source]) => [key, await rasterize(key, source)] as const)
+  return new Map(await Promise.all([...drawn, toCanvas('titleBackground', titleBackground).then((canvas) => ['titleBackground', canvas] as const)]))
 }
 
 async function rasterize(key: string, source: string): Promise<HTMLCanvasElement> {
   const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }))
+  try {
+    return await toCanvas(key, url)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+async function toCanvas(key: string, url: string): Promise<HTMLCanvasElement> {
   try {
     const image = new Image()
     image.src = url
@@ -31,8 +42,6 @@ async function rasterize(key: string, source: string): Promise<HTMLCanvasElement
     canvas.getContext('2d')!.drawImage(image, 0, 0)
     return canvas
   } catch (cause) {
-    throw new Error(`Could not draw the SVG "${key}"`, { cause })
-  } finally {
-    URL.revokeObjectURL(url)
+    throw new Error(`Could not draw "${key}"`, { cause })
   }
 }

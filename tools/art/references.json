@@ -1,9 +1,11 @@
 {
-  "mage": {"file": "art-reference/concept.png", "crop": [295, 243, 285.714, 274.286], "view": [0, 0, 1000, 960]},
-  "jellyfish": {"file": "art-reference/concept.png", "crop": [818, 296, 230, 220], "view": [0, 0, 920, 880]},
+  "mage": {"file": "art-reference/concept-mature.png", "crop": [285, 242, 290, 312], "view": [0, 0, 1000, 1075.862]},
+  "jellyfish": {"file": "art-reference/concept-mature.png", "crop": [818, 296, 240, 248], "view": [0, 0, 960, 992]},
   "scenery": {"file": "art-reference/concept.png", "crop": [0, 0, 1344, 756], "view": [0, 0, 1280, 720]},
   "piles": {"file": "art-reference/concept.png", "crops": {"deck": [12, 658, 92, 92], "discard": [1240, 660, 92, 92]}},
   "vitals": {"file": "art-reference/concept.png", "crops": {"heart": [315, 186, 34, 34], "shield": [496, 180, 40, 44]}},
   "status": {"file": "art-reference/concept.png", "crops": {"sword": [912, 203, 48, 48]}},
-  "fireball": {"file": "art-reference/concept.png", "crops": {"card": [394, 604, 124, 104]}}
+  "fireball": {"file": "art-reference/concept.png", "crops": {"card": [394, 604, 124, 104]}},
+  "header": {"file": "art-reference/concept-mature.png", "crops": {"map": [12, 6, 34, 34], "coin": [266, 8, 30, 30]}},
+  "title": {"file": "art-reference/concept-title.png", "crops": {"cardBlue": [128, 334, 56, 68], "cardGold": [154, 408, 54, 56], "cardViolet": [462, 426, 56, 60], "buttonGold": [518, 530, 308, 68], "buttonStone": [518, 600, 308, 62]}}
 }

@@ -11,6 +11,7 @@
     "art:game": "node tools/art/game.mjs"
   },
   "dependencies": {
+    "@fontsource/alegreya-sans-sc": "^5.3.1",
     "@fontsource/lilita-one": "^5.3.1",
     "@fontsource/nunito": "^5.3.1",
     "phaser": "^4.3.0",

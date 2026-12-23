@@ -4,6 +4,7 @@ import type { SpellId } from '../combat/cards'
 import type { Hit, Stage } from '../combat/combat'
 import { sfx } from '../sfx'
 import { Character } from './Character'
+import { bringMageToLife } from './mage'
 
 export const STAGE_W = 1280
 export const STAGE_H = 720
@@ -22,13 +23,12 @@ export class BattleScene extends Phaser.Scene implements Stage {
   private flames = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>()
   private flashScreen!: Phaser.GameObjects.Rectangle
 
-  constructor(private art: Map<string, HTMLCanvasElement>) {
+  constructor() {
     super('battle')
     this.ready = new Promise((done) => (this.markReady = done))
   }
 
   create() {
-    for (const [key, canvas] of this.art) this.textures.addCanvas(key, canvas)
     this.cameras.main.setZoom(PIXELS).centerOn(STAGE_W / 2, STAGE_H / 2)
     this.buildScenery()
     this.hero = this.buildHero()
@@ -72,30 +72,35 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   private buildHero() {
-    const hero = new Character(this, 'mage', 380, GROUND, 0.32, 120)
-    this.tweens.add({ targets: hero.idle, scaleY: 1.018, scaleX: 0.993, duration: 1300, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.tweens.add({ targets: hero.joints.orb, scale: 1.14, duration: 900, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    hero.sway('cape', -0.03, 0.06, 1700)
-    hero.sway('head', -0.018, 0.022, 1900, 200)
-    hero.sway('hatTip', -0.05, 0.08, 1500, 350)
-    hero.sway('armBack', -0.04, 0.06, 1300)
-    hero.blink()
+    const hero = new Character(this, 'mage', 380, GROUND, 0.276, 140)
+    bringMageToLife(this, hero)
     return hero
   }
 
   private buildJelly(x: number, y: number) {
-    const jelly = new Character(this, 'jellyfish', x, y, 0.26, 132)
-    this.tweens.add({ targets: jelly.idle, y: -18, duration: 1250, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.tweens.add({ targets: jelly.shadow, scale: jelly.shadow.scale * 0.82, duration: 1250, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    const jelly = new Character(this, 'jellyfish', x, y, 0.238, 144)
+    const float = (part: string, props: Partial<TweenConfig>) =>
+      this.tweens.add({ targets: jelly.joints[part], ease: 'Sine.inOut', yoyo: true, repeat: -1, ...props } as TweenConfig)
+    jelly.shadow.setDisplaySize(136, 24)
+    this.tweens.add({ targets: jelly.idle, y: -12, duration: 1700, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    this.tweens.add({ targets: jelly.shadow, scaleX: jelly.shadow.scaleX * 0.86, scaleY: jelly.shadow.scaleY * 0.86, duration: 1700, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     // The bell squeezes as it floats up, like a real jellyfish.
-    this.tweens.add({ targets: jelly.joints.bell, scaleX: 0.95, scaleY: 1.06, duration: 625, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.tweens.add({ targets: jelly.joints.skirt, scaleX: 1.03, scaleY: 0.94, duration: 625, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    float('bell', { scaleX: 0.965, scaleY: 1.04, duration: 850 })
+    float('skirt', { scaleX: 1.03, scaleY: 0.95, duration: 850 })
+    float('aura', { scale: 1.04, alpha: 0.75, duration: 1700 })
     for (let i = 0; i < 9; i++) {
-      jelly.sway(`tentacle${i}`, -0.14, 0.14, 1000 + i * 90, i * 130)
-      this.tweens.add({ targets: jelly.joints[`tentacle${i}`], scaleY: 1.12, duration: 1250, delay: 180, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+      jelly.sway(`tentacle${i}`, -0.1, 0.1, 1400 + i * 110, i * 160)
+      float(`tentacle${i}`, { scaleY: 1.08, duration: 1700, delay: 220 })
     }
-    jelly.sway('antennaL', -0.12, 0.1, 1100)
-    jelly.sway('antennaR', -0.1, 0.12, 1250, 150)
+    jelly.sway('antennaL', -0.09, 0.07, 1600)
+    jelly.sway('antennaR', -0.07, 0.09, 1800, 200)
+    // The wind around it drifts at its own pace.
+    float('swirlL', { x: '-=30', alpha: 0.45, duration: 2600 })
+    float('swirlR', { x: '+=34', alpha: 0.45, duration: 3000, delay: 500 })
+    float('wispL', { x: '-=22', y: '-=10', duration: 2900 })
+    float('wispR', { x: '+=26', y: '-=12', duration: 3300, delay: 300 })
+    float('sparkL', { scale: 0.6, alpha: 0.5, duration: 1300 })
+    float('sparkR', { scale: 0.7, alpha: 0.6, duration: 1600, delay: 700 })
     jelly.blink()
     return jelly
   }
@@ -181,16 +186,17 @@ export class BattleScene extends Phaser.Scene implements Stage {
     let fire = this.flames.get(unitId)
     if (!fire) {
       const { x, y } = this.foe(unitId)
+      // Only a hint: the burn icon already tells the story.
       fire = this.add
-        .particles(x, y - 100, 'flame', {
+        .particles(x, y - 70, 'flame', {
           x: { min: -74, max: 74 },
           y: { min: -20, max: 24 },
-          speedY: { min: -90, max: -40 },
+          speedY: { min: -45, max: -25 },
           rotate: { min: -14, max: 14 },
-          scale: { start: 0.5, end: 0.1 },
-          alpha: { start: 0.95, end: 0.2 },
-          lifespan: { min: 450, max: 850 },
-          frequency: 75,
+          scale: { start: 0.28, end: 0.05 },
+          alpha: { start: 0.7, end: 0 },
+          lifespan: { min: 600, max: 900 },
+          frequency: 550,
           emitting: false,
         })
         .setDepth(40)
@@ -204,7 +210,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     if (unitId === 'hero') {
       this.hero.setHurtFace(true)
       this.tweens.killTweensOf(this.hero.act)
-      await this.tween({ targets: this.hero.act, rotation: -1.45, x: -38, y: -13, scaleX: 1, scaleY: 1, duration: 700, ease: 'Bounce.out' })
+      await this.tween({ targets: this.hero.act, rotation: -1.45, x: 80, y: -38, scaleX: 1, scaleY: 1, duration: 700, ease: 'Bounce.out' })
       return
     }
     const foe = this.foe(unitId)
@@ -222,7 +228,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   celebrate() {
-    this.tweens.add({ targets: this.hero.act, y: -42, duration: 260, ease: 'Quad.out', yoyo: true, repeat: 3 })
+    this.tweens.add({ targets: this.hero.act, y: -24, duration: 260, ease: 'Quad.out', yoyo: true, repeat: 3 })
     this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.45, duration: 260, yoyo: true, hold: 1500 })
     this.burst('star', this.hero.jointPosition('orb'), 16, { speed: { min: 150, max: 380 }, gravityY: 500, scale: { start: 0.5, end: 0.1 }, lifespan: 1300 })
   }
@@ -262,8 +268,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const { x, y } = this.hero.center
     const bubble = this.add.image(x + 6, y - 6, 'shieldBubble').setScale(0.1).setAlpha(0.95).setDepth(50)
     this.burst('spark', { x, y }, 14, { tint: 0xcfeeff, speed: { min: 120, max: 260 }, gravityY: -120, scale: { start: 0.6, end: 0 }, lifespan: 800 })
-    await this.tween({ targets: bubble, scale: 0.66, duration: 260, ease: 'Back.out' })
-    this.tweens.add({ targets: bubble, alpha: 0, scale: 0.72, duration: 420, delay: 160, onComplete: () => bubble.destroy() })
+    await this.tween({ targets: bubble, scale: 0.73, duration: 260, ease: 'Back.out' })
+    this.tweens.add({ targets: bubble, alpha: 0, scale: 0.79, duration: 420, delay: 160, onComplete: () => bubble.destroy() })
   }
 
   private async castLightning(targets: Character[]) {
@@ -323,7 +329,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   private windUp(duration: number) {
     this.tweens.killTweensOf([this.hero.act, this.hero.joints.staffArm])
     this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.36, duration, ease: 'Quad.out' })
-    return this.tween({ targets: this.hero.act, x: -9, y: 0, rotation: -0.06, scaleX: 1.04, scaleY: 0.95, duration, ease: 'Quad.out' })
+    return this.tween({ targets: this.hero.act, x: -9, y: 0, rotation: -0.045, scaleX: 1.02, scaleY: 0.975, duration, ease: 'Quad.out' })
   }
 
   private thrust(swing = 0.3) {
@@ -338,7 +344,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.chain({
       targets: act,
       tweens: [
-        { x: 17, rotation: 0.07, scaleX: 0.97, scaleY: 1.05, duration: 90, ease: 'Quad.out' },
+        { x: 17, rotation: 0.05, scaleX: 0.985, scaleY: 1.025, duration: 90, ease: 'Quad.out' },
         { x: 0, rotation: 0, scaleX: 1, scaleY: 1, duration: 380, delay: 90, ease: 'Back.out' },
       ],
     })

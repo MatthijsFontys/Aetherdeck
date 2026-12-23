@@ -1,3 +1,4 @@
+import { headerIcons } from './header'
 import { icon } from './icon'
 import { pileIcons } from './piles'
 import { statusIcons } from './status'
@@ -6,6 +7,7 @@ import { vitalIcons } from './vitals'
 const O = 'stroke="#3d2747" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
 
 export const icons = {
+  ...headerIcons,
   ...pileIcons,
   ...vitalIcons,
   ...statusIcons,

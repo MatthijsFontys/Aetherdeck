@@ -16,6 +16,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })
   page.on('pageerror', (e) => ((failed = true), console.log('ERROR in the game:', e.message)))
   await page.goto(vite.resolvedUrls.local[0])
+  await page.click('.title .play', { timeout: 25000 })
   await page.waitForFunction(() => window.combat?.phase === 'player' && window.combat.hand.length >= 5, null, { timeout: 25000 })
   await page.waitForTimeout(900)
 
@@ -27,7 +28,7 @@ try {
       const card = combat.cards.find((c) => c.def.id === spell && !combat.hand.includes(c)) ?? combat.hand.find((c) => c.def.id === spell)
       combat.drawPile = combat.drawPile.filter((c) => c !== card)
       if (!combat.hand.includes(card)) combat.hand = [...combat.hand, card]
-      combat.energy = 3
+      combat.mana = 3
       combat.play(card)
     }, id)
   const idle = () => page.waitForFunction(() => !window.combat.playing.length, null, { timeout: 8000 })

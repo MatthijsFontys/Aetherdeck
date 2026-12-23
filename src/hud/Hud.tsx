@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { icons } from '../art/hud'
 import type { Combat, Enemy, Unit } from '../combat/combat'
+import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { Hand } from './Hand'
 import { PileView, type PileKind } from './PileView'
@@ -10,7 +11,7 @@ import { Settings } from './Settings'
 const HERO_SPOT = { left: 385, top: 140 }
 const ENEMY_SPOTS = [{ left: 890, top: 206 }]
 
-export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => void }) {
+export function Hud({ combat, run, onTitle }: { combat: Combat; run: Run; onTitle: () => void }) {
   useSyncExternalStore(combat.subscribe, () => combat.version)
   const [open, setOpen] = useState<PileKind | 'settings' | null>(null)
   const close = () => setOpen(null)
@@ -38,16 +39,19 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
     setOpen(what)
   }
 
-  const restart = () => {
+  const goOn = () => {
     close() // a pile may still be open from when the fight ended
-    onRestart()
+    run.next()
   }
 
   return (
     <>
       <header className="topbar">
-        <span className="place">Sunny Meadow</span>
-        <span className="turn">Turn {Math.max(1, combat.turn)}</span>
+        <RunMap run={run} won={phase === 'won'} />
+        <div className="coins" data-tip="Coins: earned by winning fights" aria-label={`${run.coins} coins`}>
+          <img src={icons.coin} alt="" />
+          <span key={run.coins}>{run.coins}</span>
+        </div>
         <button className="gear" onClick={() => show('settings')} aria-label="Settings">
           <img src={icons.gear} alt="" />
         </button>
@@ -63,8 +67,8 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
           ) : null,
         )}
 
-      <div className={`energy ${combat.energy ? '' : 'empty'}`} data-tip="Energy: spend it to play cards">
-        {combat.energy}/{combat.maxEnergy}
+      <div className={`mana ${combat.mana ? '' : 'empty'}`} data-tip="Mana: spend it to play cards">
+        {combat.mana}/{combat.maxMana}
       </div>
       <button className={`end-turn ${stuck ? 'ready' : ''}`} disabled={!myTurn} onClick={() => void combat.endTurn()}>
         End turn
@@ -80,7 +84,7 @@ export function Hud({ combat, onRestart }: { combat: Combat; onRestart: () => vo
         </div>
       )}
       {open && open !== 'settings' && !combat.settled && <PileView combat={combat} kind={open} onClose={close} />}
-      <EndScreen combat={combat} onRestart={restart} />
+      <EndScreen combat={combat} run={run} onContinue={goOn} onTitle={onTitle} />
       {open === 'settings' && <Settings onClose={close} />}
     </>
   )
@@ -158,15 +162,44 @@ function Pile({ kind, count, tip, onOpen }: { kind: PileKind; count: number; tip
   )
 }
 
-function EndScreen({ combat, onRestart }: { combat: Combat; onRestart: () => void }) {
+function RunMap({ run, won }: { run: Run; won: boolean }) {
+  const stops = Array.from({ length: run.fights }, (_, i) => {
+    const fight = i + 1
+    if (fight < run.fight || (fight === run.fight && won)) return 'done'
+    return fight === run.fight ? 'current' : 'ahead'
+  })
+  const label = `${run.place}: fight ${run.fight} of ${run.fights}`
+  return (
+    <div className="run-map" data-tip={label} role="img" aria-label={label}>
+      <img src={icons.map} alt="" />
+      {stops.map((state, i) => (
+        <i key={i} className={state} />
+      ))}
+    </div>
+  )
+}
+
+function EndScreen({ combat, run, onContinue, onTitle }: { combat: Combat; run: Run; onContinue: () => void; onTitle: () => void }) {
   if (!combat.settled) return null
   const won = combat.phase === 'won'
+  const cleared = won && run.isLastFight
+  const goesOn = won && !cleared
   return (
     <div className="end-screen">
       <div className="panel">
-        <h1>{won ? 'Victory!' : 'Defeated'}</h1>
-        <p>{won ? `You popped the Cloud Jelly in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : 'The Cloud Jelly bounces on, victorious.'}</p>
-        <button onClick={onRestart}>{won ? 'Fight again' : 'Try again'}</button>
+        <h1>{cleared ? 'Meadow cleared!' : won ? 'Victory!' : 'Defeated'}</h1>
+        <p>{won ? `You defeated the Cloud Jelly in ${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}.` : `You made it to fight ${run.fight} of ${run.fights}.`}</p>
+        {won && (
+          <p className="reward">
+            <img src={icons.coin} alt="Coins" />+{run.reward}
+          </p>
+        )}
+        <button onClick={onContinue}>{goesOn ? 'Next fight' : 'New run'}</button>
+        {!goesOn && (
+          <button className="quiet" onClick={onTitle}>
+            Title screen
+          </button>
+        )}
       </div>
     </div>
   )
