@@ -239,12 +239,11 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const trail = this.add
       .particles(0, 0, 'glow', {
         speed: { min: 10, max: 60 },
-        scale: { start: 0.7, end: 0 },
-        alpha: { start: 0.9, end: 0 },
-        tint: [0xffd24a, 0xff8a2b, 0xff4a2a],
+        scale: { start: 0.7, end: 0.1 },
+        alpha: { start: 0.6, end: 0 },
+        tint: [0xffc23a, 0xff8a2b, 0xff5a2a],
         lifespan: 380,
         frequency: 10,
-        blendMode: 'ADD',
       })
       .setDepth(49)
     this.tweens.add({ targets: ball, scale: 0.68, duration: 160 })
@@ -307,7 +306,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const bolts = [-190, -95, 0, 80, 150].map(async (bend, i) => {
       const bolt = this.add.image(from.x, from.y, 'arcane').setScale(0.5).setDepth(50)
       const trail = this.add
-        .particles(0, 0, 'glow', { scale: { start: 0.5, end: 0 }, alpha: { start: 0.8, end: 0 }, tint: [0xe59bff, 0x9a5cff], lifespan: 320, frequency: 12, blendMode: 'ADD' })
+        .particles(0, 0, 'glow', { scale: { start: 0.5, end: 0 }, alpha: { start: 0.55, end: 0 }, tint: [0xe59bff, 0x9a5cff], lifespan: 320, frequency: 12 })
         .setDepth(49)
       this.tweens.add({ targets: bolt, angle: 360, duration: 420 })
       await this.fly(bolt, from, target.center, bend, 360 + i * 14, trail)
@@ -371,7 +370,9 @@ export class BattleScene extends Phaser.Scene implements Stage {
       const p = curve.getPoint(t)
       image.setPosition(p.x, p.y)
       if (image.texture.key === 'fireball') image.setRotation(curve.getTangent(t).angle())
-      trail.setPosition(p.x, p.y)
+      // Move the point where particles appear. Moving the emitter would drag the whole trail along.
+      trail.particleX = p.x
+      trail.particleY = p.y
     }
     place(0)
     await new Promise<void>((done) => {
