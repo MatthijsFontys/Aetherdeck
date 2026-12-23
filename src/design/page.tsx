@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { enemyPictures } from '../art/enemy-pictures'
 import { uri } from '../art/icon'
 import { mapIcons } from '../art/map-icons'
-import { cardArt, relicArt } from '../art/pictures'
+import { masteryArt, relicArt } from '../art/pictures'
 import { radial, svg } from '../art/rig'
 import { CARDS, STARTER_DECK, type School } from '../combat/cards'
 import { RELICS } from '../combat/relics'
@@ -246,7 +246,7 @@ function MasteryNote({ mastery, label }: { mastery: Mastery; label?: string }) {
   const { why, open } = MASTERY_NOTES[mastery.name]
   return (
     <article className={label ? 'big' : ''}>
-      <img src={cardArt(CARDS[mastery.picture].name)} alt="" />
+      <img src={masteryArt(mastery.name)} alt="" />
       <div>
         <h3>{mastery.name}</h3>
         {label && <span className="tag">{label}</span>}

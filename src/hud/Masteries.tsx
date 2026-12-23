@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
-import { cardArt } from '../art/pictures'
-import { CARDS, type School } from '../combat/cards'
+import { masteryArt } from '../art/pictures'
+import type { School } from '../combat/cards'
 import { BIG_MASTERIES, bigMasteryOf, canTake, chooseFor, MASTERIES, MAX_IN_BRANCH, MAX_POINTS, missing, pointsOf, type BigMastery, type Mastery, type Points } from '../masteries'
 import { sfx } from '../sfx'
 import { GOLD, MenuButton } from './Title'
@@ -20,7 +20,6 @@ function lastChosen(): Mastery[] {
   }
 }
 
-const pictureOf = ({ picture }: Mastery) => cardArt(CARDS[picture].name)
 const schoolsOf = ({ needs }: BigMastery) => Object.keys(needs) as School[]
 /** The two colours of a big mastery. Twice the same when it belongs to one branch. */
 const colorsOf = (big: BigMastery) => {
@@ -86,7 +85,7 @@ export function Masteries({ onClose }: { onClose: () => void }) {
                 onBlur={() => setGoal(null)}
                 onClick={() => option !== big && change(chooseFor(option, chosen))}
               >
-                <img src={pictureOf(option)} alt="" />
+                <img src={masteryArt(option.name)} alt="" />
               </button>
             )
           })}
@@ -129,7 +128,7 @@ function Branch({ school, chosen, beside, wanted, onToggle }: BranchProps) {
           return (
             <li key={mastery.name} className={`${state} ${wanted.includes(mastery) ? 'needed' : ''}`}>
               <button aria-pressed={has} aria-label={`${mastery.name}: ${text}`} data-tip={text} onClick={() => onToggle(mastery)}>
-                <img src={pictureOf(mastery)} alt="" />
+                <img src={masteryArt(mastery.name)} alt="" />
               </button>
               <span>{mastery.name}</span>
             </li>
