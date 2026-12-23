@@ -405,20 +405,17 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .points i.full { background: linear-gradient(135deg, #fff6cf, #ffc02e); box-shadow: 0 0 9px #ffc93c; }
 .points i:last-of-type { margin-right: 6px; }
 
-.branch { position: absolute; top: 118px; width: 190px; transition: opacity 0.2s; }
+.branch { position: absolute; top: 104px; width: 190px; transition: opacity 0.2s; }
 .branch:nth-of-type(1) { left: 32px; }
 .branch:nth-of-type(2) { left: 232px; }
 .branch:nth-of-type(4) { left: 858px; }
 .branch:nth-of-type(5) { left: 1058px; }
 .branch.beside { opacity: 0.35; }
 .branch ol { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.branch li { position: relative; display: grid; justify-items: center; gap: 3px; height: 104px; }
+.branch li { position: relative; display: grid; justify-items: center; gap: 3px; height: 97px; }
 /* Keeps the pop-up above the other icons. */
 .branch:hover, .branch li:hover, .branch li:focus-within { z-index: 2; }
-/* The line to the one above. */
-.branch li + li::before { content: ''; position: absolute; top: -15px; left: 50%; width: 6px; height: 16px; margin-left: -3px; border-radius: 3px; background: #ffffff26; }
-.branch li + li.taken::before { background: var(--a); box-shadow: 0 0 8px var(--a); }
-.branch li button { width: 80px; height: 80px; border-radius: 50%; border: 4px solid #6d6f91; box-shadow: 0 4px 10px #0007; transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s; }
+.branch li button { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #6d6f91; box-shadow: 0 4px 10px #0007; transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s; }
 .branch li button:hover { transform: scale(1.09); border-color: var(--a); }
 .branch li img, .ring button img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transition: filter 0.2s; }
 .branch li span { font: 15px/1 var(--display); color: #c3c4dc; text-shadow: 0 1px 3px #000a; }

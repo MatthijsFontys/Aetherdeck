@@ -6,7 +6,8 @@ import { bringMageToLife } from './mage'
 /** The mage stands on the stone ledge in the lower left. */
 const LEDGE = { x: 278, y: 622 }
 const ORBIT = { x: 292, y: 452, width: 200, height: 70, seconds: 26 }
-const CARDS = ['cardBlue', 'cardViolet', 'cardGold', 'cardBlue', 'cardViolet', 'cardGold']
+/** Every kind of magic twice. */
+const CARDS = ['cardRed', 'cardBlue', 'cardGold', 'cardViolet', 'cardRed', 'cardBlue', 'cardGold', 'cardViolet']
 
 /** The picture behind the title menu, with the mage and his cards. */
 export class TitleScene extends Phaser.Scene {

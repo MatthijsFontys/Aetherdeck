@@ -57,7 +57,13 @@ function card(id: string, look: CardLook): string {
     <rect ${outline} stroke="url(#${id}Edge)" stroke-width="2.8"/>`)
 }
 
+// One for every kind of magic: Fire, Ward, Storm and Arcane.
 const cards = {
+  cardRed: card('red', {
+    glow: '#ff7a52', edge: '#ffe9d6', low: '#ffb08c', ink: '#7a1a1e', frame: ['#dc5a45', '#b03a3c'], body: ['#ea7350', '#c24646'],
+    emblem: `<path d="${diamond(19, 30, 0.07)}"/>`,
+    core: `<path d="${diamond(8.5, 15, 0.06)}"/>`,
+  }),
   cardBlue: card('blue', {
     glow: '#5fd0ff', edge: '#d8f9ff', low: '#93dcfb', ink: '#26378f', frame: ['#4a8be0', '#5668cc'], body: ['#5a93e6', '#7a6ed2'],
     emblem: `<path d="${diamond(20, 31, 0.14)}"/><path d="${diamond(8.5, 13)}"/>`,

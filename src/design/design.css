@@ -39,11 +39,37 @@ article.dropped { opacity: 0.6; }
 .rows img + img { margin-left: -66px; } /* a group */
 .rows i { height: 88px; display: grid; place-items: center; border: 3px dashed #c9b48f; border-radius: 14px; font: 36px var(--display); color: #b09a74; }
 .rows h3 { display: inline-block; margin: 0 10px 0 0; font: 21px/1.2 var(--display); }
+.drawn { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 0 28px; }
+.drawn h3 { margin: 12px 0 0; font: 23px/1.2 var(--display); }
+/* Picture, name and texts line up with those of the enemies beside it. */
+.drawn article { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
+.drawn article p { margin-top: 4px; }
+.meadow { display: flex; justify-content: center; align-items: flex-end; min-height: 210px; padding: 12px 8px 18px; border-radius: 16px; background: linear-gradient(#a9dcd8 38%, #a8d873 38%, #bfe585); }
+.meadow img { flex: 0 1 auto; min-width: 0; }
 .next { margin-top: 32px !important; }
 ol, ul { margin: 14px 0 0; padding-left: 24px; }
 li { margin-top: 8px; }
 
-/* Big and small relics each have their own block. */
+/* --c is the colour of the branch. */
+.mastery-group { --c: #8a6a2c; border-color: var(--c); }
+.mastery-group.fire { --c: #a93a31; }
+.mastery-group.storm { --c: #97600f; }
+.mastery-group.ward { --c: #2b6da6; }
+.mastery-group.arcane { --c: #6f41a0; }
+.mastery-group > h3 { color: var(--c); }
+.mastery-group article { display: flex; gap: 18px; align-items: flex-start; }
+.mastery-group article h3 { display: inline-block; margin: 0 10px 0 0; font: 21px/1.2 var(--display); }
+.mastery-group article img { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.mastery-group > article { margin: 14px 0 26px; padding: 18px 20px; border-radius: 14px; background: #ffefc9; }
+.mastery-group > article img { width: 96px; height: 96px; }
+.mastery-group > article h3 { font-size: 26px; }
+.mastery-group .tag { background: var(--c); color: #fff; }
+.left-out ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px 32px; margin: 0; padding: 0; list-style: none; }
+.left-out li { margin: 0; }
+.left-out h4 { display: inline-block; margin: 0 8px 0 0; font: 18px/1.2 var(--display); }
+.left-out li p { margin: 4px 0 0; }
+
+/* Big and small relics each have their own block, and so has every group of masteries. */
 .relic-group { margin-top: 22px; padding: 18px 24px 26px; border-radius: 18px; border: 3px solid #c3b196; background: #fff8ea; }
 .relic-group.big { border-color: #e0a63c; background: #ffefc9; }
 .relic-group > h3 { margin: 0; font: 26px var(--display); }

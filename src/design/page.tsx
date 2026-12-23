@@ -9,12 +9,14 @@ import { createRoot } from 'react-dom/client'
 import { enemyPictures } from '../art/enemy-pictures'
 import { uri } from '../art/icon'
 import { mapIcons } from '../art/map-icons'
-import { relicArt } from '../art/pictures'
+import { cardArt, relicArt } from '../art/pictures'
 import { radial, svg } from '../art/rig'
 import { CARDS, STARTER_DECK, type School } from '../combat/cards'
 import { RELICS } from '../combat/relics'
 import { CardFace } from '../hud/Hand'
-import { BUILDS, CARD_IDEAS, DECIDED, ENEMY_NOTES, GAME_CARDS, GAME_RELICS, QUESTIONS, RELIC_IDEAS, STOP_NOTES, type Status } from './notes'
+import { BIG_MASTERIES, MASTERIES, type BigMastery, type Mastery } from '../masteries'
+import { ideaPictures } from './idea-pictures'
+import { BUILDS, CARD_IDEAS, DECIDED, ENEMY_NOTES, GAME_CARDS, GAME_RELICS, MASTERIES_LEFT_OUT, MASTERY_NOTES, QUESTIONS, RELIC_IDEAS, STOP_NOTES, type Status } from './notes'
 
 const STATUS: Record<Status, string> = { game: 'In the game', idea: 'Idea', dropped: 'Dropped' }
 
@@ -74,8 +76,10 @@ function Page() {
               {title} <b>{alive.filter((c) => c.school === school).length}</b>
             </a>
           ))}
+          <a href="#masteries">Masteries</a>
           <a href="#relics">Relics</a>
           <a href="#enemies">Enemies</a>
+          <a href="#new-enemies">New enemies</a>
           <a href="#stops">Stops</a>
           <a href="#questions">Decided and open</a>
         </nav>
@@ -100,6 +104,43 @@ function Page() {
           </div>
         </Section>
       ))}
+      <Section id="masteries" title="Masteries" text="You choose them before a run, with 5 points. You can already choose them on the mastery screen, but they do nothing yet.">
+        {(Object.keys(MASTERIES) as School[]).map((school) => (
+          <div key={school} className={`relic-group mastery-group ${school}`}>
+            <h3>{BUILDS[school].title}</h3>
+            {BIG_MASTERIES.filter(({ needs }) => needs[school] === 4).map((big) => (
+              <MasteryNote key={big.name} mastery={big} label={`Big: take any 4 in ${BUILDS[school].title}`} />
+            ))}
+            <div className="rows">
+              {MASTERIES[school].map((mastery) => (
+                <MasteryNote key={mastery.name} mastery={mastery} />
+              ))}
+            </div>
+          </div>
+        ))}
+        <div className="relic-group mastery-group">
+          <h3>Mixing two branches</h3>
+          <p>Take any 2 in both, and you get one of these big masteries.</p>
+          <div className="rows">
+            {BIG_MASTERIES.filter((big) => schoolsOf(big).length === 2).map((big) => (
+              <MasteryNote key={big.name} mastery={big} label={schoolsOf(big).map((school) => BUILDS[school].title).join(' + ')} />
+            ))}
+          </div>
+        </div>
+        <div className="relic-group left-out">
+          <h3>Left out for now</h3>
+          <p>You picked these too. We can still swap one in.</p>
+          <ul>
+            {MASTERIES_LEFT_OUT.map(({ name, place, text, reason }) => (
+              <li key={name}>
+                <h4>{name}</h4> <span className="tag dropped">{place}</span>
+                <p>{text}</p>
+                <p className="with">{reason}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
       <Section id="relics" title="Relics" text="You keep a relic for the whole run. Some reward mixing magic, others reward sticking to one kind.">
         {RELIC_SIZES.map(({ size, title, from }) => (
           <div key={size} className={`relic-group ${size}`}>
@@ -124,7 +165,7 @@ function Page() {
       </Section>
       <Section id="enemies" title="Enemies" text="Every enemy should ask something different of your deck.">
         <div className="rows">
-          {ENEMY_NOTES.map((enemy) => (
+          {ENEMY_NOTES.filter((enemy) => !enemy.drawn).map((enemy) => (
             <article key={enemy.name} className={enemy.status}>
               {enemy.pictures.length ? enemy.pictures.map((look) => <img key={look} src={enemyPictures[look]} alt="" />) : <i aria-hidden="true">?</i>}
               <div>
@@ -135,6 +176,25 @@ function Page() {
               </div>
             </article>
           ))}
+        </div>
+      </Section>
+      <Section id="new-enemies" title="New enemies" text="Drawn, but not in the game yet. Each one is shown at the size it would have in a fight.">
+        <div className="drawn">
+          {ENEMY_NOTES.map(
+            (enemy) =>
+              enemy.drawn && (
+                <article key={enemy.name}>
+                  <div className="meadow">
+                    {enemy.drawn.map((name, i) => (
+                      <img key={i} {...ideaPictures[name]} alt="" />
+                    ))}
+                  </div>
+                  <h3>{enemy.name}</h3>
+                  <p>{enemy.does}</p>
+                  <p className="with">{enemy.tests}</p>
+                </article>
+              ),
+          )}
         </div>
       </Section>
       <Section id="stops" title="Stops on the map" text="What each stop is for.">
@@ -171,10 +231,30 @@ function Page() {
 function Section({ id, title, text, children }: { id: string; title: string; text?: string; children: ReactNode }) {
   return (
     <section id={id}>
-      <h2 className={id}>{title}</h2>
+      {/* Only the kinds of magic have a colour. Other names could be classes of the game itself. */}
+      <h2 className={id in BUILDS ? id : undefined}>{title}</h2>
       {text && <p className="lead">{text}</p>}
       {children}
     </section>
+  )
+}
+
+const schoolsOf = ({ needs }: BigMastery) => Object.keys(needs) as School[]
+
+/** Big ones have a label that says how you get them. */
+function MasteryNote({ mastery, label }: { mastery: Mastery; label?: string }) {
+  const { why, open } = MASTERY_NOTES[mastery.name]
+  return (
+    <article className={label ? 'big' : ''}>
+      <img src={cardArt(CARDS[mastery.picture].name)} alt="" />
+      <div>
+        <h3>{mastery.name}</h3>
+        {label && <span className="tag">{label}</span>}
+        <p>{mastery.text}</p>
+        <p className="with">{why}</p>
+        {open && <p className="open">{open}</p>}
+      </div>
+    </article>
   )
 }
 

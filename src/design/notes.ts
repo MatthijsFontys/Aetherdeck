@@ -2,6 +2,7 @@ import type { mapIcons } from '../art/map-icons'
 import type { LookName } from '../battlefield/foes'
 import type { CardDef, School, SpellId } from '../combat/cards'
 import type { RelicId } from '../combat/relics'
+import type { DrawnIdea } from './idea-pictures'
 
 // Everything on the design page that is not in the game itself. Change it here while we discuss.
 
@@ -56,11 +57,29 @@ export interface CardIdea extends Note, Pick<CardDef, 'school' | 'name' | 'cost'
 /** Cards we are only talking about. */
 export const CARD_IDEAS: CardIdea[] = []
 
-export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; does: string; tests: string }[] = [
+export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; drawn?: DrawnIdea[]; does: string; tests: string }[] = [
   { status: 'game', name: 'Cloud Jelly', pictures: ['jellyfish'], does: 'Puffs up every third turn and hits harder after that.', tests: 'Are you quick enough?' },
   { status: 'game', name: 'Mushroom Group', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomGold'], does: 'Red attacks, Blue hides behind block, Gold gets stronger.', tests: 'Can you hit more than one enemy?' },
   { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'The elite. Hides behind a lot of block, then slams hard.', tests: 'Can you get past block, for example with Burn?' },
   { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten.', tests: 'Everything at once.' },
+  { status: 'idea', name: 'Bumblebees', pictures: [], drawn: ['bumblebee', 'bumblebee', 'bumblebee', 'bumblebee'], does: 'Four little ones with 10 health that sting together, and get angry every third turn.', tests: 'Can you hit all enemies at once?' },
+  { status: 'idea', name: 'Daisy and Rose', pictures: [], drawn: ['rose', 'daisy'], does: 'Daisy heals them both, Rose attacks.', tests: 'Who do you beat first?' },
+  { status: 'idea', name: 'Meadow Slime', pictures: [], drawn: ['slime'], does: 'At half health it splits into two small slimes.', tests: 'When do you hit hard, and when do you wait?' },
+  { status: 'idea', name: 'Mole', pictures: [], drawn: ['mole', 'moleMound'], does: 'Attacks, then digs underground for a turn. You cannot hit it there, but Burn still works.', tests: 'Can you use a turn to prepare?' },
+  { status: 'idea', name: 'Snail Knight', pictures: [], drawn: ['snail'], does: 'Its block stays between turns, so its shell keeps growing.', tests: 'Are you quick enough?' },
+  { status: 'idea', name: 'Greedy Magpie', pictures: [], drawn: ['magpie'], does: 'Steals 5 coins with every hit and flies away on the third turn. Beat it first and you get everything back, plus 20 coins.', tests: 'Do you go all in for the money?' },
+  { status: 'idea', name: 'Spore Mushroom', pictures: [], drawn: ['mushroomPurple'], does: 'A purple one for the mushroom group. Puts cards in your deck that do nothing.', tests: 'Do you beat it first?' },
+  { status: 'idea', name: 'Frog Choir', pictures: [], drawn: ['frogBass', 'frogTenor', 'frogSoprano'], does: 'Three frogs. They hit for 4 each while all three sing, for 3 with two, and the last one only for 1.', tests: 'How quickly can you beat the first one?' },
+  { status: 'idea', name: 'Hungry Caterpillar', pictures: [], drawn: ['caterpillar', 'butterfly'], does: 'Eats for three turns, and then becomes a butterfly with 45 health that hits 5 damage three times.', tests: 'Beat it early, or use the quiet turns?' },
+  { status: 'idea', name: 'Dusty Chinchilla', pictures: [], drawn: ['chinchilla'], does: 'Takes a dust bath every third turn. After that, the first card that hits it each turn does nothing but blow away the dust. 42 health.', tests: 'Which card do you waste? Spark is perfect for it.' },
+  { status: 'idea', name: 'Acorn Squirrel', pictures: [], drawn: ['squirrel'], does: 'Finds two acorns every turn, and then throws them all at once for 6 damage each. Drops one every time you hit it for 10 or more. 38 health.', tests: 'Keep hitting it, or block one huge throw?' },
+  { status: 'idea', name: 'Storm Falcon', pictures: [], drawn: ['falcon'], does: 'Marks one of your cards. Play that card this turn, and its dive only does 5 damage instead of 18. 50 health.', tests: 'Do you change your plan, or take the hit?' },
+  { status: 'idea', name: 'Axolotl', pictures: [], drawn: ['axolotl'], does: 'Grows back: at the end of your turn it heals half of the damage you did. 44 health.', tests: 'One big turn is better than many small ones.' },
+  { status: 'idea', name: 'Skunk', pictures: [], drawn: ['skunk'], does: 'You lose health from its stink every turn, and block does not help. The stink keeps getting worse. 36 health.', tests: 'A race against the smell.' },
+  { status: 'idea', name: 'Otter Alchemist', pictures: [], drawn: ['otter'], does: 'Throws another potion every turn: 12 damage, then 10 healing for itself, then a sleep potion (you draw 2 cards less), then a cleansing potion that washes away all its Burn and all your block. 46 health.', tests: 'You know what is coming. Can you use your Burn and your block before they are washed away?' },
+  { status: 'idea', name: 'Crystal Stag', pictures: [], drawn: ['stag'], does: 'An elite with 105 health. Changes colour every turn: Fire, Storm, Ward, Arcane. Cards of the colour it has now only do 25% of their damage, and Burn counts as Fire. You always see the next colour.', tests: 'Can you plan around one bad turn in four? Mixed decks have it a little easier.' },
+  { status: 'idea', name: 'Old Oak', pictures: [], drawn: ['oak'], does: 'An elite with 130 health. Binds one of your cards with its roots every turn, hits 9 damage twice, and heals itself.', tests: 'Do you have a plan B?' },
+  { status: 'idea', name: 'Rusty Knight', pictures: [], drawn: ['knight'], does: 'An elite with 110 health. With its shield up it takes half damage. With its sword up it hits for 20, but takes double damage.', tests: 'Do you save your best cards for the right turn?' },
 ]
 
 /** Notes on the relics in the game. Their names and texts come from combat/relics.ts. */
@@ -80,6 +99,59 @@ export const GAME_RELICS: Record<RelicId, { helps: string; open?: string }> = {
 /** Relics we are only talking about. */
 export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big' | 'small'; text: string; helps: string; open?: string }[] = []
 
+/** What we think of the masteries. Their names and texts are in src/masteries.ts. */
+export const MASTERY_NOTES: Record<string, { why: string; open?: string }> = {
+  'Boiling Point': { why: 'You work towards it in every fight.' },
+  'First Flame': { why: 'Your build starts in the very first fight.' },
+  'Fire Collector': { why: 'Your plan counts for more than luck.', open: 'With Collectors in more branches you still get only one extra card. They take turns.' },
+  'Warm Welcome': { why: 'Better against groups than against one enemy.' },
+  'Jumping Flames': { why: 'No Burn is ever wasted.', open: 'Does nothing against a single enemy, such as the Cloud Jelly.' },
+  'Hot Start': { why: 'Easy to understand, always useful.' },
+  'Thunder Echo': { why: 'Which card goes first is a puzzle every turn.', open: 'Also with Supernova? That would be 160 damage.' },
+  'First Spark': { why: 'You always have something to play.' },
+  'Storm Collector': { why: 'Your plan counts for more than luck.', open: 'With Collectors in more branches you still get only one extra card. They take turns.' },
+  'Head Start': { why: 'A strong opening in every fight.' },
+  'Light Work': { why: 'Also works for the free cards of other magic.', open: 'Only for cards that always cost 0, or also for a card that is free right now?' },
+  'Double Strike': { why: 'Fixes that Lightning Bolt is weak against one enemy.', open: 'Or should the card itself simply do this, without a mastery?' },
+  'Unbreakable': { why: 'Build one gigantic bubble, then Shatter it.' },
+  'First Rain': { why: 'Starts the healing build.' },
+  'Ward Collector': { why: 'Your plan counts for more than luck.', open: 'With Collectors in more branches you still get only one extra card. They take turns.' },
+  'Well Prepared': { why: 'Safe first turn.' },
+  'Thick Bubbles': { why: 'Simple and strong.' },
+  'Soft Landing': { why: 'Protects you when you make a mistake.' },
+  'Stargazer': { why: 'You count down to one huge explosion.', open: 'Might be too strong, so we have to play it. Dark Bargain counts twice: as an Arcane card, and for the 5 health you pay.' },
+  'First Bargain': { why: 'A warlock from the first turn.' },
+  'Arcane Collector': { why: 'Your plan counts for more than luck.', open: 'With Collectors in more branches you still get only one extra card. They take turns.' },
+  'Patient Mind': { why: 'Saves up mana for your Supernova, but works with every expensive card.', open: 'Comes in the place of Big Dreams, because Stargazer already gives you a Supernova.' },
+  'Desperate Power': { why: 'Exciting, because you are in danger. Arcane Blast goes from 12 to 20, and Soul Drain from 8 to 16, so it also heals twice as much.' },
+  'Worth the Pain': { why: 'Rewards paying a little every turn.' },
+  'Firestorm': { why: 'Cheap cards become fire cards.' },
+  'Smoke Screen': { why: 'Attack first, get your defence for free.' },
+  'Burning Blood': { why: 'A cost that becomes a weapon.' },
+  'Static Shield': { why: 'Quick turns are safe turns.' },
+  'Overcharge': { why: 'Cheap cards pay for the big one.' },
+  'Blood Shield': { why: 'The warlock hides behind a bubble.', open: 'Then you do not lose health, so Supernova and Vengeance get no bonus from it.' },
+}
+
+/** Also picked, but not in the suggestion. */
+export const MASTERIES_LEFT_OUT: { name: string; place: string; text: string; reason: string }[] = [
+  { name: 'Tinder', place: 'Fire, small', text: 'The first Burn you apply in every fight counts double.', reason: 'Fire had one too many, and this one is the least exciting.' },
+  { name: 'Leftover Bubble', place: 'Ward, small', text: 'You keep up to 5 block between turns.', reason: 'Does nothing extra once you have Unbreakable.' },
+  { name: 'Big Dreams', place: 'Arcane, small', text: 'Start with a Supernova instead of a Fireball.', reason: 'Stargazer already does this.' },
+  { name: 'Phoenix', place: 'Fire, big', text: 'Once per fight, when you would be beaten, you come back with 20 health and all enemies get 10 Burn.', reason: 'Only helps when you are losing.' },
+  { name: 'Hurricane', place: 'Storm, big', text: 'Draw 2 more cards every turn.', reason: 'Strong, but it does not change how you play as much as Thunder Echo.' },
+  { name: 'Holy Light', place: 'Ward, big', text: 'Every time you heal, the enemy you aim at takes the same damage.', reason: 'Almost the same as the card Radiance.' },
+  { name: 'Endless Spring', place: 'Ward, big', text: 'Heal 5 at the start of every turn.', reason: 'Could be a nice small relic.' },
+  { name: 'Blood Mage', place: 'Arcane, big', text: 'When you are out of mana, you can pay 5 health for every mana you miss.', reason: 'Way too strong. With Supernova, 20 health would buy you 80 damage in your very first turn.' },
+  { name: 'Dark Mirror', place: 'Arcane, big', text: 'When you pay health, ALL enemies take the same damage.', reason: 'The best one to swap in, if Stargazer is not fun.' },
+  { name: 'Endless Mana', place: 'Arcane, big', text: 'You keep the mana you do not use.', reason: 'A lot like the Cracked Hourglass relic.' },
+  { name: 'Deep Thought', place: 'Arcane, big', text: '4 mana every turn instead of 3, but you draw 1 card less.', reason: 'Could be a big relic.' },
+  { name: 'Dark Flames', place: 'Fire + Arcane', text: 'Combust no longer uses up the Burn, but costs 5 health.', reason: 'Does nothing until you find a Combust.' },
+  { name: 'Dying Star', place: 'Fire + Arcane', text: 'Supernova costs 1 less for every 3 Burn on the enemy.', reason: 'Does nothing until you find a Supernova.' },
+  { name: 'Thunder Bubble', place: 'Storm + Ward', text: 'When an enemy breaks your block, deal 10 damage to ALL enemies.', reason: 'A lot like the Bubble Wand relic.' },
+  { name: 'Rainstorm', place: 'Storm + Ward', text: 'Cards that heal also draw 1 card.', reason: 'A good second choice next to Static Shield.' },
+]
+
 export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: 'Keep' | 'Not sure' | 'Dropped'; note: string }[] = [
   { icon: 'battle', name: 'Battle', verdict: 'Keep', note: 'Choose one of three cards, each from another kind of magic. Idea: the map shows which kinds.' },
   { icon: 'elite', name: 'Elite', verdict: 'Keep', note: 'A huge reward for the risk: choose one of three big relics, and then a card.' },
@@ -97,6 +169,8 @@ export const DECIDED = [
   'No card upgrades, so no campfire.',
   'Masteries change your starting deck, but also the rest of the run, such as better odds for certain relics and a coin discount on one kind of magic.',
   'All masteries are available from the first run.',
+  'You have 5 points for masteries and spend them in any order. Any 4 in one branch, or any 2 in both of two branches, give you one big mastery.',
+  'To try out: 5 small masteries in every branch, and you can take at most 4 of them.',
   'To try out: your deck always has 12 cards. A new card replaces an old one, or you skip it.',
   'To try out: a run is two maps, both in the meadow. The first ends with a choice of relics, the second with the meadow boss.',
   'The enemies on the second map are tougher.',
@@ -106,6 +180,7 @@ export const DECIDED = [
 ]
 
 export const QUESTIONS = [
+  'Do we go with the 30 suggested masteries: 5 small ones and a big one for every branch, and a big one for every pair?',
   'May a relic have a downside? Idea: only the ones from a mystery.',
   'Which cards are too strong or too weak? Their numbers are a first guess.',
   'Are the four deals of the mystery good? Other ideas for a cost: a bad card in your deck, or all your coins.',

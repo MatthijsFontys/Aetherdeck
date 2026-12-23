@@ -7,7 +7,7 @@ import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
 
 /** A still picture of a character, for menus. `view` is the part of the drawing to show: x, y, width, height. */
-const still = (art: RigArt, view: [number, number, number, number]) =>
+export const still = (art: RigArt, view: [number, number, number, number]) =>
   uri(svg(view.join(' '), 240, (240 * view[3]) / view[2], art.defs, art.parts.filter((part) => !part.hidden).map((part) => part.svg).join('')))
 
 const jelly = still(jellyfishArt, [0, 0, 960, 992])

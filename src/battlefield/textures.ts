@@ -29,7 +29,7 @@ export async function drawTextures(): Promise<Map<string, HTMLCanvasElement>> {
   }
   for (const layer of scenery) sources.set(`scenery.${layer.name}`, layer.svg)
   for (const [name, source] of Object.entries(effects)) sources.set(name, source)
-  for (const name of ['cardBlue', 'cardGold', 'cardViolet'] as const) sources.set(name, titleArt[name])
+  for (const name of ['cardRed', 'cardBlue', 'cardGold', 'cardViolet'] as const) sources.set(name, titleArt[name])
 
   const drawn = [...sources].map(async ([key, source]) => [key, await rasterize(key, source)] as const)
   return new Map(await Promise.all([...drawn, toCanvas('titleBackground', titleBackground).then((canvas) => ['titleBackground', canvas] as const)]))
