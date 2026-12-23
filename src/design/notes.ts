@@ -25,7 +25,7 @@ interface Note {
 /** Notes on the cards in the game. Their numbers and texts come from combat/cards.ts. */
 export const GAME_CARDS: Record<SpellId, Note> = {
   fireball: { why: 'The basic attack, with a bit of Burn to start the fire build.', goodWith: ['Combust', 'Stoke'] },
-  lightning: { why: 'The answer to groups of enemies.', goodWith: ['Thunderstorm'], open: 'Against one enemy it does less than Fireball for the same mana, and in a run every fight still has one enemy.' },
+  lightning: { why: 'The answer to groups of enemies.', goodWith: ['Thunderstorm'], open: 'Against one enemy it does less than Fireball for the same mana, so it depends on how often you meet the mushrooms.' },
   shield: { why: 'The basic defence.', goodWith: ['Shatter'] },
   arcane: { why: 'A big hit that replaces itself.', goodWith: ['Focus', 'Dark Bargain'] },
   kindle: { why: 'Weak right now, strong if the fight lasts: 4 Burn deals 10 damage in total, and block does not stop it.', goodWith: ['Combust'] },
@@ -57,9 +57,9 @@ export const CARD_IDEAS: CardIdea[] = []
 
 export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; does: string; tests: string }[] = [
   { status: 'game', name: 'Cloud Jelly', pictures: ['jellyfish'], does: 'Puffs up every third turn and hits harder after that.', tests: 'Are you quick enough?' },
-  { status: 'game', name: 'Mushroom group', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomGold'], does: 'Red attacks, Blue hides behind block, Gold gets stronger. Only in the test fight for now.', tests: 'Can you hit more than one enemy?' },
-  { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'Hides behind a lot of block, then slams hard. Only in the test fight for now.', tests: 'Can you get past block, for example with Burn?' },
-  { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten. Only in the test fight for now.', tests: 'Everything at once.' },
+  { status: 'game', name: 'Mushroom Group', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomGold'], does: 'Red attacks, Blue hides behind block, Gold gets stronger.', tests: 'Can you hit more than one enemy?' },
+  { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'The elite. Hides behind a lot of block, then slams hard.', tests: 'Can you get past block, for example with Burn?' },
+  { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten.', tests: 'Everything at once.' },
 ]
 
 /** `big` is for elites and mysteries, `small` for treasure and the merchant. */

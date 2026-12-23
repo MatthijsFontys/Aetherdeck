@@ -74,6 +74,8 @@ export class Combat {
   readonly maxMana = 3
   hero!: Unit
   enemies: Enemy[] = []
+  /** Who you are fighting, as one name. */
+  foe = ''
   private places: number[] = []
   /** The enemy you chose to hit. */
   private aim = ''
@@ -124,7 +126,7 @@ export class Combat {
     this.listeners.forEach((l) => l())
   }
 
-  async start({ enemies, places }: Encounter, deck: SpellId[]) {
+  async start({ name, enemies, places }: Encounter, deck: SpellId[]) {
     this.phase = 'intro'
     this.settled = false
     this.turn = 0
@@ -132,6 +134,7 @@ export class Combat {
     this.savedMana = 0
     this.charge = 0
     this.hero = { id: 'hero', name: 'Mage', hp: 60, maxHp: 60, block: 0, burn: 0, strength: 0 }
+    this.foe = name
     this.places = places
     this.enemies = enemies.map((def, place) => this.meet(def, place))
     this.aim = ''

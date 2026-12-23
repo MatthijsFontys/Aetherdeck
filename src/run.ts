@@ -26,6 +26,9 @@ export class Run {
   version = 0
   private listeners = new Set<() => void>()
 
+  /** The last normal fight, so you never get the same one twice in a row. */
+  private lastBattle = ''
+
   constructor(private combat: Combat) {
     combat.onWon = () => {
       if (!this.busy) return // a test fight
@@ -98,7 +101,11 @@ export class Run {
   }
 
   startFight() {
-    void this.combat.start(ENCOUNTERS[0], this.deck) // the same enemy everywhere, until there are more
+    const fits = ENCOUNTERS.filter((encounter) => encounter.stop === this.here.kind)
+    const fresh = fits.filter((encounter) => encounter.id !== this.lastBattle)
+    const [encounter] = shuffle(fresh.length ? fresh : fits)
+    if (encounter.stop === 'battle') this.lastBattle = encounter.id
+    void this.combat.start(encounter, this.deck)
   }
 }
 

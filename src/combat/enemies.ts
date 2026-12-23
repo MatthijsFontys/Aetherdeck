@@ -98,6 +98,8 @@ export const ENEMIES = {
 /** Who you meet in one fight. */
 export interface Encounter {
   id: string
+  /** The kind of stop on the map where you can meet them. */
+  stop: 'battle' | 'elite' | 'boss'
   name: string
   enemies: EnemyDef[]
   /** Where they stand, from left to right on the stage. Places without an enemy are for helpers. */
@@ -105,8 +107,8 @@ export interface Encounter {
 }
 
 export const ENCOUNTERS: Encounter[] = [
-  { id: 'jelly', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
-  { id: 'mushrooms', name: 'Mushroom group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
-  { id: 'golem', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
-  { id: 'queen', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
+  { id: 'jelly', stop: 'battle', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
+  { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
+  { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
+  { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
 ]

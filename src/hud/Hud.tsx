@@ -241,7 +241,6 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
   if (!combat.settled) return null
   const won = combat.phase === 'won'
   const turns = `${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}`
-  const foe = combat.enemies[0].name
   if (!run) {
     return (
       <div className="end-screen">
@@ -259,7 +258,8 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
     )
   }
   const cleared = won && run.isBoss
-  const summary = won ? `You defeated the ${foe} in ${turns}.` : `The ${foe} beat you at stop ${run.here.row} of ${run.length}.`
+  const foe = run.isBoss ? combat.foe : `the ${combat.foe}`
+  const summary = won ? `You defeated ${foe} in ${turns}.` : `You were beaten by ${foe} at stop ${run.here.row} of ${run.length}.`
   return (
     <div className="end-screen">
       {won && !cleared ? (
