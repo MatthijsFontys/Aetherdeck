@@ -1,5 +1,6 @@
-import { CARDS, type CardDef, type Situation, type SpellId } from './cards'
+import { CARDS, type CardDef, type School, type Situation, type SpellId } from './cards'
 import type { Encounter, EnemyDef, Intent } from './enemies'
+import { RELICS, type RelicId } from './relics'
 
 export interface Unit {
   id: string
@@ -34,7 +35,7 @@ export interface Hit {
   dealt: number
   blocked: number
   /** `self` is health you pay for a card. `charge` is the extra zap of Static Charge. */
-  by: SpellId | 'burn' | 'enemy' | 'self' | 'charge'
+  by: SpellId | 'burn' | 'enemy' | 'self' | 'charge' | 'relic'
 }
 
 /** What the rules need from the battlefield. Awaited calls end when the blow lands. */
@@ -58,10 +59,14 @@ export interface Stage {
   celebrate(): Promise<void>
 }
 
-export type Sound = 'draw' | 'shuffle' | 'turn' | 'win' | 'lose'
+export type Sound = 'draw' | 'shuffle' | 'turn' | 'relic' | 'win' | 'lose'
 
 const HAND_SIZE = 5
 const MAX_HAND = 9
+/** The slowest enemy is back in its place this long after its blow. */
+const WAY_BACK = 740
+/** The Storm Bell rings at every so many cards. */
+const BELL_CARDS = 4
 /** How long one card flies from the graveyard to the draw pile, and the time between two cards. */
 export const SHUFFLE_FLIGHT = 620
 const SHUFFLE_GAP = 60
@@ -87,6 +92,12 @@ export class Combat {
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
+  relics: RelicId[] = []
+  /** How often each relic did something this fight, so the screen can show it. */
+  relicUses: Partial<Record<RelicId, number>> = {}
+  /** The magic of the last card you played this fight. */
+  lastSchool: School | null = null
+
   /** Extra mana you get at the start of your next turn. */
   savedMana = 0
   /** Damage that every next card also deals this turn. */
@@ -95,6 +106,8 @@ export class Combat {
   private healed = 0
   private lost = 0
   private played = 0
+  /** Cards of each kind of magic you played this turn. Counts from the click, because the next card may get cheaper. */
+  private playedOf: Partial<Record<School, number>> = {}
 
   /** The last animation is done, so the result can be shown. */
   settled = false
@@ -126,13 +139,16 @@ export class Combat {
     this.listeners.forEach((l) => l())
   }
 
-  async start({ name, enemies, places }: Encounter, deck: SpellId[]) {
+  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = []) {
     this.phase = 'intro'
     this.settled = false
     this.turn = 0
     this.mana = 0
     this.savedMana = 0
     this.charge = 0
+    this.relics = relics
+    this.relicUses = {}
+    this.lastSchool = null
     this.hero = { id: 'hero', name: 'Mage', hp: 60, maxHp: 60, block: 0, burn: 0, strength: 0 }
     this.foe = name
     this.places = places
@@ -171,7 +187,37 @@ export class Combat {
   /** What a card costs right now. */
   costOf({ def, raised }: Card) {
     const discount = def.discountPer ? Math.floor(this.lost / def.discountPer) : 0
-    return Math.max(0, def.cost + raised - discount)
+    return Math.max(0, def.cost + raised - discount - (this.isPure(def) ? RELICS.pureCrystal.amount : 0))
+  }
+
+  /** The third card of the same magic this turn, with the Pure Crystal. */
+  private isPure({ school }: CardDef) {
+    return this.has('pureCrystal') && this.playedOf[school] === 2
+  }
+
+  has(relic: RelicId) {
+    return this.relics.includes(relic)
+  }
+
+  /** How far the Storm Bell is this turn, from 0 to 3 cards. */
+  get bellCount() {
+    return this.played % BELL_CARDS
+  }
+
+  private use(relic: RelicId) {
+    this.relicUses = { ...this.relicUses, [relic]: (this.relicUses[relic] ?? 0) + 1 }
+    this.sound('relic')
+    this.changed()
+  }
+
+  /** A relic that hits enemies by itself, just after the blow before it. */
+  private async strike(relic: RelicId, amount: number, targets: Enemy[], pause = 220) {
+    if (!targets.length) return
+    this.changed()
+    await wait(pause)
+    this.use(relic)
+    for (const target of targets) this.damage(target, amount, 'relic')
+    this.changed()
   }
 
   canPlay(card: Card) {
@@ -181,6 +227,8 @@ export class Combat {
   play(card: Card): boolean {
     if (!this.canPlay(card)) return false
     this.mana -= this.costOf(card)
+    if (this.isPure(card.def)) this.use('pureCrystal')
+    this.playedOf[card.def.school] = (this.playedOf[card.def.school] ?? 0) + 1
     this.hand = this.hand.filter((c) => c !== card)
     this.playing = [...this.playing, card]
     this.changed()
@@ -198,8 +246,22 @@ export class Combat {
 
     this.discardPile = [...this.discardPile, ...this.hand.filter((c) => !c.def.stays)]
     this.hand = this.hand.filter((c) => c.def.stays)
+    if (this.has('crackedHourglass') && this.mana) {
+      const kept = Math.min(this.mana, RELICS.crackedHourglass.amount)
+      this.mana -= kept
+      this.savedMana += kept
+      this.use('crackedHourglass')
+    }
     this.changed()
     await wait(450)
+
+    const moonlight = Math.floor(this.hero.block * RELICS.moonPendant.amount)
+    if (this.has('moonPendant') && moonlight) {
+      await this.strike('moonPendant', moonlight, [this.target!])
+      await wait(450)
+      await this.checkEnd()
+      if (this.isOver()) return
+    }
 
     for (const enemy of this.livingEnemies()) {
       await this.enemyTurn(enemy)
@@ -258,6 +320,7 @@ export class Combat {
     this.lost = 0
     for (const card of this.cards) card.raised = 0
     this.played = 0
+    this.playedOf = {}
     this.phase = 'player'
     this.sound('turn')
     this.changed()
@@ -315,7 +378,17 @@ export class Combat {
           await wait(140)
           this.damage(next, charge, 'charge')
         }
+        const burned = this.burnFrom(def) ? targets.filter((target) => target.hp > 0) : []
+        if (this.has('phoenixFeather') && burned.length) {
+          this.changed()
+          await wait(220)
+          this.use('phoenixFeather')
+          for (const target of burned) this.damage(target, target.burn, 'burn')
+        }
+        if (this.has('prism') && this.lastSchool && this.lastSchool !== def.school) await this.strike('prism', RELICS.prism.amount, this.livingEnemies())
+        if (this.has('stormBell') && this.bellCount === 0) await this.strike('stormBell', RELICS.stormBell.amount, this.livingEnemies())
       }
+      this.lastSchool = def.school
     }
     this.playing = this.playing.filter((c) => c !== card)
     this.changed()
@@ -337,6 +410,10 @@ export class Combat {
       this.lost += dealt
       this.stage.hurt('hero', { dealt, blocked: 0, by: 'self' })
       if (!hero.hp) return
+      if (this.has('bloodRuby')) {
+        hero.block += RELICS.bloodRuby.amount
+        this.use('bloodRuby')
+      }
     }
     this.mana += def.mana ?? 0
     this.savedMana += def.nextMana ?? 0
@@ -346,6 +423,12 @@ export class Combat {
     if (def.uses === 'block') hero.block = 0
   }
 
+  /** Burn that a card applies to everyone it hits. */
+  private burnFrom(def: CardDef) {
+    const ember = this.has('bottledEmber') && def.school === 'storm' && def.damage ? RELICS.bottledEmber.amount : 0
+    return (def.burn ?? 0) + ember
+  }
+
   private affectEnemy(def: CardDef, target: Enemy, amount: number) {
     if (def.uses === 'burn') target.burn = 0
     if (amount) {
@@ -353,16 +436,22 @@ export class Combat {
       if (def.drain && dealt) this.heal(dealt)
     }
     if (target.hp > 0) {
-      target.burn += def.burn ?? 0
+      target.burn += this.burnFrom(def)
       if (def.doubleBurn) target.burn *= 2
     }
     this.stage.setBurning(target.id, target.burn > 0 && target.hp > 0)
   }
 
   private heal(amount: number) {
+    const { hero } = this
+    const extra = Math.max(0, hero.hp + amount - hero.maxHp)
     this.healed += amount
-    this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + amount)
+    hero.hp += amount - extra
     this.stage.heal('hero', amount)
+    if (extra && this.has('overflowingChalice')) {
+      hero.block += extra
+      this.use('overflowingChalice')
+    }
   }
 
   private async enemyTurn(enemy: Enemy) {
@@ -380,12 +469,14 @@ export class Combat {
 
     const intent = this.intentOf(enemy)
     if (intent.kind === 'attack') {
-      for (let i = 0; i < intent.hits && this.hero.hp > 0; i++) {
+      for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
         await this.stage.attack(enemy.id)
-        this.damage(this.hero, intent.damage, 'enemy')
+        const hadBlock = this.hero.block > 0
+        const through = this.damage(this.hero, intent.damage, 'enemy')
         this.changed()
+        if (this.has('bubbleWand') && hadBlock && through && this.hero.hp > 0) await this.strike('bubbleWand', RELICS.bubbleWand.amount, [enemy], WAY_BACK)
       }
-      enemy.block += intent.block ?? 0
+      if (enemy.hp > 0) enemy.block += intent.block ?? 0
       this.changed()
       await wait(500)
     } else if (intent.kind === 'guard') {

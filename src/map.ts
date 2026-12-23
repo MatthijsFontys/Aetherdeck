@@ -1,4 +1,4 @@
-export type StopKind = 'start' | 'battle' | 'elite' | 'rest' | 'treasure' | 'shop' | 'mystery' | 'boss'
+export type StopKind = 'start' | 'battle' | 'elite' | 'treasure' | 'shop' | 'mystery' | 'boss'
 
 export interface Stop {
   id: number
@@ -113,8 +113,8 @@ function chooseKinds(stops: Stop[]) {
   const middle = stops.filter((s) => s.row > 1 && s.row < BOSS_ROW)
   let best: StopKind[] = []
   let fewest = Infinity
-  for (let i = 0; i < 1500 && fewest > 0; i++) {
-    for (const stop of middle) stop.kind = pick(['battle', 'battle', 'battle', 'elite', 'rest', 'rest', 'shop', 'treasure', 'mystery', 'mystery'])
+  for (let i = 0; i < 3000 && fewest > 0; i++) {
+    for (const stop of middle) stop.kind = pick(['battle', 'battle', 'elite', 'shop', 'treasure', 'mystery'])
     const broken = brokenRules(stops, middle)
     if (broken < fewest) {
       fewest = broken
@@ -127,8 +127,8 @@ function chooseKinds(stops: Stop[]) {
 function brokenRules(stops: Stop[], middle: Stop[]): number {
   let broken = 0
   const count = (kind: StopKind) => middle.filter((s) => s.kind === kind).length
-  for (const kind of ['elite', 'rest', 'shop', 'treasure', 'mystery'] as const) if (!count(kind)) broken += 2
-  if (count('treasure') > 1) broken++
+  for (const kind of ['elite', 'shop', 'treasure', 'mystery'] as const) if (!count(kind)) broken += 2
+  if (count('treasure') > 2) broken++
   if (count('elite') > 2) broken++
   for (const stop of middle) if (stop.kind === 'elite' && stop.row < 3) broken++ // no hard fight with a fresh deck
   for (const stop of stops) {

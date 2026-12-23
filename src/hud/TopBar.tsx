@@ -1,10 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import { icons } from '../art/hud'
 import { portrait } from '../art/portrait'
+import type { Combat } from '../combat/combat'
 import type { Run } from '../run'
+import { RelicBar } from './Relics'
 
 interface TopBarProps {
   run: Run
+  /** Only in a fight. */
+  combat?: Combat
   /** Left out on the map itself. */
   onMap?: () => void
   /** Only on the map. In a fight you have the piles. */
@@ -12,7 +16,7 @@ interface TopBarProps {
   onSettings: () => void
 }
 
-export function TopBar({ run, onMap, onCards, onSettings }: TopBarProps) {
+export function TopBar({ run, combat, onMap, onCards, onSettings }: TopBarProps) {
   useSyncExternalStore(run.subscribe, () => run.version)
   return (
     <header className="topbar">
@@ -32,6 +36,7 @@ export function TopBar({ run, onMap, onCards, onSettings }: TopBarProps) {
           {run.deck.length} cards
         </button>
       )}
+      <RelicBar relics={run.relics} combat={combat} />
       <button className="gear" onClick={onSettings} aria-label="Settings">
         <img src={icons.gear} alt="" />
       </button>

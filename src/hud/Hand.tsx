@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { cardFrames } from '../art/card-frame'
-import { cardArt } from '../art/cards'
 import { uri } from '../art/icon'
+import { cardArt } from '../art/pictures'
 import { titleArt } from '../art/title'
 import type { CardDef } from '../combat/cards'
 import { SHUFFLE_FLIGHT, type Card, type Combat } from '../combat/combat'

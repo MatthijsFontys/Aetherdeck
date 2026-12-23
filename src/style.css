@@ -85,6 +85,17 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .coins img { width: 30px; }
 .coins span { animation: pop 0.45s; }
 .run-map:hover { filter: brightness(1.15); }
+.relic-bar { display: flex; align-items: center; gap: 9px; height: 100%; }
+.relic { height: 36px; }
+.relic img { display: block; width: 36px; }
+.relic img.used { animation: relic-used 0.9s; }
+.relic:hover img { filter: drop-shadow(0 0 4px #ffe08a); }
+/* How far a relic is, or what your last card was. */
+.relic b { position: absolute; right: -5px; bottom: -4px; font: 16px/1 var(--display); text-shadow: var(--outline); }
+.relic i { position: absolute; right: -2px; bottom: 0; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: #e2543f; }
+.relic i.storm { background: #ffc83d; }
+.relic i.ward { background: #56b4f0; }
+.relic i.arcane { background: #a568e0; }
 .gear { margin-left: auto; }
 .gear img { width: 32px; display: block; transition: transform 0.3s; }
 .gear:hover img { transform: rotate(60deg); }
@@ -267,6 +278,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* Choosing a card after a fight */
 .panel.offer { width: 700px; padding-top: 20px; }
 .panel.offer .reward { margin-bottom: 8px; }
+.panel.offer h1 + .reward { margin-top: 8px; }
 .panel h2 { margin: 0; font: 25px var(--display); color: #7a4a24; }
 .picks { display: flex; justify-content: center; gap: 34px; margin: 20px 0 0; }
 .panel .pick { position: relative; width: 152px; height: 212px; padding: 0; border: 0 !important; background: none; box-shadow: none; text-shadow: none; text-transform: none; font: 800 14px 'Nunito', sans-serif !important; color: #fff; }
@@ -279,6 +291,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .swap-row .pick.new { flex: none; }
 .picks.deck { flex-wrap: wrap; justify-content: flex-start; gap: 24px 20px; margin: 0; zoom: 0.8; }
 .copies { position: absolute; right: -9px; bottom: -9px; min-width: 38px; padding: 5px 7px; border-radius: 16px; background: #5b4a3d; border: 2.5px solid #d9b46a; font: 20px/1 var(--display); color: #fff; }
+
+/* Choosing a relic after an elite or in a treasure */
+.relic-picks { display: flex; justify-content: center; gap: 18px; margin-top: 16px; }
+.panel .relic-picks button { flex: 0 1 220px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 14px 16px; border: 3px solid #dcb57c; border-radius: 18px; background: #fffaf0; box-shadow: none; text-transform: none; text-shadow: none; font: 800 15px/1.35 'Nunito', sans-serif !important; color: var(--ink); }
+.panel .relic-picks button:hover { filter: none; border-color: #ffb52e; background: #fff; box-shadow: 0 0 18px 3px #ffc94d; }
+.relic-picks img { width: 104px; }
+.relic-picks strong { font: 22px/1.1 var(--display); }
 
 /* Test fight: every card, your deck and the enemies. Only in development. */
 .title .test { position: absolute; right: 18px; bottom: 14px; width: 176px; height: 40px; }
@@ -312,6 +331,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .presets { display: flex; gap: 8px; margin-top: 8px; }
 .presets button { flex: 1; padding: 6px; border-radius: 8px; background: #e6cc9e; }
 .test-setup li button:hover, .presets button:hover { filter: brightness(1.1); }
+.test-setup .presets + h3 { margin-top: 10px; }
+.relic-toggles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.relic-toggles button { padding: 3px 0; border-radius: 9px; border: 2.5px solid transparent; background: #f3dfbb; }
+.relic-toggles img { display: block; width: 36px; margin: 0 auto; opacity: 0.55; filter: saturate(0.5); }
+.relic-toggles button:hover img, .relic-toggles [aria-pressed='true'] img { opacity: 1; filter: none; }
+.relic-toggles [aria-pressed='true'] { border-color: #c98947; background: #ffe2a0; }
+.relic-toggles [data-tip]:hover::after { left: auto; right: 0; transform: none; }
 .test-setup footer { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
 .foe { padding: 5px 16px 6px; border-radius: 13px; background: #f3dfbb; border: 3px solid transparent; font: 16px var(--display); color: var(--ink); }
 .foe span { display: flex; justify-content: center; height: 62px; }
@@ -324,6 +350,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.18); } }
+@keyframes relic-used { 0% { transform: scale(1); } 25% { transform: scale(1.45); filter: drop-shadow(0 0 5px #fff3b0) drop-shadow(0 0 12px #ffc93c); } 60% { transform: scale(1.1); filter: drop-shadow(0 0 5px #ffe08a) drop-shadow(0 0 9px #ffc93c); } }
 @keyframes to-deck { 0% { opacity: 0; transform: translate(1228px, 664px); } 10%, 96% { opacity: 1; } 100% { opacity: 0; transform: translate(52px, 664px); } }
 @keyframes arc {
   0% { transform: rotate(24deg) scale(0.45); animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }

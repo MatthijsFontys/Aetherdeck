@@ -9,10 +9,12 @@ import { createRoot } from 'react-dom/client'
 import { enemyPictures } from '../art/enemy-pictures'
 import { uri } from '../art/icon'
 import { mapIcons } from '../art/map-icons'
+import { relicArt } from '../art/pictures'
 import { radial, svg } from '../art/rig'
 import { CARDS, STARTER_DECK, type School } from '../combat/cards'
+import { RELICS } from '../combat/relics'
 import { CardFace } from '../hud/Hand'
-import { BUILDS, CARD_IDEAS, DECIDED, ENEMY_NOTES, GAME_CARDS, QUESTIONS, RELIC_IDEAS, STOP_NOTES, type Status } from './notes'
+import { BUILDS, CARD_IDEAS, DECIDED, ENEMY_NOTES, GAME_CARDS, GAME_RELICS, QUESTIONS, RELIC_IDEAS, STOP_NOTES, type Status } from './notes'
 
 const STATUS: Record<Status, string> = { game: 'In the game', idea: 'Idea', dropped: 'Dropped' }
 
@@ -33,11 +35,11 @@ const cards = [
   ...Object.values(CARDS).map((def) => ({ ...def, ...GAME_CARDS[def.id], status: 'game' as Status, copies: STARTER_DECK.filter((id) => id === def.id).length })),
   ...CARD_IDEAS.map((idea) => ({ ...idea, copies: 0 })),
 ]
-const relicPictures = import.meta.glob<string>('../images/relics/*.webp', { eager: true, import: 'default' })
+const relics = [...Object.values(RELICS).map((def) => ({ ...def, ...GAME_RELICS[def.id], status: 'game' as Status })), ...RELIC_IDEAS]
 
-/** Large, and as small as it would be at the top of the screen. */
+/** Large, and as small as it is at the top of the screen. */
 function RelicPicture({ name }: { name: string }) {
-  const src = relicPictures[`../images/relics/${name.toLowerCase().replaceAll(' ', '-')}.webp`]
+  const src = relicArt(name)
   if (!src) return <i aria-hidden="true">?</i>
   return (
     <div className="relic-picture">
@@ -104,13 +106,13 @@ function Page() {
             <h3>{title}</h3>
             <p>{from}</p>
             <div className="rows">
-              {RELIC_IDEAS.filter((relic) => relic.size === size).map((relic) => (
+              {relics.filter((relic) => relic.size === size).map((relic) => (
                 <article key={relic.name} className={relic.status}>
                   <RelicPicture name={relic.name} />
                   <div>
                     <h3>{relic.name}</h3>
                     <Tag status={relic.status} />
-                    <p>{relic.does}</p>
+                    <p>{relic.text}</p>
                     <p className="with">Good for {relic.helps}</p>
                     {relic.open && <p className="open">{relic.open}</p>}
                   </div>

@@ -1,6 +1,7 @@
 import type { mapIcons } from '../art/map-icons'
 import type { LookName } from '../battlefield/foes'
 import type { CardDef, School, SpellId } from '../combat/cards'
+import type { RelicId } from '../combat/relics'
 
 // Everything on the design page that is not in the game itself. Change it here while we discuss.
 
@@ -62,24 +63,27 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
   { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten.', tests: 'Everything at once.' },
 ]
 
-/** `big` is for elites and mysteries, `small` for treasure and the merchant. */
-export const RELIC_IDEAS: { status: Status; name: string; size: 'big' | 'small'; does: string; helps: string; open?: string }[] = [
-  { status: 'idea', name: 'Prism', size: 'big', does: 'Every time you play another kind of magic than your last card, deal 3 damage to ALL enemies.', helps: 'decks that mix magic. You start switching on purpose' },
-  { status: 'idea', name: 'Pure Crystal', size: 'big', does: 'The third card of the same magic each turn costs 2 less.', helps: 'decks with one kind of magic' },
-  { status: 'idea', name: 'Phoenix Feather', size: 'big', does: 'When you apply Burn, the enemy takes its Burn damage right away.', helps: 'Fire. Every Fireball sets off the whole pile again', open: 'With Bottled Ember and Spark you set off the Burn three times a turn, and it grows every time. A great combo, or far too strong?' },
-  { status: 'idea', name: 'Moon Pendant', size: 'big', does: 'At the end of your turn, deal damage equal to half your block.', helps: 'Ward. Defending becomes your attack' },
-  { status: 'idea', name: 'Bottled Ember', size: 'small', does: 'Your Storm cards that deal damage also apply 1 Burn.', helps: 'Fire and Storm together', open: 'Strong with Spark, which you can play three times a turn.' },
-  { status: 'idea', name: 'Blood Ruby', size: 'small', does: 'Every time you pay health, gain 3 block.', helps: 'Arcane and Ward together. Paying health also protects you a little' },
-  { status: 'idea', name: 'Bubble Wand', size: 'small', does: 'When an enemy breaks through your block, it takes 8 damage.', helps: 'Ward. Your bubble pops in its face' },
-  { status: 'idea', name: 'Overflowing Chalice', size: 'small', does: 'Healing above full health becomes block.', helps: 'Ward. Healing is never wasted, and it works with Shatter' },
-  { status: 'idea', name: 'Cracked Hourglass', size: 'small', does: 'Up to 2 unused mana goes to your next turn.', helps: 'expensive cards. Saving up becomes a choice, and it helps Supernova' },
-  { status: 'idea', name: 'Storm Bell', size: 'small', does: 'Every fourth card you play in a turn deals 8 damage to ALL enemies.', helps: 'Storm, and Spark and Tailwind most of all' },
-]
+/** Notes on the relics in the game. Their names and texts come from combat/relics.ts. */
+export const GAME_RELICS: Record<RelicId, { helps: string; open?: string }> = {
+  prism: { helps: 'decks that mix magic. You start switching on purpose', open: 'For now your last card also counts when you played it last turn.' },
+  pureCrystal: { helps: 'decks with one kind of magic', open: 'For now only the third card, not the sixth.' },
+  phoenixFeather: { helps: 'Fire. Every Fireball sets off the whole pile again', open: 'With Bottled Ember and Spark you set off the Burn three times a turn, and it grows every time. A great combo, or far too strong? For now Stoke does not set it off.' },
+  moonPendant: { helps: 'Ward. Defending becomes your attack', open: 'For now it hits the enemy you aim at.' },
+  bottledEmber: { helps: 'Fire and Storm together', open: 'Strong with Spark, which you can play three times a turn.' },
+  bloodRuby: { helps: 'Arcane and Ward together. Paying health also protects you a little' },
+  bubbleWand: { helps: 'Ward. Your bubble pops in its face' },
+  overflowingChalice: { helps: 'Ward. Healing is never wasted, and it works with Shatter' },
+  crackedHourglass: { helps: 'expensive cards. Saving up becomes a choice, and it helps Supernova' },
+  stormBell: { helps: 'Storm, and Spark and Tailwind most of all' },
+}
+
+/** Relics we are only talking about. */
+export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big' | 'small'; text: string; helps: string; open?: string }[] = []
 
 export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: 'Keep' | 'Not sure' | 'Dropped'; note: string }[] = [
   { icon: 'battle', name: 'Battle', verdict: 'Keep', note: 'Choose one of three cards, each from another kind of magic. Idea: the map shows which kinds.' },
-  { icon: 'elite', name: 'Elite', verdict: 'Keep', note: 'Needs a huge reward, or nobody would take the risk. Idea: choose one of three big relics.' },
-  { icon: 'treasure', name: 'Treasure', verdict: 'Keep', note: 'Always good, never a catch. Idea: a small relic or coins.' },
+  { icon: 'elite', name: 'Elite', verdict: 'Keep', note: 'A huge reward for the risk: choose one of three big relics, and then a card.' },
+  { icon: 'treasure', name: 'Treasure', verdict: 'Keep', note: 'Always good, never a catch: choose one of two small relics, and get some coins.' },
   { icon: 'mystery', name: 'Mystery', verdict: 'Keep', note: 'Two deals, and you see exactly what you get. Better than treasure, but with a downside. You can always walk away.' },
   { icon: 'boss', name: 'Boss', verdict: 'Keep', note: 'The end of the second map, and of the run.' },
   { icon: 'shop', name: 'Merchant', verdict: 'Not sure', note: 'Idea: sells cards and small relics for coins. Removing cards is not needed with a fixed deck of 12.' },
@@ -89,7 +93,7 @@ export const STOP_NOTES: { icon: keyof typeof mapIcons; name: string; verdict: '
 export const DECIDED = [
   'The four builds are a good start for discussion. Not all of them have to end up in the game.',
   'A deck with one kind of magic and a deck that mixes them should both be able to win.',
-  'There will be relics.',
+  'You keep a relic for the whole run, and always choose it yourself: one of three big ones after an elite, one of two small ones from a treasure.',
   'No card upgrades, so no campfire.',
   'Masteries change your starting deck, but also the rest of the run, such as better odds for certain relics and a coin discount on one kind of magic.',
   'All masteries are available from the first run.',
@@ -102,8 +106,6 @@ export const DECIDED = [
 ]
 
 export const QUESTIONS = [
-  'Should every relic push your deck in a direction, or may some just make you stronger?',
-  'Do you always choose a relic yourself? Idea: one of three big ones after an elite, one of two small ones from a treasure.',
   'May a relic have a downside? Idea: only the ones from a mystery.',
   'Which cards are too strong or too weak? Their numbers are a first guess.',
   'What else can a mystery cost? Ideas: less maximum health, a bad card in your deck, or all your coins.',

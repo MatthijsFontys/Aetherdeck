@@ -219,6 +219,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const isHero = unitId === 'hero'
     const unit = isHero ? this.hero : this.foe(unitId)
     if (by === 'charge') zap(this, unit.center)
+    if (by === 'relic') this.burst('spark', unit.center, 12, { tint: 0xffe27a, speed: { min: 140, max: 340 } })
     if (blocked) {
       this.floatText({ x: unit.center.x - 34, y: unit.center.y - 20 }, dealt ? `-${blocked}` : 'Blocked!', '#a9dcff', 30)
       this.burst('spark', unit.center, 8, { tint: 0xbfe6ff, speed: { min: 120, max: 300 } })
@@ -228,8 +229,10 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
     unit.flash()
     unit.wince()
-    const color = by === 'burn' ? '#ffb03a' : by === 'self' ? '#d79bff' : by === 'charge' ? '#ffe27a' : isHero ? '#ff6b6b' : '#ffffff'
-    this.floatText(unit.center, `${dealt}`, color, 40 + Math.min(dealt, 40) * 1.6)
+    const color = by === 'burn' ? '#ffb03a' : by === 'self' ? '#d79bff' : by === 'charge' || by === 'relic' ? '#ffe27a' : isHero ? '#ff6b6b' : '#ffffff'
+    // Next to the number of the card, which is often still there.
+    const aside = by === 'relic' ? 46 : by === 'burn' ? -46 : 0
+    this.floatText({ x: unit.center.x + aside, y: unit.center.y }, `${dealt}`, color, 40 + Math.min(dealt, 40) * 1.6)
     if (by === 'burn') {
       sfx('burn')
       return

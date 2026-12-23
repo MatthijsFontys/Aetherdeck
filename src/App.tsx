@@ -34,7 +34,7 @@ export function App({ combat, run, showScene }: AppProps) {
     if (next !== 'map') await showScene(next)
     if (newRun) run.begin()
     if (next === 'fight') {
-      if (test) void combat.start(test.encounter, test.deck)
+      if (test) void combat.start(test.encounter, test.deck, test.relics)
       else run.startFight()
     }
     setTest(test)

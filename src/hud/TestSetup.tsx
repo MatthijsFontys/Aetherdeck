@@ -1,27 +1,30 @@
 import { useState } from 'react'
 import { enemyPictures } from '../art/enemy-pictures'
+import { relicArt } from '../art/pictures'
 import { CARDS, STARTER_DECK, type SpellId } from '../combat/cards'
 import { ENCOUNTERS, type Encounter } from '../combat/enemies'
+import { RELICS, type RelicId } from '../combat/relics'
 import { sfx } from '../sfx'
 import { CardFace } from './Hand'
 
-/** A fight outside a run, to try out cards and enemies. */
+/** A fight outside a run, to try out cards, relics and enemies. */
 export interface TestFight {
   deck: SpellId[]
+  relics: RelicId[]
   encounter: Encounter
 }
 
 const MAX_CARDS = 40
 const STORE = 'test-fight'
 
-/** The last setup, so it survives a reload. Cards and enemies that no longer exist are left out. */
+/** The last setup, so it survives a reload. Cards, relics and enemies that no longer exist are left out. */
 function lastTestFight(): TestFight {
   try {
-    const { deck, encounter } = JSON.parse(localStorage.getItem(STORE)!)
+    const { deck, relics = [], encounter } = JSON.parse(localStorage.getItem(STORE)!)
     const cards = (deck as SpellId[]).filter((id) => id in CARDS)
-    return { deck: cards.length ? cards : STARTER_DECK, encounter: ENCOUNTERS.find((e) => e.id === encounter) ?? ENCOUNTERS[0] }
+    return { deck: cards.length ? cards : STARTER_DECK, relics: (relics as RelicId[]).filter((id) => id in RELICS), encounter: ENCOUNTERS.find((e) => e.id === encounter) ?? ENCOUNTERS[0] }
   } catch {
-    return { deck: STARTER_DECK, encounter: ENCOUNTERS[0] }
+    return { deck: STARTER_DECK, relics: [], encounter: ENCOUNTERS[0] }
   }
 }
 
@@ -32,13 +35,13 @@ interface TestSetupProps {
 
 /** Build any deck and choose who to fight. */
 export function TestSetup({ onFight, onClose }: TestSetupProps) {
-  const [{ deck, encounter }, setFight] = useState(lastTestFight)
+  const [{ deck, relics, encounter }, setFight] = useState(lastTestFight)
 
   const change = (next: Partial<TestFight>) => {
     sfx('draw')
-    const fight = { deck, encounter, ...next }
+    const fight = { deck, relics, encounter, ...next }
     setFight(fight)
-    localStorage.setItem(STORE, JSON.stringify({ deck: fight.deck, encounter: fight.encounter.id }))
+    localStorage.setItem(STORE, JSON.stringify({ ...fight, encounter: fight.encounter.id }))
   }
   const count = (id: SpellId) => deck.filter((other) => other === id).length
   const add = (id: SpellId) => deck.length < MAX_CARDS && change({ deck: [...deck, id] })
@@ -96,6 +99,17 @@ export function TestSetup({ onFight, onClose }: TestSetupProps) {
             <button onClick={() => change({ deck: STARTER_DECK })}>Starting deck</button>
             <button onClick={() => change({ deck: [] })}>Empty</button>
           </div>
+          <h3>Relics</h3>
+          <div className="relic-toggles">
+            {Object.values(RELICS).map(({ id, name, text }) => {
+              const on = relics.includes(id)
+              return (
+                <button key={id} aria-label={name} aria-pressed={on} data-tip={`${name}: ${text}`} onClick={() => change({ relics: on ? relics.filter((other) => other !== id) : [...relics, id] })}>
+                  <img src={relicArt(name)} alt="" />
+                </button>
+              )
+            })}
+          </div>
         </aside>
         <footer>
           {ENCOUNTERS.map((option) => (
@@ -108,7 +122,7 @@ export function TestSetup({ onFight, onClose }: TestSetupProps) {
               {option.name}
             </button>
           ))}
-          <button className="go" disabled={!deck.length} onClick={() => onFight({ deck, encounter })}>
+          <button className="go" disabled={!deck.length} onClick={() => onFight({ deck, relics, encounter })}>
             Fight!
           </button>
         </footer>

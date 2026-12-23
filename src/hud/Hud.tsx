@@ -8,6 +8,7 @@ import { sfx } from '../sfx'
 import { Hand } from './Hand'
 import { MapBoard } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
+import { RelicBar } from './Relics'
 import { Reward } from './Reward'
 import { Settings } from './Settings'
 import { TopBar } from './TopBar'
@@ -64,10 +65,11 @@ export function Hud(props: HudProps) {
   return (
     <>
       {run ? (
-        <TopBar run={run} onMap={() => show('map')} onSettings={() => show('settings')} />
+        <TopBar run={run} combat={combat} onMap={() => show('map')} onSettings={() => show('settings')} />
       ) : (
         <header className="topbar test">
           <span>Test fight</span>
+          <RelicBar relics={combat.relics} combat={combat} />
           <button disabled={!combat.idle} onClick={onSetup}>
             Change deck or enemy
           </button>
@@ -82,7 +84,7 @@ export function Hud(props: HudProps) {
           statuses={
             <>
               {combat.charge > 0 && <Status icon={icons.charge} amount={combat.charge} tip={`Static Charge: every next card this turn also deals ${combat.charge} damage`} />}
-              {combat.savedMana > 0 && <Status icon={icons.savedMana} amount={combat.savedMana} tip={`Focus: ${combat.savedMana} extra mana next turn`} />}
+              {combat.savedMana > 0 && <Status icon={icons.savedMana} amount={combat.savedMana} tip={`${combat.savedMana} extra mana next turn`} />}
             </>
           }
         />

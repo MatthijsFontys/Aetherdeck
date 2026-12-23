@@ -1,12 +1,14 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { icons } from '../art/hud'
 import { uri } from '../art/icon'
 import { mapIcons } from '../art/map-icons'
 import { mapProps } from '../art/map-props'
 import { mapScene } from '../art/map-scene'
 import type { Stop, StopKind } from '../map'
-import type { Run } from '../run'
+import { TREASURE_COINS, type Run } from '../run'
 import { sfx } from '../sfx'
 import { DeckView } from './PileView'
+import { RelicChoice } from './Relics'
 import { Settings } from './Settings'
 import { TopBar } from './TopBar'
 
@@ -17,7 +19,6 @@ const LABELS: Record<StopKind, string> = {
   start: 'Start',
   battle: 'Battle',
   elite: 'Elite',
-  rest: 'Campfire',
   treasure: 'Treasure',
   shop: 'Merchant',
   mystery: 'Mystery',
@@ -48,7 +49,8 @@ export function MapScreen({ run, onFight }: { run: Run; onFight: () => void }) {
     setWalking(true)
     setTimeout(() => {
       setWalking(false)
-      if (run.busy) onFight()
+      if (run.here.kind === 'treasure') run.openTreasure()
+      else if (run.busy) onFight()
     }, WALK_MS)
   }
 
@@ -61,6 +63,17 @@ export function MapScreen({ run, onFight }: { run: Run; onFight: () => void }) {
     <div className="map-screen">
       <MapBoard run={run} onTravel={travel} />
       <TopBar run={run} onCards={() => show('cards')} onSettings={() => show('settings')} />
+      {run.relicOffer.length > 0 && (
+        <div className="end-screen" role="dialog" aria-modal="true" aria-label="Treasure">
+          <div className="panel offer">
+            <h1>Treasure!</h1>
+            <p className="reward">
+              <img src={icons.coin} alt="Coins" />+{TREASURE_COINS}
+            </p>
+            <RelicChoice offer={run.relicOffer} onChoose={(id) => run.takeRelic(id)} />
+          </div>
+        </div>
+      )}
       {open === 'cards' && <DeckView deck={run.deck} onClose={() => setOpen(null)} />}
       {open === 'settings' && <Settings onClose={() => setOpen(null)} />}
     </div>
