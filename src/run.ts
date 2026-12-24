@@ -40,6 +40,8 @@ export class Run {
   coins = 0
   /** All coins you got in this run, also the ones you spent. */
   earned = 0
+  /** Taken in the fight you are in. When that fight starts again, you have it back. */
+  private stolen = 0
   /** Always the same number of cards: a new card replaces an old one. */
   deck: SpellId[] = []
   /** Chosen on the title screen. They stay the same for the whole run. */
@@ -75,6 +77,7 @@ export class Run {
     combat.onWon = () => {
       if (!this.busy) return // a test fight
       this.earn(this.reward)
+      this.stolen = 0
       this.busy = false
       if (!this.isBoss) this.offer = this.collect(rollOffer())
       if (this.here.kind === 'elite') this.relicOffer = this.rollBigRelics()
@@ -83,6 +86,7 @@ export class Run {
     combat.onStolen = (coins) => {
       if (!this.busy) return // a test fight
       this.earn(-coins)
+      this.stolen += coins
       this.changed()
     }
     this.begin()
@@ -102,6 +106,7 @@ export class Run {
     this.enter(1)
     this.coins = 0
     this.earned = 0
+    this.stolen = 0
     this.masteries = masteriesToPlay()
     this.collected = 0
     this.deck = startingDeck(this.masteries)
@@ -279,6 +284,8 @@ export class Run {
   }
 
   startFight() {
+    this.earn(this.stolen)
+    this.stolen = 0
     const fits = ENCOUNTERS.filter((encounter) => encounter.stop === this.here.kind)
     const times = ({ id }: Encounter) => this.met.filter((met) => met === id).length
     const fewest = Math.min(...fits.map(times))

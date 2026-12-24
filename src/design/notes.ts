@@ -63,7 +63,7 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
   { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'The elite. Hides behind a lot of block, then slams hard.', tests: 'Can you get past block, for example with Burn?' },
   { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten.', tests: 'Everything at once.' },
   { status: 'game', name: 'Bumblebees', pictures: ['bumblebee', 'bumblebee', 'bumblebee', 'bumblebee'], does: 'Four little ones with 10 health that sting together, and get angry every third turn.', tests: 'Can you hit all enemies at once?' },
-  { status: 'game', name: 'Daisy and Rose', pictures: ['rose', 'daisy'], does: 'Daisy heals them both by 8, Rose hits for 7. When Daisy is alone, she attacks too.', tests: 'Who do you beat first?' },
+  { status: 'game', name: 'Daisy and Rose', pictures: ['rose', 'daisy'], does: 'Daisy heals them both, Rose attacks. When Daisy is alone, she attacks too.', tests: 'Who do you beat first?' },
   { status: 'game', name: 'Meadow Slime', pictures: ['slime'], does: 'At half health it splits into two small slimes, who share the health, block and Burn it has left. Beat it with one card, and it does not split.', tests: 'When do you hit hard, and when do you wait?' },
   { status: 'game', name: 'Mole', pictures: ['mole'], does: 'Attacks, then digs underground for a turn. You cannot hit it there, but Burn still works.', tests: 'Can you use a turn to prepare?' },
   { status: 'game', name: 'Snail Knight', pictures: ['snail'], does: 'Its block stays between turns, so its shell keeps growing.', tests: 'Are you quick enough?' },
