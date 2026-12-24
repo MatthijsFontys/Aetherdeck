@@ -146,7 +146,7 @@ export const ENEMIES = {
     name: 'Rose',
     hp: 34,
     coins: 14,
-    pattern: [{ kind: 'attack', damage: 9, hits: 1 }],
+    pattern: [{ kind: 'attack', damage: 7, hits: 1 }],
   },
   daisy: {
     look: 'daisy',
