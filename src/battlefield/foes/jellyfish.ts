@@ -72,7 +72,7 @@ async function burstOutOfCloud(s: BattleScene, foe: Character, delay: number) {
   for (const [side, angle] of [[-1, { min: 190, max: 235 }], [1, { min: 305, max: 350 }]] as const) {
     s.burst('drop', { x: foe.x + side * 62, y: center.y }, 6, { tint: 0x9fd8ff, angle, speed: { min: 130, max: 300 }, gravityY: 750, scale: { start: 0.36, end: 0.16 }, lifespan: 560 })
   }
-  await rest(s, 160)
+  await rest(s, 120)
 }
 
 const STARLIGHT = [0xffffff, 0xe0c8ff, 0xffc4ea, 0xb9e4ff]

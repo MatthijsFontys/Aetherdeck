@@ -48,7 +48,7 @@ async function swarm(s: BattleScene, foe: Character, delay: number) {
     act.rotation = (-0.5 * dy * act.scaleX) / speed
     Object.assign(last, { x: act.x, y: act.y })
   }
-  const flight = 1200 - delay / 2
+  const flight = 1150 - delay / 2
   s.tweens.add({ targets: foe.act, ...path, interpolation: 'catmull', duration: flight, onUpdate: steer })
   await rest(s, flight)
 
