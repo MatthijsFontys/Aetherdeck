@@ -66,7 +66,7 @@ export const MASTERIES: Record<School, Mastery[]> = {
 
 /** In the order in which they stand around the crystal, clockwise from the lower left. */
 export const BIG_MASTERIES: BigMastery[] = [
-  { name: 'Boiling Point', needs: { fire: 4 }, text: 'When an enemy reaches 15 Burn, it explodes. 30 damage to ALL enemies, and its Burn is gone.', amount: 30 },
+  { name: 'Boiling Point', needs: { fire: 4 }, text: 'When an enemy reaches 15 Burn, it explodes. 45 damage to ALL enemies, and its Burn is gone.', amount: 45 },
   { name: 'Firestorm', needs: { fire: 2, storm: 2 }, text: 'Every third card in a turn applies 2 Burn to ALL enemies.', amount: 2 },
   { name: 'Thunder Echo', needs: { storm: 4 }, text: 'The first card you play each turn is played twice.' },
   { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'Your first Arcane card each turn costs 1 less for every Storm card you played before it.', amount: 1 },

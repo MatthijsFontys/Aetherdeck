@@ -332,7 +332,7 @@ export class Combat {
     const intent = pattern[enemy.step % pattern.length]
     if (intent.kind !== 'attack') return intent
     const damage = intent.choir?.[left - 1] ?? intent.damage
-    return { ...intent, damage: damage + enemy.strength }
+    return { ...intent, damage: Math.round(damage * (enemy.def.power ?? 1)) + enemy.strength }
   }
 
   /** Damage a card in your hand would do now, or null if that is just what its text says. */

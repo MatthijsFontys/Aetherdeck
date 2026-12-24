@@ -1,8 +1,8 @@
-export type StopKind = 'start' | 'battle' | 'elite' | 'treasure' | 'shop' | 'mystery' | 'boss'
+export type StopKind = 'start' | 'battle' | 'elite' | 'treasure' | 'shop' | 'mystery' | 'relic' | 'boss'
 
 export interface Stop {
   id: number
-  /** 0 is the start, the last row is the boss. */
+  /** 0 is the start, the last row is the boss, or the big relic of the first map. */
   row: number
   lane: number
   kind: StopKind
@@ -30,23 +30,24 @@ export interface Decor {
   scale: number
 }
 
-/** Rows with stops between the start and the boss. */
+/** Rows with stops between the start and the last one. */
 const ROWS = 5
-export const BOSS_ROW = ROWS + 1
+export const LAST_ROW = ROWS + 1
 const LANES = 5
 const WALKS = 6
 
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
 
-/** A new map for every run: other paths, other stops and another landscape. */
-export function createMap(): RunMap {
+/** Always a new map: other paths, other stops and another landscape. `end` is what waits at the top. */
+export function createMap(end: 'relic' | 'boss'): RunMap {
   const stops = layBalancedPaths()
+  stops.at(-1)!.kind = end
   chooseKinds(stops)
   if (import.meta.env.DEV) {
-    // To try something out: /?only=mystery makes every stop before the boss a mystery. Works for every kind of stop.
+    // To try something out: /?only=mystery makes every stop before the last a mystery. Works for every kind of stop.
     const only = new URLSearchParams(location.search).get('only') as StopKind | null
-    if (only) for (const stop of stops) if (stop.row > 0 && stop.row < BOSS_ROW) stop.kind = only
+    if (only) for (const stop of stops) if (stop.row > 0 && stop.row < LAST_ROW) stop.kind = only
   }
   const river = pick(['left', 'right'] as const)
   return { stops, river, decor: decorate(stops, river) }
@@ -56,7 +57,7 @@ export function createMap(): RunMap {
 
 /** Uses the whole width of the paper: both outer lanes, and both sides in every row in between. */
 function isBalanced(stops: Stop[]) {
-  const middle = stops.filter((s) => s.row > 0 && s.row < BOSS_ROW)
+  const middle = stops.filter((s) => s.row > 0 && s.row < LAST_ROW)
   const offset = middle.reduce((sum, s) => sum + s.lane - 2, 0) / middle.length
   const rows = Array.from({ length: ROWS }, (_, i) => middle.filter((s) => s.row === i + 1).map((s) => s.lane))
   return Math.abs(offset) <= 0.15 && [0, 4].every((lane) => middle.some((s) => s.lane === lane)) && rows.every((lanes) => Math.min(...lanes) < 2 && Math.max(...lanes) > 2)
@@ -104,7 +105,7 @@ function layPaths(): Stop[] {
       here = next
     }
   }
-  const boss: Stop = { id: stops.length, row: BOSS_ROW, lane: 2, kind: 'boss', x: 640, y: 190, next: [] }
+  const boss: Stop = { id: stops.length, row: LAST_ROW, lane: 2, kind: 'boss', x: 640, y: 190, next: [] }
   for (const stop of stops) if (stop.row === ROWS) stop.next.push(boss.id)
   return [...stops, boss]
 }
@@ -115,7 +116,7 @@ const isFight = (kind: StopKind) => kind === 'battle' || kind === 'elite'
 
 /** Tries many random maps and keeps the one that breaks the fewest rules. Nearly always that is none. */
 function chooseKinds(stops: Stop[]) {
-  const middle = stops.filter((s) => s.row > 1 && s.row < BOSS_ROW)
+  const middle = stops.filter((s) => s.row > 1 && s.row < LAST_ROW)
   let best: StopKind[] = []
   let fewest = Infinity
   for (let i = 0; i < 3000 && fewest > 0; i++) {

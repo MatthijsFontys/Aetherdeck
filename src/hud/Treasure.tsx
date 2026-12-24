@@ -10,9 +10,10 @@ import { RoomFrame } from './Room'
 /** Where the coins that jump out of the chest land, from the middle of the chest. */
 const COINS = Array.from({ length: 14 }, (_, i) => ({ x: Math.cos(i * 2.4) * (120 + (i % 4) * 38), rise: 130 + ((i * 53) % 90), delay: (i % 5) * 45 }))
 
-/** Click the chest, get the coins and choose a relic. */
+/** Click the chest and choose a relic. A normal one also has coins, the one at the end of the first map has big relics. */
 export function Treasure({ run, onMap }: { run: Run; onMap: () => void }) {
   useSyncExternalStore(run.subscribe, () => run.version)
+  const [isBig] = useState(run.here.kind === 'relic')
   const [opened, setOpened] = useState(false)
   const [taken, setTaken] = useState<RelicId | null>(null)
   const done = opened && !run.relicOffer.length
@@ -24,14 +25,14 @@ export function Treasure({ run, onMap }: { run: Run; onMap: () => void }) {
   }
 
   return (
-    <RoomFrame run={run} onMap={onMap} name="Forgotten Treasure" picture="treasure" leave={done ? 'Continue' : undefined}>
+    <RoomFrame run={run} onMap={onMap} name={isBig ? 'Treasure of the Meadow' : 'Forgotten Treasure'} picture="treasure" leave={done ? (isBig ? 'On to Act II' : 'Continue') : undefined}>
       <i className="lantern crystal" style={{ left: 134, top: 305 }} />
       <i className="lantern crystal" style={{ left: 1143, top: 305 }} />
-      <button className={`chest ${opened ? 'opened' : ''}`} disabled={opened} aria-label="Open the chest" onClick={openChest}>
+      <button className={`chest ${isBig ? 'big' : ''} ${opened ? 'opened' : ''}`} disabled={opened} aria-label="Open the chest" onClick={openChest}>
         <img key={`${opened}`} src={roomArt(opened ? 'chest-open' : 'chest-closed')} alt="" />
       </button>
       {!opened && <p className="hint">Click the chest to open it</p>}
-      {opened && (
+      {opened && !isBig && (
         <>
           {COINS.map(({ x, rise, delay }, i) => (
             <img key={i} className="flying-coin" src={icons.coin} alt="" style={{ '--x': `${x}px`, '--rise': `${-rise}px`, animationDelay: `${delay}ms` } as CSSProperties} />

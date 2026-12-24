@@ -17,6 +17,8 @@ export interface EnemyDef {
   hp: number
   /** What the player earns by winning. */
   coins: number
+  /** Makes all its attacks this many times as strong. Used on the second map. */
+  power?: number
   /** Repeats in this order. Strength makes every next round hit harder. */
   pattern: Intent[]
   /** What it does instead when it is the last one left. */
@@ -55,7 +57,7 @@ const frog = (look: LookName, name: string): EnemyDef => ({
   name,
   hp: 18,
   coins: 10,
-  rule: 'The more frogs sing, the harder they hit: 4 with three, 3 with two, and only 1 when it is alone.',
+  rule: 'The more frogs sing, the harder they hit. Alone it hardly hurts.',
   pattern: [{ kind: 'attack', damage: 4, hits: 1, choir: [1, 3, 4] }],
 })
 
@@ -196,6 +198,9 @@ export const ENEMIES = {
 } satisfies Record<string, EnemyDef>
 
 /** Who you meet in one fight. */
+/** The same enemy on the second map. */
+export const tougher = (def: EnemyDef): EnemyDef => ({ ...def, hp: Math.round(def.hp * 1.3), power: 1.25 })
+
 export interface Encounter {
   id: string
   /** The kind of stop on the map where you can meet them. */

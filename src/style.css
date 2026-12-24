@@ -270,7 +270,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .paths .open { stroke: #ffb52e; stroke-width: 5.5; filter: drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 5px #ffb52e); animation: march 0.8s linear infinite; }
 .stop { position: absolute !important; width: 56px; height: 56px; margin: -28px; border-radius: 50%; cursor: default; }
 .stop img { display: block; width: 100%; transition: transform 0.15s; }
-.stop.boss { width: 138px; height: 138px; margin: -69px; }
+.stop.last { width: 138px; height: 138px; margin: -69px; }
 .stop b { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 1px 15px 2px; border-radius: 9px; background: #5b4a3d; border: 2.5px solid #d9b46a; font: 800 17px 'Alegreya Sans SC', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
 .stop.closed { opacity: 0.4; filter: grayscale(0.6); }
 .stop.visited > img:first-child { filter: grayscale(0.75) opacity(0.65); }
@@ -278,7 +278,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .stop.open { cursor: pointer; animation: beckon 0.9s ease-in-out infinite alternate; }
 .stop.open:hover img { transform: scale(1.14); }
 .stop[data-tip]:hover { z-index: 5; }
-.stop.boss[data-tip]:hover::after { bottom: auto; top: calc(100% + 14px); }
+.stop.last[data-tip]:hover::after { bottom: auto; top: calc(100% + 14px); }
 .pawn { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 4; transition: left 0.75s ease-in-out, top 0.75s ease-in-out; }
 .pawn img { position: absolute; left: -23px; top: -59px; width: 46px; filter: drop-shadow(0 0 7px #7fdcff); animation: hop 0.25s ease-in-out 3; }
 .map-peek { position: absolute; inset: 0; z-index: 85; pointer-events: auto; animation: fade-in 0.2s; }
@@ -370,6 +370,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .chest { position: absolute; left: 640px; top: 542px; width: 250px; height: 200px; margin: -200px 0 0 -125px; transform-origin: 50% 100%; animation: chest-wait 2.4s ease-in-out infinite; }
 .chest img { position: absolute; left: 0; bottom: 0; width: 100%; filter: drop-shadow(0 6px 8px #0006); }
+.chest.big { width: 300px; margin-left: -150px; }
+.chest.big img { filter: drop-shadow(0 0 10px #a8ecff) drop-shadow(0 0 26px #4fb4f2); }
 .chest:hover:enabled img { filter: drop-shadow(0 0 10px #ffe08a) drop-shadow(0 0 22px #ffc93c); }
 .chest.opened { animation: none; cursor: default; }
 .chest.opened img { animation: pop 0.45s; transform-origin: 50% 100%; filter: drop-shadow(0 0 16px #ffe08a) drop-shadow(0 0 40px #ffc93c); }
@@ -381,6 +383,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .found h2 { margin: 0; font: 30px var(--display); color: #fff; text-shadow: var(--outline); }
 /* On both sides of the chest. */
 .found .relic-picks { gap: 270px; margin-top: 26px; }
+.found .relic-picks:has(:nth-child(3)) { gap: 90px; }
 .found .relic-picks button, .found .relic-picks button:hover { flex-basis: 240px; isolation: isolate; padding: 0 20px 18px; background: none; color: #f4ead6; }
 /* Light behind the relic, and a soft shadow without edges behind the text. */
 .found .relic-picks button::before { content: ''; position: absolute; left: 50%; top: 70px; width: 270px; height: 270px; margin: -135px; z-index: -1; border-radius: 50%; background: radial-gradient(#fff2bd 0, #ffd66b99 24%, #ffc93c33 48%, #ffc93c00 68%); opacity: 0.6; transition: opacity 0.2s; animation: flicker 2.6s ease-in-out infinite alternate; }

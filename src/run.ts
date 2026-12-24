@@ -1,9 +1,9 @@
 import { CARDS, STARTER_DECK, type School, type SpellId } from './combat/cards'
 import { shuffle, type Combat } from './combat/combat'
-import { ENCOUNTERS } from './combat/enemies'
+import { ENCOUNTERS, tougher, type Encounter } from './combat/enemies'
 import { RELICS, type RelicDef, type RelicId } from './combat/relics'
 import { possibleDeals, type Deal } from './deals'
-import { BOSS_ROW, createMap, type RunMap, type Stop } from './map'
+import { createMap, LAST_ROW, type RunMap, type Stop } from './map'
 import { amountOf, masteriesToPlay, masteryOf, startingDeck, type MasteryName } from './masteries'
 
 /** Cards you can win. You already start with the others. */
@@ -31,10 +31,11 @@ interface ShopStock {
   relics: Ware<RelicId>[]
 }
 
-/** A walk over the map, from the first stop to the boss. */
+/** A walk over two maps. The first ends with a big relic, the second with the boss. */
 export class Run {
-  readonly place = 'Sunny Meadow'
-  readonly length = BOSS_ROW
+  readonly length = LAST_ROW
+  /** Which of the two maps you are on. */
+  act: 1 | 2 = 1
   map!: RunMap
   coins = 0
   /** All coins you got in this run, also the ones you spent. */
@@ -67,8 +68,8 @@ export class Run {
   version = 0
   private listeners = new Set<() => void>()
 
-  /** The last normal fight, so you never get the same one twice in a row. */
-  private lastBattle = ''
+  /** Fights you had, so you meet everyone once before anyone comes back. */
+  private met: string[] = []
 
   constructor(private combat: Combat) {
     combat.onWon = () => {
@@ -76,7 +77,7 @@ export class Run {
       this.earn(this.reward)
       this.busy = false
       if (!this.isBoss) this.offer = this.collect(rollOffer())
-      if (this.here.kind === 'elite') this.relicOffer = this.rollRelics('big', 3)
+      if (this.here.kind === 'elite') this.relicOffer = this.rollBigRelics()
       this.changed()
     }
     this.begin()
@@ -93,7 +94,7 @@ export class Run {
   }
 
   begin() {
-    this.map = createMap()
+    this.enter(1)
     this.coins = 0
     this.earned = 0
     this.masteries = masteriesToPlay()
@@ -105,9 +106,19 @@ export class Run {
     this.bossHealth = 0
     this.wound = 0
     this.lostHealth = 0
+    this.met = []
+    this.changed()
+  }
+
+  private enter(act: 1 | 2) {
+    this.act = act
+    this.map = createMap(act === 1 ? 'relic' : 'boss')
     this.trail = [0]
     this.busy = false
-    this.changed()
+  }
+
+  get title() {
+    return this.act === 1 ? 'Act I: Sunny Meadow' : 'Act II: Wild Meadow'
   }
 
   get here(): Stop {
@@ -125,7 +136,7 @@ export class Run {
 
   /** A stop you walk into, without a fight. */
   get isRoom() {
-    return this.here.kind === 'shop' || this.here.kind === 'treasure' || this.here.kind === 'mystery'
+    return ['shop', 'treasure', 'mystery', 'relic'].includes(this.here.kind)
   }
 
   /** Coins for the fight you are in. */
@@ -176,8 +187,8 @@ export class Run {
   }
 
   openTreasure() {
-    this.earn(TREASURE_COINS)
-    this.relicOffer = this.rollRelics('small', 2)
+    if (this.here.kind === 'treasure') this.earn(TREASURE_COINS)
+    this.relicOffer = this.here.kind === 'relic' ? this.rollBigRelics() : this.rollRelics('small', 2)
     this.changed()
   }
 
@@ -242,10 +253,16 @@ export class Run {
     this.changed()
   }
 
-  /** Back to the map, from a room. */
+  /** Back to the map, from a room. After the big relic that is the second map. */
   leaveRoom() {
+    if (this.here.kind === 'relic') this.enter(2)
     this.busy = false
     this.changed()
+  }
+
+  /** Three to choose from. Small ones fill up the places once you have most of the big ones. */
+  private rollBigRelics() {
+    return [...this.rollRelics('big', 3), ...this.rollRelics('small', 3)].slice(0, 3)
   }
 
   /** Never one you already have. */
@@ -258,10 +275,14 @@ export class Run {
 
   startFight() {
     const fits = ENCOUNTERS.filter((encounter) => encounter.stop === this.here.kind)
-    const fresh = fits.filter((encounter) => encounter.id !== this.lastBattle)
-    const [encounter] = shuffle(fresh.length ? fresh : fits)
-    if (encounter.stop === 'battle') this.lastBattle = encounter.id
-    const enemies = this.isBoss ? encounter.enemies.map((enemy) => ({ ...enemy, hp: enemy.hp + this.bossHealth })) : encounter.enemies
+    const times = ({ id }: Encounter) => this.met.filter((met) => met === id).length
+    const fewest = Math.min(...fits.map(times))
+    const [encounter] = shuffle(fits.filter((fit) => times(fit) === fewest))
+    this.met.push(encounter.id)
+    const enemies = encounter.enemies.map((enemy) => {
+      if (this.isBoss) return { ...enemy, hp: enemy.hp + this.bossHealth }
+      return this.act === 2 ? tougher(enemy) : enemy
+    })
     void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries })
     this.wound = 0
   }

@@ -20,6 +20,7 @@ const LABELS: Record<StopKind, string> = {
   treasure: 'Treasure',
   shop: 'Merchant',
   mystery: 'Mystery',
+  relic: 'Big relic',
   boss: 'Boss',
 }
 
@@ -107,7 +108,7 @@ export function MapBoard({ run, onTravel }: { run: Run; onTravel?: (id: number) 
         return <img key={i} className="layer" src={decorArt[name]} alt="" style={{ left: x - (w * scale) / 2, top: y - (h - 4) * scale, width: w * scale, height: h * scale }} />
       })}
       {layer('ribbon')}
-      <h1>Act I: {run.place}</h1>
+      <h1>{run.title}</h1>
       <svg className="paths" viewBox="0 0 1280 720">
         {lines}
       </svg>
@@ -120,7 +121,7 @@ export function MapBoard({ run, onTravel }: { run: Run; onTravel?: (id: number) 
         return (
           <button
             key={stop.id}
-            className={`stop ${stop.kind} ${state}`}
+            className={`stop ${stop.kind} ${isLast(stop) ? 'last' : ''} ${state}`}
             style={{ left: stop.x, top: stop.y }}
             data-tip={label}
             aria-label={label}
@@ -128,7 +129,7 @@ export function MapBoard({ run, onTravel }: { run: Run; onTravel?: (id: number) 
             onClick={() => open && onTravel?.(stop.id)}
           >
             <img src={stopArt[stop.kind]} alt="" />
-            {stop.kind === 'boss' && <b>Boss</b>}
+            {isLast(stop) && <b>{stop.kind}</b>}
             {visited && stop !== here && <img className="check" src={stopArt.done} alt="Visited" />}
           </button>
         )
@@ -145,9 +146,11 @@ function Path({ from, to, state }: { from: Stop; to: Stop; state: string }) {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   const [ux, uy] = [(to.x - from.x) / length, (to.y - from.y) / length]
   const start = from.kind === 'start' ? 16 : 30
-  const end = to.kind === 'boss' ? 70 : 30
+  const end = isLast(to) ? 70 : 30
   return <path className={state} d={`M${from.x + ux * start} ${from.y + uy * start} L${to.x - ux * end} ${to.y - uy * end}`} />
 }
+
+const isLast = ({ kind }: Stop) => kind === 'boss' || kind === 'relic'
 
 /** Every stop you can still get to. */
 function ahead(stops: Stop[], from: Stop, found = new Set<number>()) {

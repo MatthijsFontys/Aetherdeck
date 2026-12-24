@@ -215,7 +215,7 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
   }
   const cleared = won && run.isBoss
   const foe = run.isBoss ? combat.foe : `the ${combat.foe}`
-  const summary = won ? `You defeated ${foe} in ${turns}.` : `You were beaten by ${foe} at stop ${run.here.row} of ${run.length}.`
+  const summary = won ? `You defeated ${foe} in ${turns}.` : `You were beaten by ${foe} in Act ${run.act === 1 ? 'I' : 'II'}, at stop ${run.here.row} of ${run.length}.`
   return (
     <div className="end-screen">
       {won && !cleared ? (

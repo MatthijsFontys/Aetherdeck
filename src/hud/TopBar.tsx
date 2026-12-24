@@ -46,7 +46,7 @@ export function TopBar({ run, combat, onMap, onCards, onSettings }: TopBarProps)
 }
 
 function Progress({ run, onMap }: { run: Run; onMap: () => void }) {
-  const label = `${run.place}: stop ${run.here.row} of ${run.length}. Open the map`
+  const label = `${run.title}, stop ${run.here.row} of ${run.length}. Open the map`
   return (
     <button className="run-map" data-tip={label} aria-label={label} onClick={onMap}>
       <img src={icons.map} alt="" />
