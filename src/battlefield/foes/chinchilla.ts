@@ -21,6 +21,37 @@ function live(s: BattleScene, foe: Character) {
   loop(s, foe, 'dustFront', { x: '+=12', alpha: 0.85, duration: 900 })
 }
 
+/** Turns around its middle, not around its feet. */
+const roll = (foe: Character, turn: number, x = 0) => foe.act.setRotation(turn).setPosition(x - MIDDLE * Math.sin(turn), MIDDLE * Math.cos(turn) - MIDDLE)
+
+function cloud(s: BattleScene, x: number, y: number, count: number, more: object = {}) {
+  s.burst('glow', { x, y }, count, { tint: DUST, speed: { min: 20, max: 110 }, gravityY: -40, scale: { start: 0.7, end: 1.3 }, alpha: { start: 0.75, end: 0 }, lifespan: 620, ...more })
+}
+
+/** Rolls in as a ball of dust, jumps to its feet and shakes everything off. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const { act, limbs } = foe
+  const from = 560
+  roll(foe, 0, from)
+  act.setScale(0.82)
+  // Curled up, so nothing sticks out of the ball.
+  limbs.tail.setRotation(-1.1)
+  limbs.head.setRotation(-0.35)
+  limbs.armL.setRotation(-0.9)
+  await s.pause(delay)
+  sfx('wind')
+  s.time.addEvent({ delay: 30, repeat: 15, callback: () => cloud(s, act.x + foe.x, foe.y - 50, 7, { x: { min: -60, max: 60 }, y: { min: -45, max: 45 }, angle: { min: 172, max: 190 }, speed: { min: 300, max: 1100 }, alpha: { start: 0.9, end: 0 }, lifespan: 340 }) })
+  await s.tween({ targets: { left: 1 }, left: 0, duration: 500, onUpdate: (_: unknown, { left }: { left: number }) => void roll(foe, left * Math.PI * 4, left * from) })
+
+  roll(foe, 0)
+  foe.relax(180, 0, 'Back.out')
+  await s.tween({ targets: act, scaleX: 1, scaleY: 1, duration: 150, ease: 'Back.out' })
+  sfx('puff')
+  for (const angle of [{ min: 180, max: 235 }, { min: -55, max: 0 }]) cloud(s, foe.x, foe.y - 60, 10, { angle, x: { min: -50, max: 50 }, y: { min: -50, max: 50 }, speed: { min: 120, max: 330 }, lifespan: 520 })
+  await s.tween({ targets: act, rotation: { from: -0.12, to: 0.12 }, duration: 40, yoyo: true, repeat: 2 })
+  await s.tween({ targets: act, rotation: 0, duration: 60 })
+}
+
 /** Dashes in low and cuts with its dagger. The second blow is a cut from the other side. */
 async function slash(s: BattleScene, foe: Character, blow: number) {
   const reach = s.hero.x + 118 - foe.x
@@ -47,13 +78,11 @@ async function bathe(s: BattleScene, foe: Character) {
   await s.tween({ targets: foe.act, scaleY: 0.88, duration: 160, ease: 'Quad.out' })
   const clouds = s.time.addEvent({
     delay: 90, startAt: 90, loop: true,
-    callback: () => s.burst('glow', { x: foe.x, y: foe.y - 12 }, 4, { tint: DUST, x: { min: -70, max: 70 }, speed: { min: 20, max: 110 }, gravityY: -40, scale: { start: 0.7, end: 1.3 }, alpha: { start: 0.75, end: 0 }, lifespan: 620 }),
+    callback: () => cloud(s, foe.x, foe.y - 12, 4, { x: { min: -70, max: 70 } }),
   })
   sfx('puff')
-  // It turns around its middle, not around its feet.
-  const roll = (turn: number) => foe.act.setRotation(turn).setPosition(-MIDDLE * Math.sin(turn), MIDDLE * Math.cos(turn) - MIDDLE)
-  await s.tween({ targets: { turn: 0 }, turn: -Math.PI * 4, duration: 820, ease: 'Sine.inOut', onUpdate: (_: unknown, target: { turn: number }) => void roll(target.turn) })
-  roll(0)
+  await s.tween({ targets: { turn: 0 }, turn: -Math.PI * 4, duration: 820, ease: 'Sine.inOut', onUpdate: (_: unknown, target: { turn: number }) => void roll(foe, target.turn) })
+  roll(foe, 0)
   clouds.remove()
   await s.tween({ targets: foe.act, scaleY: 1, duration: 220, ease: 'Back.out' })
 }
@@ -80,6 +109,7 @@ function dust(s: BattleScene, foe: Character, now: string, before?: string) {
 export const chinchilla: Look = {
   rig: 'chinchilla', scale: 0.226, height: 143, width: 165, middle: MIDDLE,
   remains: { texture: 'glow', tint: [0xfff4d0, 0xaab7dc] },
+  enter,
   live,
   attack: slash,
   special: bathe,
