@@ -18,8 +18,9 @@ export interface Look {
   live: (s: BattleScene, foe: Character) => void
   /** Ends when the blow lands. `blow` counts the hits of a combo, from 0. */
   attack: (s: BattleScene, foe: Character, blow: number) => Promise<void>
-  /** Its own way to hide behind block. */
+  /** Its own way to hide behind block, or to get stronger. */
   guard?: (s: BattleScene, foe: Character) => Promise<void>
+  puff?: (s: BattleScene, foe: Character) => Promise<void>
   /** Something you can see on it that changes during the fight, such as the colour of the stag. */
   state?: {
     of: (enemy: Enemy) => string

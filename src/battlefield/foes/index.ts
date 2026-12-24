@@ -1,3 +1,4 @@
+import { bumblebee } from './bumblebee'
 import { golem } from './golem'
 import { jellyfish, queenJelly, smallJelly } from './jellyfish'
 import type { Look } from './look'
@@ -14,6 +15,7 @@ export const LOOKS = {
   golem,
   queen: queenJelly,
   stag,
+  bumblebee,
 } satisfies Record<string, Look>
 
 export type LookName = keyof typeof LOOKS

@@ -225,7 +225,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   async puff(enemyId: string) {
-    const foe = this.foe(enemyId)
+    const { character: foe, look } = this.foes.get(enemyId)!
+    if (look.puff) return look.puff(this, foe)
     sfx('puff')
     await this.tween({ targets: foe.act, scaleX: 0.86, scaleY: 0.8, duration: 260, ease: 'Quad.out' })
     this.ring(foe.center, 0xc9b6ff, 1.5)
@@ -447,7 +448,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: this.flashScreen, alpha: 0, duration })
   }
 
-  private floatText(at: Point, text: string, color: string, size: number) {
+  floatText(at: Point, text: string, color: string, size: number) {
     const label = this.add
       .text(at.x + Phaser.Math.Between(-14, 14), at.y - 30, text, {
         fontFamily: '"Lilita One"',

@@ -83,6 +83,18 @@ export const ENEMIES = {
       { kind: 'attack', damage: 3, hits: 2 },
     ],
   },
+  bumblebee: {
+    look: 'bumblebee',
+    name: 'Bumblebee',
+    hp: 10,
+    coins: 7,
+    rule: 'Every third turn it gets angrier, and stings harder.',
+    pattern: [
+      { kind: 'attack', damage: 4, hits: 1 },
+      { kind: 'attack', damage: 4, hits: 1 },
+      { kind: 'puff', block: 0, strength: 2 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -135,6 +147,7 @@ export interface Encounter {
 export const ENCOUNTERS: Encounter[] = [
   { id: 'jelly', stop: 'battle', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
   { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
+  { id: 'bees', stop: 'battle', name: 'Bumblebees', enemies: Array(4).fill(ENEMIES.bumblebee), places: [625, 795, 965, 1135] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

@@ -62,7 +62,7 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
   { status: 'game', name: 'Mushroom Group', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomGold'], does: 'Red attacks, Blue hides behind block, Gold gets stronger.', tests: 'Can you hit more than one enemy?' },
   { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'The elite. Hides behind a lot of block, then slams hard.', tests: 'Can you get past block, for example with Burn?' },
   { status: 'game', name: 'Queen Jelly', pictures: ['queen'], does: 'The boss. Calls in two little jellies, who leave when she is beaten.', tests: 'Everything at once.' },
-  { status: 'idea', name: 'Bumblebees', pictures: [], drawn: ['bumblebee', 'bumblebee', 'bumblebee', 'bumblebee'], does: 'Four little ones with 10 health that sting together, and get angry every third turn.', tests: 'Can you hit all enemies at once?' },
+  { status: 'game', name: 'Bumblebees', pictures: ['bumblebee', 'bumblebee', 'bumblebee', 'bumblebee'], does: 'Four little ones with 10 health that sting together, and get angry every third turn.', tests: 'Can you hit all enemies at once?' },
   { status: 'idea', name: 'Daisy and Rose', pictures: [], drawn: ['rose', 'daisy'], does: 'Daisy heals them both, Rose attacks.', tests: 'Who do you beat first?' },
   { status: 'idea', name: 'Meadow Slime', pictures: [], drawn: ['slime'], does: 'At half health it splits into two small slimes.', tests: 'When do you hit hard, and when do you wait?' },
   { status: 'idea', name: 'Mole', pictures: [], drawn: ['mole', 'moleMound'], does: 'Attacks, then digs underground for a turn. You cannot hit it there, but Burn still works.', tests: 'Can you use a turn to prepare?' },
