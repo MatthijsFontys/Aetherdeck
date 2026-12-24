@@ -148,19 +148,21 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.foes.clear()
     this.tweens.killTweensOf(this.sign)
     this.sign.setAlpha(1)
-    const landings = enemies.map((enemy, i) => this.land(this.enter(enemy), 250 + i * 150))
+    const landings = enemies.map((enemy, i) => this.land(enemy, 250 + i * 150))
     await Promise.all([this.tween({ targets: this.hero.act, x: 0, duration: 750, ease: 'Back.out' }), ...landings])
   }
 
-  private land(foe: Character, delay: number) {
+  private land(enemy: Enemy, delay: number) {
+    const foe = this.enter(enemy)
+    const { enter } = LOOKS[enemy.def.look] as Look
+    if (enter) return enter(this, foe, delay)
     foe.act.y = -610
     return this.tween({ targets: foe.act, y: 0, duration: 900, delay, ease: 'Bounce.out' })
   }
 
   async arrive(enemy: Enemy) {
-    const foe = this.enter(enemy)
     sfx('puff')
-    await this.land(foe, Phaser.Math.Between(0, 160))
+    await this.land(enemy, Phaser.Math.Between(0, 160))
   }
 
   async become(enemyId: string, next: Enemy[]) {
@@ -343,6 +345,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.ring(foe.center, 0xffffff, 1.9 * size)
     this.burst(texture, foe.center, Math.round(26 * size), { tint: tint ?? 0xffffff, speed: { min: 80, max: 420 }, gravityY: -60, scale: { start: 0.8, end: 0.1 }, lifespan: 1300 })
     this.burst('star', foe.center, 12, { speed: { min: 160, max: 420 }, gravityY: 700, scale: { start: 0.55, end: 0.2 }, lifespan: 1200, rotate: { start: 0, end: 360 } })
+    await look.beaten?.(this, foe, foe.state)
   }
 
   /** The staff goes down, the crystal goes out and the mage bows his head. */

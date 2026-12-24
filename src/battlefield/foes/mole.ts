@@ -47,6 +47,19 @@ function comeUp(s: BattleScene, foe: Character, ms: number) {
   dirt(s, foe, 14)
 }
 
+/** Tunnels in from the side, and only then shows itself. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  swap(foe, 'under')
+  foe.act.x = 480
+  await s.pause(delay)
+  const trail = s.time.addEvent({ delay: 55, loop: true, callback: () => dirt(s, foe, 3) })
+  await s.tween({ targets: foe.act, x: 0, duration: 800, ease: 'Quad.out' })
+  trail.remove()
+  await s.pause(220)
+  comeUp(s, foe, 260)
+  await s.pause(260)
+}
+
 /** Digs its way to the mage and comes up right in front of him. */
 async function ambush(s: BattleScene, foe: Character) {
   if (foe.state !== 'under') await dig(s, foe, 200)
@@ -75,6 +88,7 @@ async function goHome(s: BattleScene, foe: Character) {
 export const mole: Look = {
   rig: 'mole', scale: 0.262, height: 150, width: 160, middle: 79,
   remains: { texture: 'shard', tint: EARTH },
+  enter,
   live,
   attack: ambush,
   special: (s, foe) => dig(s, foe),

@@ -56,7 +56,7 @@ export class Run {
   masteries: MasteryName[] = []
   /** Fights with an extra card from a Collector. */
   private collected = 0
-  /** Coins for the last fight you won, with what was stolen from you. Nothing for an enemy that flew away. */
+  /** Coins for the last fight you won. Nothing for an enemy that flew away. */
   reward = 0
   /** Cards to choose from after a won fight. */
   offer: SpellId[] = []
@@ -98,7 +98,7 @@ export class Run {
   private endFight(won: boolean) {
     this.over = !won || this.isBoss
     if (won) {
-      this.reward = this.combat.enemies.reduce((sum, { def, stolen, fled }) => sum + (fled ? 0 : def.coins + stolen), 0)
+      this.reward = this.combat.enemies.reduce((sum, { def, fled }) => sum + (fled ? 0 : def.coins), 0)
       this.earn(this.reward)
       this.wound = 0
       this.stolen = 0

@@ -14,6 +14,8 @@ export interface Look {
   middle: number
   /** What is left when it is beaten. */
   remains: { texture: string; tint?: number[] }
+  /** How it comes into the fight, after `delay`. Without it, it drops out of the sky and bounces. */
+  enter?: (s: BattleScene, foe: Character, delay: number) => Promise<void>
   /** Starts the movements that never stop. */
   live: (s: BattleScene, foe: Character) => void
   /** Ends when the blow lands. `blow` counts the hits of a combo, from 0. The caterpillar never attacks. */
@@ -29,6 +31,8 @@ export interface Look {
   become?: (s: BattleScene, foe: Character, appear: () => Character[]) => Promise<void>
   /** What else you see when it gets health back. */
   healed?: (s: BattleScene, foe: Character) => void
+  /** Just after it is beaten. `state` is what it showed last. */
+  beaten?: (s: BattleScene, foe: Character, state?: string) => Promise<void>
   /** Something you can see on it that changes during the fight, such as the colour of the stag. */
   state?: {
     of: (enemy: Enemy) => string
@@ -48,6 +52,14 @@ export function float(s: BattleScene, foe: Character, height: number, duration: 
   const { idle, shadow } = foe
   s.tweens.add({ targets: idle, y: -height, duration, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
   s.tweens.add({ targets: shadow, scaleX: shadow.scaleX * 0.86, scaleY: shadow.scaleY * 0.86, duration, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+}
+
+/** Comes flying in from the side. */
+export async function flyIn(s: BattleScene, foe: Character, delay: number) {
+  foe.act.setPosition(620, -230).setRotation(-0.16)
+  await s.pause(delay)
+  s.tweens.add({ targets: foe.act, y: 0, duration: 850, ease: 'Sine.inOut' })
+  await s.tween({ targets: foe.act, x: 0, rotation: 0, duration: 850, ease: 'Quad.out' })
 }
 
 /** Everyone keeps their own time, so a group never moves as one. */

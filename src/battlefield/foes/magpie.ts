@@ -1,7 +1,7 @@
 import { sfx } from '../../sfx'
 import { GROUND, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
-import { loop, type Look } from './look'
+import { flyIn, loop, type Look } from './look'
 
 const SCALE = 0.25
 /** One beat of its wings, up or down. */
@@ -23,6 +23,12 @@ function fly(foe: Character, beats: number) {
   const beat = { duration: BEAT, yoyo: true, repeat: beats - 1 }
   foe.pose({ wingL: { ...beat, rotation: { from: 1.9, to: 0.7 } }, wingR: { ...beat, rotation: { from: -1.9, to: -0.7 } } }, BEAT)
   foe.pose({ tail: 0.18, legL: 0.3, legR: 0.3, pouch: 0.2 }, 160)
+}
+
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  fly(foe, Math.ceil((delay + 850) / (2 * BEAT)))
+  await flyIn(s, foe, delay)
+  foe.relax(220)
 }
 
 /** Swoops down on the mage and pecks at his purse. */
@@ -63,13 +69,33 @@ function loot(s: BattleScene, foe: Character, now: string, before?: string) {
   foe.joints.coin.setVisible(true)
   sfx('coin')
   const { x, y } = s.hero.center
-  s.floatText({ x: x + 78, y: y - 70 }, `-${taken} coins`, '#ffdf9a', 30)
+  s.floatText({ x: x + 78, y: y - 70 }, `-${taken} ${taken === 1 ? 'coin' : 'coins'}`, '#ffdf9a', 30)
   for (let i = 0; i < 3; i++) {
     const coin = s.add.image(x + 30, y + 30, 'magpie.coin').setScale(SCALE / 0.5).setDepth(50)
     s.tweens.add({ targets: coin, x: x + 60 + i * 34, duration: 460, delay: i * 40 })
     s.tweens.add({ targets: coin, y: GROUND - 6, duration: 460, delay: i * 40, ease: 'Back.in' })
     s.tweens.add({ targets: coin, alpha: 0, duration: 180, delay: 420 + i * 40, onComplete: () => coin.destroy() })
   }
+}
+
+/** Beaten: everything it stole jumps out and flies back to the mage, coin by coin. */
+async function giveBack(s: BattleScene, foe: Character, stolen?: string) {
+  const count = Number(stolen ?? 0)
+  if (!count) return
+  const { x, y } = s.hero.center
+  const flights = Array.from({ length: count }, async (_, i) => {
+    const angle = -Math.PI * (0.12 + (0.76 * (i + 0.5)) / count)
+    const coin = s.add.image(foe.center.x, foe.center.y, 'magpie.coin').setScale(SCALE / 0.5).setDepth(50)
+    await s.tween({ targets: coin, x: coin.x + Math.cos(angle) * 125, y: coin.y + Math.sin(angle) * 125, rotation: 3, scale: 0.8, duration: 340, ease: 'Cubic.out' })
+    await s.pause(130 + i * 60)
+    s.tweens.add({ targets: coin, y: y + 20, duration: 400, ease: 'Sine.in' })
+    await s.tween({ targets: coin, x: x + 10, rotation: 9, scale: 0.5, duration: 400, ease: 'Quad.in' })
+    coin.destroy()
+    if (i % 2 === 0) sfx('coin')
+    s.burst('spark', { x: x + 10, y: y + 20 }, 3, { tint: 0xffe27a, speed: { min: 60, max: 180 } })
+  })
+  await Promise.all(flights)
+  s.floatText({ x: x + 78, y: y - 70 }, `+${count} ${count === 1 ? 'coin' : 'coins'}`, '#ffdf9a', 38)
 }
 
 /** Turns around and flies off with its loot. */
@@ -87,8 +113,10 @@ async function flee(s: BattleScene, foe: Character) {
 export const magpie: Look = {
   rig: 'magpie', scale: SCALE, height: 190, width: 190, middle: 77,
   remains: { texture: 'petal', tint: [0x3f63b8, 0x38d6d0, 0xffffff] },
+  enter,
   live,
   attack: swoop,
   special: flee,
+  beaten: giveBack,
   state: { of: ({ stolen }) => `${stolen}`, show: loot },
 }
