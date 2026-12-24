@@ -55,6 +55,8 @@ export interface Stage {
   attack(enemyId: string, blow: number): Promise<void>
   puff(enemyId: string): Promise<void>
   guard(enemyId: string): Promise<void>
+  /** Heals its friends. Ends when the magic reaches them. */
+  tend(enemyId: string, friendIds: string[]): Promise<void>
   hurt(unitId: string, hit: Hit): void
   heal(unitId: string, amount: number): void
   setBurning(unitId: string, burning: boolean): void
@@ -280,9 +282,11 @@ export class Combat {
   }
 
   intentOf(enemy: Enemy): Intent {
-    const intent = enemy.def.pattern[enemy.step % enemy.def.pattern.length]
+    const left = this.livingEnemies().length
+    const pattern = (left === 1 && enemy.def.alone) || enemy.def.pattern
+    const intent = pattern[enemy.step % pattern.length]
     if (intent.kind !== 'attack') return intent
-    const damage = intent.choir?.[this.livingEnemies().length - 1] ?? intent.damage
+    const damage = intent.choir?.[left - 1] ?? intent.damage
     return { ...intent, damage: damage + enemy.strength }
   }
 
@@ -479,14 +483,17 @@ export class Combat {
     return def.regrows ? Math.floor((before - hp) / 2) : 0
   }
 
+  /** Returns the health it really got back. */
+  private mend(enemy: Enemy, amount: number) {
+    const healed = Math.min(amount, enemy.maxHp - enemy.hp)
+    enemy.hp += healed
+    if (healed) this.stage.heal(enemy.id, healed)
+    this.changed()
+    return healed
+  }
+
   private async enemyTurn(enemy: Enemy) {
-    const regrown = this.regrowth(enemy)
-    if (regrown) {
-      enemy.hp += regrown
-      this.stage.heal(enemy.id, regrown)
-      this.changed()
-      await wait(750)
-    }
+    if (this.mend(enemy, this.regrowth(enemy))) await wait(750)
     if (!enemy.def.keepsBlock) enemy.block = 0
     if (enemy.burn > 0) {
       // Burn ignores block and gets one weaker every turn.
@@ -514,6 +521,11 @@ export class Combat {
     } else if (intent.kind === 'guard') {
       await this.stage.guard(enemy.id)
       enemy.block += intent.block
+    } else if (intent.kind === 'heal') {
+      const friends = this.livingEnemies()
+      await this.stage.tend(enemy.id, friends.map((e) => e.id))
+      for (const friend of friends) this.mend(friend, intent.amount)
+      await wait(500)
     } else if (intent.kind === 'summon') {
       await this.summon(intent.helper, intent.count)
     } else {

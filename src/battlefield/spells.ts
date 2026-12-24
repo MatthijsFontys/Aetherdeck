@@ -414,7 +414,7 @@ interface Flight {
 }
 
 /** Something that flies along a curve with a glowing trail. */
-async function missile(s: BattleScene, texture: string, from: Point, to: Point, { scale, bend, ms, tint, trail: size, spin }: Flight) {
+export async function missile(s: BattleScene, texture: string, from: Point, to: Point, { scale, bend, ms, tint, trail: size, spin }: Flight) {
   const image = s.add.image(from.x, from.y, texture).setScale(scale * 0.3).setDepth(50)
   if (texture === 'glow') image.setTint(tint[0])
   const trail = s.add

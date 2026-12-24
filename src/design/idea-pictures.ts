@@ -1,5 +1,4 @@
 import { still } from '../art/enemy-pictures'
-import { daisyArt, roseArt } from '../art/flowers'
 import { magpieArt } from '../art/magpie'
 import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomPurpleArt } from '../art/mushroom'
@@ -16,8 +15,6 @@ import type { RigArt } from '../art/rig'
 
 /** Enemies that are drawn, but not in the game yet. The scale is the one they need on the stage. */
 const DRAWN = {
-  daisy: { art: daisyArt, scale: 0.243 },
-  rose: { art: roseArt, scale: 0.243 },
   slime: { art: slimeArt, scale: 0.28 },
   mole: { art: moleArt, scale: 0.262 },
   moleMound: { art: moleMoundArt, scale: 0.262 },

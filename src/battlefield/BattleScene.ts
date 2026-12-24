@@ -236,6 +236,11 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.tween({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 420, ease: 'Bounce.out' })
   }
 
+  async tend(enemyId: string, friendIds: string[]) {
+    const { character, look } = this.foes.get(enemyId)!
+    await look.tend?.(this, character, friendIds.map((id) => this.foe(id)))
+  }
+
   hurt(unitId: string, { dealt, blocked, by }: Hit) {
     const isHero = unitId === 'hero'
     const unit = isHero ? this.hero : this.foe(unitId)
