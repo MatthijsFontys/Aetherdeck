@@ -135,6 +135,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .intent img { width: 38px; }
 .intent span { font: 25px var(--display); text-shadow: var(--outline); white-space: nowrap; }
 
+.intent.foiled span { color: #a6ff8f; animation: pop 0.45s; }
 .colors { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 10px 0 3px; border-radius: 14px; background: #2b2140d9; font: 16px/1 var(--display); white-space: nowrap; }
 .colors span { display: flex; align-items: center; gap: 4px; animation: pop 0.45s; }
 .colors img { width: 24px; margin: -2px 0; }

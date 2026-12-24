@@ -78,13 +78,14 @@ export function Hand({ combat }: { combat: Combat }) {
         const inHand = zone === 'hand' || zone === 'drag'
         const playable = combat.canPlay(card)
         const rooted = inHand && combat.rooted === card
+        const marked = inHand && combat.marked === card
         const armed = zone === 'drag' && playable && drag!.y < PLAY_LINE
         return (
           <div
             key={card.uid}
             className={`card-slot ${zone}`}
             style={style}
-            data-tip={rooted ? 'Held by roots: you cannot play this card this turn' : undefined}
+            data-tip={rooted ? 'Held by roots: you cannot play this card this turn' : marked ? 'Marked: play this card this turn, and the dive is much weaker' : undefined}
             onPointerEnter={() => {
               if (zone !== 'hand' || drag) return
               setHovered(card.uid)
@@ -112,6 +113,7 @@ export function Hand({ combat }: { combat: Combat }) {
             {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
             <CardFace def={card.def} cost={combat.costOf(card)} now={inHand ? combat.damageNow(card) : null} text={inHand ? combat.textNow(card) : undefined} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
             {rooted && <CardMark picture={cardMarks.roots} label="Rooted" />}
+            {marked && <CardMark picture={cardMarks.lightning} label="Marked" />}
           </div>
         )
       })}

@@ -20,8 +20,9 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
         </div>
       )
     }
+    const { foiled } = intent
     return (
-      <div className="intent" data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${coinText(intent.steals)}` : ''}`)}>
+      <div key={intent.damage} className={`intent ${foiled && enemy.foiled ? 'foiled' : ''}`} data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${coinText(intent.steals)}` : ''}`)}>
         <img src={icons.sword} alt="Attack" />
         <span>{amount}</span>
         {intent.block && <img src={icons.shield} alt="Block" />}

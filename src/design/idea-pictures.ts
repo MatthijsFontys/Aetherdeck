@@ -1,7 +1,6 @@
 import { still } from '../art/enemy-pictures'
 import { mushroomPurpleArt } from '../art/mushroom'
 import { otterArt } from '../art/otter'
-import { falconArt } from '../art/falcon'
 import { skunkArt } from '../art/skunk'
 import type { RigArt } from '../art/rig'
 
@@ -9,7 +8,6 @@ import type { RigArt } from '../art/rig'
 const DRAWN = {
   mushroomPurple: { art: mushroomPurpleArt, scale: 0.26 },
   otter: { art: otterArt, scale: 0.247 },
-  falcon: { art: falconArt, scale: 0.232 },
   skunk: { art: skunkArt, scale: 0.237 },
 } satisfies Record<string, { art: RigArt; scale: number }>
 

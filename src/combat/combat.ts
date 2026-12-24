@@ -26,6 +26,8 @@ export interface Enemy extends Unit {
   acorns: number
   /** Underground: only Burn reaches it. */
   under: boolean
+  /** You played the card it marked. */
+  foiled: boolean
   /** Coins it took from you. */
   stolen: number
   /** Flew away, so it is not beaten. */
@@ -117,6 +119,8 @@ export class Combat {
   discardPile: Card[] = []
   /** The roots of the Old Oak hold this card, so you cannot play it this turn. */
   rooted?: Card
+  /** The Storm Falcon aims at this card. Play it, and the dive is weaker. */
+  marked?: Card
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
@@ -205,6 +209,7 @@ export class Combat {
     this.discardPile = []
     this.shuffling = []
     this.rooted = undefined
+    this.marked = undefined
     this.changed()
     await this.stage.start(this.enemies)
     this.welcome(this.enemies)
@@ -212,7 +217,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, under: false, stolen: 0, fled: false, gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, under: false, foiled: false, stolen: 0, fled: false, gone: false }
   }
 
   /** Warm Welcome, for every enemy that joins the fight. */
@@ -312,10 +317,17 @@ export class Combat {
     }
     this.hand = this.hand.filter((c) => c !== card)
     this.playing = [...this.playing, card]
+    if (card === this.marked) this.foil()
     this.changed()
     const { target } = this // so a card still hits the enemy you chose when you clicked it
     void this.enqueue(() => this.resolve(card, cost, target))
     return true
+  }
+
+  /** The marked card is played, so every dive is weaker. */
+  private foil() {
+    this.marked = undefined
+    for (const enemy of this.livingEnemies()) enemy.foiled = true
   }
 
   async endTurn() {
@@ -328,6 +340,7 @@ export class Combat {
     this.discardPile = [...this.discardPile, ...this.hand.filter((c) => !c.def.stays)]
     this.hand = this.hand.filter((c) => c.def.stays)
     this.rooted = undefined
+    this.marked = undefined
     if (this.has('crackedHourglass') && this.mana) {
       const kept = Math.min(this.mana, RELICS.crackedHourglass.amount)
       this.mana -= kept
@@ -359,7 +372,7 @@ export class Combat {
     const pattern = (left === 1 && enemy.def.alone) || enemy.def.pattern
     const intent = pattern[enemy.step % pattern.length]
     if (intent.kind !== 'attack') return intent
-    const damage = intent.choir?.[left - 1] ?? intent.damage
+    const damage = (enemy.foiled && intent.foiled) || (intent.choir?.[left - 1] ?? intent.damage)
     return { ...intent, damage: this.hitOf(enemy, damage), hits: intent.throws ? enemy.acorns : intent.hits, steals: intent.steals && Math.min(intent.steals, this.coins) }
   }
 
@@ -502,6 +515,13 @@ export class Combat {
         await this.stage.special(enemy.id)
         const options = this.options()
         if (options.length > 1) [this.rooted] = shuffle(options) // never the only card you can play
+        this.changed()
+      }
+      const intent = this.intentOf(enemy)
+      if (intent.kind === 'attack' && intent.foiled) {
+        await this.stage.special(enemy.id)
+        ;[this.marked] = shuffle(this.options())
+        if (!this.marked) this.foil() // nothing you could do about it, so it does not count
         this.changed()
       }
     }
@@ -747,6 +767,7 @@ export class Combat {
     await this.act(enemy, this.intentOf(enemy))
     enemy.step++
     enemy.dusty = !!enemy.def.dusty
+    enemy.foiled = false
     enemy.before = enemy.hp
     this.changed()
     await this.checkEnd()

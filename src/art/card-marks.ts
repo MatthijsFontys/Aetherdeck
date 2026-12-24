@@ -20,4 +20,7 @@ export const cardMarks = {
     ${root('M146 128 C112 150 84 116 52 90 C36 78 16 82 -3 58', 8)}
     ${root('M58 219 C52 204 66 196 60 184 M96 219 C102 204 90 198 97 186', 7)}
     ${leaf(18, 84, -18)}${leaf(142, 78, 215)}${leaf(4, 152, 150)}${leaf(147, 158, 10)}</g>`),
+  /** Lightning of the Storm Falcon, around the card it aims at. */
+  lightning: overlay(['#3a2466', '#ffd43a', '#fffbe0'].map((color, i) =>
+    `<path d="M38 -1 L58 4 L70 -5 L84 5 L150 -1 L145 52 L156 66 L144 80 L152 212 L96 206 L82 216 L70 206 L1 212 L7 150 L-5 136 L8 120 L2 38" fill="none" stroke="${color}" stroke-width="${[11, 6, 2][i]}" stroke-linejoin="miter"/>`).join('')),
 }

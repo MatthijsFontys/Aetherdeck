@@ -2,8 +2,8 @@ import type { LookName } from '../battlefield/foes'
 import type { School } from './cards'
 
 export type Intent =
-  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. `steals` is a number of coins. */
-  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean; steals?: number }
+  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. `steals` is a number of coins. `foiled` is the damage once you played the marked card. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean; steals?: number; foiled?: number }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
   /** Heals itself and everyone who fights with it. */
@@ -278,6 +278,17 @@ export const ENEMIES = {
     rule: 'Steals your coins, and flies away with them on its third turn. Beat it before that to get them back, and some of its own.',
     pattern: [{ kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'flee' }],
   },
+  falcon: {
+    look: 'falcon',
+    name: 'Storm Falcon',
+    hp: 56,
+    coins: 25,
+    rule: 'Marks one of your cards before it dives. Play that card in the same turn, and the dive is much weaker.',
+    pattern: [
+      { kind: 'attack', damage: 18, hits: 1, foiled: 5 },
+      { kind: 'attack', damage: 5, hits: 2 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -365,6 +376,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'caterpillar', stop: 'battle', name: 'Hungry Caterpillar', enemies: [ENEMIES.caterpillar], places: [890] },
   { id: 'mole', stop: 'battle', name: 'Mole', enemies: [ENEMIES.mole], places: [890] },
   { id: 'magpie', stop: 'battle', name: 'Greedy Magpie', enemies: [ENEMIES.magpie], places: [890] },
+  { id: 'falcon', stop: 'battle', name: 'Storm Falcon', enemies: [ENEMIES.falcon], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'oak', stop: 'elite', name: 'Old Oak', enemies: [ENEMIES.oak], places: [890] },

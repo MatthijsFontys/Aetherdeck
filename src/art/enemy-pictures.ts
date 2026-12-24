@@ -3,6 +3,7 @@ import { axolotlArt } from './axolotl'
 import { bumblebeeArt } from './bumblebee'
 import { butterflyArt, caterpillarArt } from './caterpillar'
 import { chinchillaArt } from './chinchilla'
+import { falconArt } from './falcon'
 import { daisyArt, roseArt } from './flowers'
 import { frogBassArt, frogSopranoArt, frogTenorArt } from './frogs'
 import { golemArt } from './golem'
@@ -53,5 +54,6 @@ export const enemyPictures: Record<LookName, string> = {
   magpie: still(magpieArt, [30, 10, 830, 690]),
   oak: still(oakArt, [-20, -30, 940, 1000]),
   knight: still(knightArt, [150, -50, 960, 1080]),
+  falcon: still(falconArt, [50, -130, 870, 870]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }
