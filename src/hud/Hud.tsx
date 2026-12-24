@@ -17,7 +17,7 @@ import { TopBar } from './TopBar'
 /** Where the bars float, in stage units. High enough to fit the status icons above the character. */
 const HERO_SPOT = { left: 385, top: 140 }
 const GROUND = 484
-const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - (def.colors || def.stances ? 68 : 42) })
+const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - (def.colors || def.stances || def.potions ? 68 : 42) })
 
 interface HudProps {
   combat: Combat
@@ -87,6 +87,7 @@ export function Hud(props: HudProps) {
           statuses={
             <>
               {combat.charge > 0 && <Status icon={icons.charge} amount={combat.charge} tip={`Static Charge: every next card this turn also deals ${combat.charge} damage`} />}
+              {combat.sleepy > 0 && <Status icon={icons.sleep} amount={`-${combat.sleepy}`} tip={`Sleepy: you draw ${combat.sleepy} cards less this turn`} />}
               {combat.savedMana > 0 && <Status icon={icons.savedMana} amount={combat.savedMana} tip={`${combat.savedMana} extra mana next turn`} />}
             </>
           }

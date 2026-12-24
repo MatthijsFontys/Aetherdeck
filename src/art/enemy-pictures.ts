@@ -1,4 +1,5 @@
 import type { LookName } from '../battlefield/foes'
+import type { Potion } from '../combat/enemies'
 import { axolotlArt } from './axolotl'
 import { bumblebeeArt } from './bumblebee'
 import { butterflyArt, caterpillarArt } from './caterpillar'
@@ -14,6 +15,7 @@ import { magpieArt } from './magpie'
 import { moleArt } from './mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
 import { oakArt } from './oak'
+import { otterArt } from './otter'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
 import { slimeArt } from './slime'
@@ -55,5 +57,15 @@ export const enemyPictures: Record<LookName, string> = {
   oak: still(oakArt, [-20, -30, 940, 1000]),
   knight: still(knightArt, [150, -50, 960, 1080]),
   falcon: still(falconArt, [50, -130, 870, 870]),
+  otter: still(otterArt, [-20, 30, 660, 680]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
+}
+
+const potion = (name: string) => still({ ...otterArt, parts: otterArt.parts.filter((part) => part.name === name).map((part) => ({ ...part, hidden: false })) }, [-4, 50, 192, 230])
+
+export const potionPictures: Record<Potion, string> = {
+  fire: potion('potionFire'),
+  heal: potion('potionHeal'),
+  sleep: potion('potionSleep'),
+  cleanse: potion('potionCleanse'),
 }

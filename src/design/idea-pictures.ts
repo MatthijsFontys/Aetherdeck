@@ -1,13 +1,11 @@
 import { still } from '../art/enemy-pictures'
 import { mushroomPurpleArt } from '../art/mushroom'
-import { otterArt } from '../art/otter'
 import { skunkArt } from '../art/skunk'
 import type { RigArt } from '../art/rig'
 
 /** Enemies that are drawn, but not in the game yet. The scale is the one they need on the stage. */
 const DRAWN = {
   mushroomPurple: { art: mushroomPurpleArt, scale: 0.26 },
-  otter: { art: otterArt, scale: 0.247 },
   skunk: { art: skunkArt, scale: 0.237 },
 } satisfies Record<string, { art: RigArt; scale: number }>
 

@@ -147,6 +147,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .colors .arcane { color: #d3a8ff; }
 .colors .shield { color: #ffa08c; }
 .colors .sword { color: #a6ff8f; }
+.colors .heal { color: #a6ff8f; }
+.colors .sleep { color: #d3a8ff; }
+.colors .cleanse { color: #c4f4ff; }
 
 /* The place of an enemy: shows its special rule, and in a group you click it to aim your cards */
 .aim { position: absolute !important; transform: translateX(-50%); }

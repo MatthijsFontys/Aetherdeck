@@ -1,8 +1,9 @@
-import { enemyPictures } from '../art/enemy-pictures'
+import type { ReactNode } from 'react'
+import { enemyPictures, potionPictures } from '../art/enemy-pictures'
 import { icons } from '../art/hud'
 import { crystals } from '../art/status'
 import type { Combat, Enemy } from '../combat/combat'
-import { coinText, colorOf, DROPS_AT, stanceOf, STANCES, WEAK } from '../combat/enemies'
+import { coinText, colorOf, DROPS_AT, potionOf, stanceOf, STANCES, WEAK } from '../combat/enemies'
 import { Status } from './Status'
 
 /** What an enemy is going to do, above its health bar. */
@@ -22,9 +23,10 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
     }
     const { foiled } = intent
     return (
-      <div key={intent.damage} className={`intent ${foiled && enemy.foiled ? 'foiled' : ''}`} data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${coinText(intent.steals)}` : ''}`)}>
+      <div key={intent.damage} className={`intent ${foiled && enemy.foiled ? 'foiled' : ''}`} data-tip={tip(`${intent.cleanses ? 'Will wash away its Burn and all your block, and then attack' : 'Will attack'} for ${amount} damage${intent.cleanses ? '. Block does not help' : ''}${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${coinText(intent.steals)}` : ''}`)}>
         <img src={icons.sword} alt="Attack" />
         <span>{amount}</span>
+        {intent.cleanses && <img src={icons.noBlock} alt="Block does not help" />}
         {intent.block && <img src={icons.shield} alt="Block" />}
         {!!intent.steals && <img src={icons.coin} alt="Steal coins" />}
       </div>
@@ -67,6 +69,13 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       <div className="intent" data-tip={tip(meals > 1 ? `Will eat. ${meals} meals left` : 'Will eat its last meal')}>
         <img src={icons.leaf} alt="Eat" />
         <span>{meals} left</span>
+      </div>
+    )
+  }
+  if (intent.kind === 'sleep') {
+    return (
+      <div className="intent" data-tip={tip(`Will make you sleepy: you draw ${intent.less} cards less next turn`)}>
+        <img src={icons.sleep} alt="Sleep" />
       </div>
     )
   }
@@ -113,6 +122,7 @@ export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy 
     <>
       <ColorBadge enemy={enemy} />
       <StanceBadge enemy={enemy} />
+      <PotionBadge enemy={enemy} />
       {enemy.dusty && <Status icon={icons.dust} tip="Dusty: the next card that hits it only blows away the dust" />}
       {enemy.under && <Status icon={icons.dig} tip="Underground: your cards and relics cannot hit it now. Burn can" />}
       {enemy.stolen > 0 && <Status icon={icons.coin} amount={enemy.stolen} tip={`Stole ${enemy.stolen} of your coins. Beat it to get them back`} />}
@@ -129,26 +139,51 @@ function AcornStatus({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   return <Status icon={icons.acorn} amount={damage} tip={`${enemy.acorns} acorns: it will throw them for ${damage} damage. It drops one for every hit of ${DROPS_AT} damage or more`} />
 }
 
-/** How the Rusty Knight stands now, what that means, and how it stands next turn. */
+/** What it has now, and what it has next turn. */
+function NowAndNext({ kind, picture, tip, next, children }: { kind: string; picture: string; tip: string; next: ReactNode; children: ReactNode }) {
+  return (
+    <div className="colors" data-tip={tip}>
+      <span key={kind} className={kind}>
+        <img src={picture} alt="" />
+        {children}
+      </span>
+      <small>next {next}</small>
+    </div>
+  )
+}
+
+/** How the Rusty Knight stands, and what that means. */
 function StanceBadge({ enemy }: { enemy: Enemy }) {
   const now = stanceOf(enemy)
   const next = stanceOf(enemy, 1)
   if (!now || !next) return null
   const pictures = { shield: icons.shield, sword: icons.sword }
   return (
-    <div className="colors" data-tip={`${STANCES[now].name}: it takes ${STANCES[now].means}, also from Burn and relics. Next turn it takes ${STANCES[next].means}.`}>
-      <span key={now} className={now}>
-        <img src={pictures[now]} alt="" />
-        takes {STANCES[now].means}
-      </span>
-      <small>
-        next <img src={pictures[next]} alt={STANCES[next].name} />
-      </small>
-    </div>
+    <NowAndNext
+      kind={now}
+      picture={pictures[now]}
+      tip={`${STANCES[now].name}: it takes ${STANCES[now].means}, also from Burn and relics. Next turn it takes ${STANCES[next].means}.`}
+      next={<img src={pictures[next]} alt={STANCES[next].name} />}
+    >
+      takes {STANCES[now].means}
+    </NowAndNext>
   )
 }
 
-/** Which magic is weak against this enemy now, and which one next turn. */
+/** Which potion the Otter Alchemist holds. */
+function PotionBadge({ enemy }: { enemy: Enemy }) {
+  const now = potionOf(enemy)
+  const next = potionOf(enemy, 1)
+  if (!now || !next) return null
+  const names = { fire: 'Fire', heal: 'Healing', sleep: 'Sleep', cleanse: 'Cleansing' }
+  return (
+    <NowAndNext kind={now} picture={potionPictures[now]} tip={`Now a ${names[now].toLowerCase()} potion, next turn a ${names[next].toLowerCase()} potion.`} next={<><img src={potionPictures[next]} alt="" /> {names[next]}</>}>
+      {names[now]}
+    </NowAndNext>
+  )
+}
+
+/** Which magic is weak against this enemy. */
 function ColorBadge({ enemy }: { enemy: Enemy }) {
   const now = colorOf(enemy)
   const next = colorOf(enemy, 1)
@@ -156,14 +191,13 @@ function ColorBadge({ enemy }: { enemy: Enemy }) {
   const name = (school: string) => school[0].toUpperCase() + school.slice(1)
   const percent = `${WEAK * 100}%`
   return (
-    <div className="colors" data-tip={`Now ${name(now)} cards${now === 'fire' ? ' and Burn' : ''} only do ${percent} of their damage. Next turn that is ${name(next)}.`}>
-      <span key={now} className={now}>
-        <img src={crystals[now]} alt="" />
-        {name(now)} only {percent}
-      </span>
-      <small>
-        next <img src={crystals[next]} alt="" /> {name(next)}
-      </small>
-    </div>
+    <NowAndNext
+      kind={now}
+      picture={crystals[now]}
+      tip={`Now ${name(now)} cards${now === 'fire' ? ' and Burn' : ''} only do ${percent} of their damage. Next turn that is ${name(next)}.`}
+      next={<><img src={crystals[next]} alt="" /> {name(next)}</>}
+    >
+      {name(now)} only {percent}
+    </NowAndNext>
   )
 }

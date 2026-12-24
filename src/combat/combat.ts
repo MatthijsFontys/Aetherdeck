@@ -121,6 +121,8 @@ export class Combat {
   rooted?: Card
   /** The Storm Falcon aims at this card. Play it, and the dive is weaker. */
   marked?: Card
+  /** From a sleep potion: you draw this many cards less this turn. */
+  sleepy = 0
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
@@ -210,6 +212,7 @@ export class Combat {
     this.shuffling = []
     this.rooted = undefined
     this.marked = undefined
+    this.sleepy = 0
     this.changed()
     await this.stage.start(this.enemies)
     this.welcome(this.enemies)
@@ -341,6 +344,7 @@ export class Combat {
     this.hand = this.hand.filter((c) => c.def.stays)
     this.rooted = undefined
     this.marked = undefined
+    this.sleepy = 0
     if (this.has('crackedHourglass') && this.mana) {
       const kept = Math.min(this.mana, RELICS.crackedHourglass.amount)
       this.mana -= kept
@@ -492,7 +496,7 @@ export class Combat {
     this.playedOf = {}
     this.phase = 'player'
     this.sound('turn')
-    let cards = HAND_SIZE
+    let cards = HAND_SIZE - this.sleepy
     if (this.turn === 1 && this.has('Well Prepared')) {
       this.hero.block += amountOf('Well Prepared')
       this.use('Well Prepared')
@@ -780,6 +784,7 @@ export class Combat {
           await this.stage.attack(enemy.id, i)
           if (intent.throws) enemy.acorns--
           enemy.under = false // it came up to attack
+          if (intent.cleanses) this.cleanse(enemy)
           const hadBlock = this.hero.block > 0
           const through = this.damage(this.hero, intent.damage, 'enemy')
           if (intent.steals) this.steal(enemy, intent.steals)
@@ -806,6 +811,11 @@ export class Combat {
       }
       case 'bathe':
         return this.stage.special(enemy.id)
+      case 'sleep':
+        await this.stage.special(enemy.id)
+        this.sleepy = intent.less
+        this.changed()
+        return wait(500)
       case 'raise':
         return this.stage.special(enemy.id)
       case 'dig':
@@ -830,6 +840,13 @@ export class Combat {
       case 'summon':
         return this.summon(intent.helper, intent.count)
     }
+  }
+
+  /** Washes away its own Burn and all your block. */
+  private cleanse(enemy: Enemy) {
+    enemy.burn = 0
+    this.stage.setBurning(enemy.id, false)
+    this.hero.block = 0
   }
 
   private steal(enemy: Enemy, coins: number) {

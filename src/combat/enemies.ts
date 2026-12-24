@@ -2,8 +2,8 @@ import type { LookName } from '../battlefield/foes'
 import type { School } from './cards'
 
 export type Intent =
-  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. `steals` is a number of coins. `foiled` is the damage once you played the marked card. */
-  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean; steals?: number; foiled?: number }
+  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. `steals` is a number of coins. `foiled` is the damage once you played the marked card. `cleanses` washes away its Burn and your block before the blow. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean; steals?: number; foiled?: number; cleanses?: boolean }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
   /** Heals itself and everyone who fights with it. */
@@ -14,6 +14,8 @@ export type Intent =
   | { kind: 'dig' }
   /** Leaves the fight, with everything it stole. */
   | { kind: 'flee' }
+  /** You draw this many cards less next turn. */
+  | { kind: 'sleep'; less: number }
   /** Lifts its sword for the next blow. */
   | { kind: 'raise' }
   /** Finds acorns to throw later. */
@@ -51,6 +53,8 @@ export interface EnemyDef {
   colors?: School[]
   /** Another stance every turn, see `STANCES`. */
   stances?: Stance[]
+  /** Holds another potion every turn, in the order of its pattern. */
+  potions?: Potion[]
   /** Its block is not removed at the start of its turn. */
   keepsBlock?: boolean
   /** At the end of your turn it heals half of the health it lost in that turn. */
@@ -71,6 +75,11 @@ export type Stance = keyof typeof STANCES
 
 /** The stance of an enemy now, or `later` turns from now. */
 export const stanceOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): Stance | undefined => def.stances?.[(step + later) % def.stances.length]
+
+export type Potion = 'fire' | 'heal' | 'sleep' | 'cleanse'
+
+/** The potion an enemy holds now, or `later` turns from now. */
+export const potionOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): Potion | undefined => def.potions?.[(step + later) % def.potions.length]
 
 /** A squirrel drops an acorn when one hit does this much damage. */
 export const DROPS_AT = 10
@@ -289,6 +298,20 @@ export const ENEMIES = {
       { kind: 'attack', damage: 5, hits: 2 },
     ],
   },
+  otter: {
+    look: 'otter',
+    name: 'Otter Alchemist',
+    hp: 58,
+    coins: 25,
+    potions: ['fire', 'heal', 'sleep', 'cleanse'],
+    rule: 'Uses another potion every turn, always in the same order: fire, healing, sleep, cleansing.',
+    pattern: [
+      { kind: 'attack', damage: 12, hits: 1 },
+      { kind: 'heal', amount: 10 },
+      { kind: 'sleep', less: 2 },
+      { kind: 'attack', damage: 8, hits: 1, cleanses: true },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -377,6 +400,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'mole', stop: 'battle', name: 'Mole', enemies: [ENEMIES.mole], places: [890] },
   { id: 'magpie', stop: 'battle', name: 'Greedy Magpie', enemies: [ENEMIES.magpie], places: [890] },
   { id: 'falcon', stop: 'battle', name: 'Storm Falcon', enemies: [ENEMIES.falcon], places: [890] },
+  { id: 'otter', stop: 'battle', name: 'Otter Alchemist', enemies: [ENEMIES.otter], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'oak', stop: 'elite', name: 'Old Oak', enemies: [ENEMIES.oak], places: [890] },
