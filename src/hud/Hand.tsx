@@ -86,7 +86,7 @@ export function Hand({ combat }: { combat: Combat }) {
             key={card.uid}
             className={`card-slot ${zone}`}
             style={style}
-            data-tip={rooted ? 'Held by roots: you cannot play this card this turn' : marked ? 'Marked: play this card this turn, and the dive is much weaker' : undefined}
+            data-tip={rooted ? 'Cannot be played this turn' : marked ? 'Play it to weaken the dive' : undefined}
             onPointerEnter={() => {
               if (zone !== 'hand' || drag) return
               setHovered(card.uid)

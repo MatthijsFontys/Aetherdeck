@@ -51,8 +51,10 @@ export interface EnemyDef {
   becomes?: EnemyDef
   /** Leaves when the others are beaten. */
   isHelper?: boolean
-  /** Its special rule, for when you point at it. */
+  /** Its special rule, for the compendium. */
   rule?: string
+  /** The same in a few words, for when you point at it in a fight. */
+  hint?: string
   /** Has another colour every turn. Damage of the colour it has now is weak, see `WEAK`. */
   colors?: School[]
   /** Another stance every turn, see `STANCES`. */
@@ -127,6 +129,7 @@ const frog = (look: LookName, name: string): EnemyDef => ({
   hp: 18,
   coins: 10,
   rule: 'The more frogs sing, the harder they hit. Alone it hardly hurts.',
+  hint: 'Hits harder with more frogs',
   pattern: [{ kind: 'attack', damage: 4, hits: 1, choir: [1, 3, 4] }],
 })
 
@@ -178,6 +181,7 @@ export const ENEMIES = {
     hp: 20,
     coins: 10,
     rule: 'Puts Spore cards in your deck, which you cannot play. They are gone after the fight.',
+    hint: 'Puts Spores in your deck',
     pattern: [{ kind: 'spore' }, { kind: 'attack', damage: 4, hits: 1 }],
   },
   bumblebee: {
@@ -186,6 +190,7 @@ export const ENEMIES = {
     hp: 10,
     coins: 7,
     rule: 'Every third turn it gets angrier, and stings harder.',
+    hint: 'Gets stronger every third turn',
     pattern: [
       { kind: 'attack', damage: 4, hits: 1 },
       { kind: 'attack', damage: 4, hits: 1 },
@@ -199,6 +204,7 @@ export const ENEMIES = {
     coins: 25,
     keepsBlock: true,
     rule: 'Its block stays between turns.',
+    hint: 'Keeps its block',
     pattern: [
       { kind: 'attack', damage: 8, hits: 1, block: 12 },
       { kind: 'attack', damage: 12, hits: 1 },
@@ -215,6 +221,7 @@ export const ENEMIES = {
     coins: 25,
     regrows: true,
     rule: 'At the end of your turn it heals half of the damage you did in that turn.',
+    hint: 'Heals half of the damage you deal',
     pattern: [
       { kind: 'attack', damage: 8, hits: 1 },
       { kind: 'attack', damage: 4, hits: 2 },
@@ -233,6 +240,7 @@ export const ENEMIES = {
     hp: 30,
     coins: 14,
     rule: 'Heals Rose and herself every turn. When she is alone, she attacks instead.',
+    hint: 'Heals Rose. Attacks when alone',
     pattern: [{ kind: 'heal', amount: 8 }],
     alone: [{ kind: 'attack', damage: 6, hits: 1 }],
   },
@@ -243,6 +251,7 @@ export const ENEMIES = {
     coins: 26,
     splits: smallSlime,
     rule: 'At half health it splits into two small slimes, who share the health, block and Burn it has left.',
+    hint: 'Splits in two at half health',
     pattern: [
       { kind: 'attack', damage: 9, hits: 1 },
       { kind: 'guard', block: 10 },
@@ -255,6 +264,7 @@ export const ENEMIES = {
     coins: 25,
     dusty: true,
     rule: 'After its dust bath, the first card that hits it each turn only blows away the dust.',
+    hint: 'The first card each turn only removes its dust',
     pattern: [
       { kind: 'bathe' },
       { kind: 'attack', damage: 6, hits: 2 },
@@ -268,6 +278,7 @@ export const ENEMIES = {
     coins: 25,
     acorns: 2,
     rule: `Collects 4 acorns, and then throws them all. Every hit of ${DROPS_AT} damage or more makes it drop one.`,
+    hint: `Hit it for ${DROPS_AT} or more to knock an acorn loose`,
     pattern: [
       { kind: 'gather', acorns: 2 },
       { kind: 'attack', damage: 6, hits: 0, throws: true },
@@ -281,6 +292,7 @@ export const ENEMIES = {
     coins: 25,
     becomes: butterfly,
     rule: 'After three meals it becomes a butterfly, with new health and three hits every turn. Its Burn stays.',
+    hint: 'Three meals, and it becomes a butterfly',
     pattern: [{ kind: 'eat' }, { kind: 'eat' }, { kind: 'eat' }],
   },
   mole: {
@@ -289,6 +301,7 @@ export const ENEMIES = {
     hp: 46,
     coins: 25,
     rule: 'Hides underground every other turn. Your cards and relics cannot hit it there, so you can only play cards that help yourself. Burn still works.',
+    hint: 'Underground, only Burn can hurt it',
     pattern: [{ kind: 'attack', damage: 12, hits: 1 }, { kind: 'dig' }],
   },
   magpie: {
@@ -297,6 +310,7 @@ export const ENEMIES = {
     hp: 58,
     coins: 20,
     rule: 'Steals your coins, and flies away with them on its third turn. Beat it before that to get them back, and some of its own.',
+    hint: 'Flees with your coins on its third turn',
     pattern: [{ kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'flee' }],
   },
   falcon: {
@@ -305,6 +319,7 @@ export const ENEMIES = {
     hp: 56,
     coins: 25,
     rule: 'Marks one of your cards before it dives. Play that card in the same turn, and the dive is much weaker.',
+    hint: 'Play the marked card to weaken its dive',
     pattern: [
       { kind: 'attack', damage: 18, hits: 1, foiled: 5 },
       { kind: 'attack', damage: 5, hits: 2 },
@@ -317,6 +332,7 @@ export const ENEMIES = {
     coins: 25,
     potions: ['fire', 'heal', 'sleep', 'cleanse'],
     rule: 'Uses another potion every turn, always in the same order: fire, healing, sleep, cleansing.',
+    hint: 'Uses another potion every turn',
     pattern: [
       { kind: 'attack', damage: 12, hits: 1 },
       { kind: 'heal', amount: 10 },
@@ -330,6 +346,7 @@ export const ENEMIES = {
     hp: 54,
     coins: 25,
     rule: 'Its stink piles up. At the end of every turn you lose that much health, and block does not help.',
+    hint: 'Its stink ignores block',
     pattern: [
       { kind: 'stink', amount: 2 },
       { kind: 'attack', damage: 10, hits: 1 },
@@ -354,6 +371,7 @@ export const ENEMIES = {
     coins: 35,
     colors: STAG_COLORS,
     rule: 'Its crystals change colour every turn. Cards of the colour they have now only do 25% of their damage. Burn counts as Fire.',
+    hint: 'Resists the colour of its crystals',
     pattern: [
       { kind: 'attack', damage: 12, hits: 1 },
       { kind: 'guard', block: 10 },
@@ -367,6 +385,7 @@ export const ENEMIES = {
     coins: 35,
     roots: true,
     rule: 'Every turn its roots hold one of your cards, and you cannot play that card this turn.',
+    hint: 'Roots one of your cards every turn',
     pattern: [
       { kind: 'attack', damage: 7, hits: 2 },
       { kind: 'heal', amount: 8 },
@@ -379,6 +398,7 @@ export const ENEMIES = {
     coins: 35,
     stances: ['shield', 'sword'],
     rule: 'With its shield up it takes half damage. With its sword up it takes double damage. That is also true for Burn and relics.',
+    hint: 'Shield up: half damage. Sword up: double damage',
     pattern: [{ kind: 'raise' }, { kind: 'attack', damage: 20, hits: 1 }],
   },
   queen: {

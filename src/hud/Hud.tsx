@@ -88,15 +88,15 @@ export function Hud(props: HudProps) {
           side="hero"
           statuses={
             <>
-              {combat.charge > 0 && <Status icon={icons.charge} amount={combat.charge} tip={`Static Charge: every next card this turn also deals ${combat.charge} damage`} />}
-              {combat.stink > 0 && <Status icon={icons.stink} amount={combat.stink} tip={`Stink: you lose ${combat.stink} health at the end of your turn. Block does not help`} />}
-              {combat.sleepy > 0 && <Status icon={icons.sleep} amount={`-${combat.sleepy}`} tip={`Sleepy: you draw ${combat.sleepy} cards less this turn`} />}
+              {combat.charge > 0 && <Status icon={icons.charge} amount={combat.charge} tip={`Your cards deal ${combat.charge} extra damage this turn`} />}
+              {combat.stink > 0 && <Status icon={icons.stink} amount={combat.stink} tip={`Stink: lose ${combat.stink} health after your turn`} />}
+              {combat.sleepy > 0 && <Status icon={icons.sleep} amount={`-${combat.sleepy}`} tip={`Sleepy: ${combat.sleepy} cards less this turn`} />}
               {combat.savedMana > 0 && <Status icon={icons.savedMana} amount={combat.savedMana} tip={`${combat.savedMana} extra mana next turn`} />}
             </>
           }
         />
       )}
-      {phase !== 'intro' && living.map((enemy) => (living.length > 1 || enemy.def.rule) && <Aim key={enemy.id} combat={combat} enemy={enemy} />)}
+      {phase !== 'intro' && living.map((enemy) => (living.length > 1 || enemy.def.hint) && <Aim key={enemy.id} combat={combat} enemy={enemy} />)}
       {phase !== 'intro' &&
         combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
@@ -106,7 +106,7 @@ export function Hud(props: HudProps) {
           ) : null,
         )}
 
-      <div className={`mana ${combat.mana ? '' : 'empty'}`} data-tip="Mana: spend it to play cards">
+      <div className={`mana ${combat.mana ? '' : 'empty'}`} data-tip="Mana: pays for your cards">
         {combat.mana}/{combat.maxMana}
       </div>
       <button className={`end-turn ${stuck ? 'ready' : ''}`} disabled={!myTurn} onClick={() => void combat.endTurn()}>
@@ -151,27 +151,27 @@ function Vitals({ unit, burnDamage = unit.burn, burnGrows, keepsBlock, style, si
           </span>
         </div>
         {unit.block > 0 && (
-          <div key={unit.block} className="block" data-tip={keepsBlock ? 'Block: absorbs damage. It stays between turns' : "Block: absorbs damage until this side's next turn"}>
+          <div key={unit.block} className="block" data-tip={keepsBlock ? 'Block: absorbs damage, and stays' : 'Block: absorbs damage for one turn'}>
             <img src={icons.shield} alt="Block" />
             <span>{unit.block}</span>
           </div>
         )}
       </div>
       <div className="statuses">
-        {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: takes ${burnDamage} damage at the start of its turn, then ${burnGrows ? 'grows' : 'drops'} by 1`} />}
-        {unit.strength > 0 && <Status icon={icons.strength} amount={unit.strength} tip={`Strength: every hit deals ${unit.strength} more damage`} />}
+        {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: ${burnDamage} damage every turn, ${burnGrows ? 'grows' : 'drops'} by 1`} />}
+        {unit.strength > 0 && <Status icon={icons.strength} amount={unit.strength} tip={`Strength: hits ${unit.strength} harder`} />}
         {statuses}
       </div>
     </div>
   )
 }
 
-/** Point at an enemy to read its special rule, and click one in a group to choose who your cards hit. */
+/** Point at an enemy to see what is special about it, and click one in a group to choose who your cards hit. */
 function Aim({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   const { width, height } = LOOKS[enemy.def.look]
   const canChoose = combat.reachable().length > 1 && !enemy.under
   useEffect(() => () => combat.hoverOver(null), [combat]) // beaten while the mouse was still on it
-  const place = { className: `aim ${height > 200 ? 'tall' : ''}`, 'data-tip': enemy.def.rule, style: { left: enemy.x, top: GROUND - height, width, height } }
+  const place = { className: `aim ${height > 200 ? 'tall' : ''}`, 'data-tip': enemy.def.hint, style: { left: enemy.x, top: GROUND - height, width, height } }
   if (!canChoose) return <div {...place} />
   return (
     <button
