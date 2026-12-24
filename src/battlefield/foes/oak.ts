@@ -21,7 +21,18 @@ function live(s: BattleScene, foe: Character) {
 }
 
 function dirt(s: BattleScene, x: number, count: number) {
-  s.burst('shard', { x, y: GROUND - 6 }, count, { tint: EARTH, angle: { min: 225, max: 315 }, speed: { min: 80, max: 300 }, gravityY: 900, rotate: { start: 0, end: 260 }, scale: { start: 0.24, end: 0.08 }, lifespan: 560 })
+  s.burst('clod', { x, y: GROUND - 6 }, count, { tint: EARTH, angle: { min: 225, max: 315 }, speed: { min: 80, max: 300 }, gravityY: 900, rotate: { start: 0, end: 260 }, scale: { start: 0.24, end: 0.08 }, lifespan: 560 })
+}
+
+/** Shoots up out of the ground, like a tree that grows in one second. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  foe.act.setScale(0)
+  await s.pause(delay)
+  sfx('puff')
+  for (const x of [foe.x - 50, foe.x + 50]) dirt(s, x, 8)
+  s.cameras.main.shake(400, 0.002)
+  s.tweens.add({ targets: foe.act, scaleX: 1, duration: 760, ease: 'Back.out' })
+  await s.tween({ targets: foe.act, scaleY: 1, duration: 620, ease: 'Back.out' })
 }
 
 /** Slams the ground, and a root shoots up under the mage. A tree does not walk. */
@@ -88,7 +99,8 @@ async function drink(s: BattleScene, foe: Character, friends: Character[]) {
 
 export const oak: Look = {
   rig: 'oak', scale: 0.285, height: 265, width: 251, middle: 125,
-  remains: { texture: 'shard', tint: [0xd3935a, 0x86c045, 0xf8cd55] },
+  remains: { texture: 'petal', tint: [0xa8693a, 0x86c045, 0xf8cd55] },
+  enter,
   live,
   attack: slam,
   special: bind,

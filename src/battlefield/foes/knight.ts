@@ -29,6 +29,13 @@ function march(s: BattleScene, foe: Character, x: number, ms: number, steps: num
   return s.tween({ targets: foe.act, x, duration: ms, ease: 'Sine.inOut' })
 }
 
+/** Walks onto the meadow. Its armour is too heavy to fall out of the sky. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  foe.act.x = 520
+  await s.pause(delay)
+  await march(s, foe, 0, 1000, 6)
+}
+
 /** Lifts its sword, so the hole in its armour is open. */
 async function raise(s: BattleScene, foe: Character) {
   foe.state = 'sword' satisfies Stance
@@ -56,7 +63,7 @@ async function strike(s: BattleScene, foe: Character) {
   foe.pose({ ...SWUNG, body: -0.07 }, 170, 'Quad.in')
   await s.tween({ targets: foe.act, x: '-=26', duration: 170, ease: 'Quad.in' })
   sfx('boom')
-  s.burst('shard', { x: s.hero.x + 50, y: GROUND - 6 }, 7, { tint: [0xb87a4d, 0x8fcf5a], angle: { min: 225, max: 315 }, speed: { min: 90, max: 280 }, gravityY: 900, scale: { start: 0.22, end: 0.08 }, lifespan: 500 })
+  s.burst('clod', { x: s.hero.x + 50, y: GROUND - 6 }, 7, { tint: [0xb87a4d, 0x8fcf5a], angle: { min: 225, max: 315 }, speed: { min: 90, max: 280 }, gravityY: 900, scale: { start: 0.22, end: 0.08 }, lifespan: 500 })
   void s.pause(160).then(() => march(s, foe, 0, 480, 4))
 }
 
@@ -75,7 +82,8 @@ function lower(s: BattleScene, foe: Character, now: string, before?: string) {
 
 export const knight: Look = {
   rig: 'knight', scale: 0.28, height: 272, width: 180, middle: 130,
-  remains: { texture: 'shard', tint: [0xc9c3b8, 0x9b938a, 0x4fa7a8] },
+  remains: { texture: 'clod', tint: [0xc9c3b8, 0x9b938a, 0x4fa7a8] },
+  enter,
   live,
   attack: strike,
   special: raise,

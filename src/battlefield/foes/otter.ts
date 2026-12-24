@@ -46,7 +46,7 @@ async function hurl(s: BattleScene, foe: Character) {
   await s.tween({ targets: flying, x: x + 16, duration: 460 })
   flying.destroy()
   sfx('shatter')
-  s.burst('shard', { x, y }, 7, { tint: 0xdffbff, speed: { min: 90, max: 260 }, gravityY: 900, scale: { start: 0.2, end: 0.06 }, lifespan: 500 })
+  s.burst('gem', { x, y }, 7, { tint: 0xdffbff, speed: { min: 90, max: 260 }, gravityY: 900, scale: { start: 0.2, end: 0.06 }, lifespan: 500 })
   SPLASH[potion]?.(s)
 }
 

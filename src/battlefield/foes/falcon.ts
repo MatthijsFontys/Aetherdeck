@@ -2,7 +2,7 @@ import { sfx } from '../../sfx'
 import type { BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
 import { zap } from '../spells'
-import { float, loop, type Look } from './look'
+import { float, flyIn, loop, type Look } from './look'
 
 const STORM = [0xffe27a, 0xb79bff, 0xffffff]
 /** The lightning on its wings, while it aims at you. */
@@ -67,6 +67,7 @@ function charge(s: BattleScene, foe: Character, now: string, before?: string) {
 export const falcon: Look = {
   rig: 'falcon', scale: 0.232, height: 215, width: 180, middle: 95,
   remains: { texture: 'petal', tint: [0x5a6fb5, 0x8a6fd8, 0xffd84a] },
+  enter: flyIn,
   live,
   attack: dive,
   special: aim,
