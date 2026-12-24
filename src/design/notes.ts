@@ -118,7 +118,7 @@ export const MASTERY_NOTES: Record<string, { why: string; open?: string }> = {
   'Ward Collector': { why: 'Your plan counts for more than luck.', open: 'With Collectors in more branches you still get only one extra card. They take turns.' },
   'Well Prepared': { why: 'Safe first turn.' },
   'Thick Bubbles': { why: 'Simple and strong.' },
-  'Soft Landing': { why: 'Protects you when you make a mistake.', open: 'Does nothing when the enemy only hits once a turn: the 8 block is gone before its next hit.' },
+  'Soft Landing': { why: 'Protects you when you make a mistake.' },
   'Stargazer': { why: 'You count down to one huge explosion.', open: 'Might be too strong, so we have to play it. Dark Bargain counts twice: as an Arcane card, and for the 5 health you pay.' },
   'First Bargain': { why: 'A warlock from the first turn.' },
   'Arcane Collector': { why: 'Your plan counts for more than luck.', open: 'With Collectors in more branches you still get only one extra card. They take turns.' },

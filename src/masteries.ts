@@ -53,7 +53,7 @@ export const MASTERIES: Record<School, Mastery[]> = {
     { name: 'Ward Collector', text: 'After a fight you can choose from one card more, and it is always Ward. Ward cards also cost 10 coins less at the merchant.', amount: 10, collects: 'ward' },
     { name: 'Well Prepared', text: 'Start every fight with 6 block.', amount: 6 },
     { name: 'Thick Bubbles', text: 'Your cards give 2 more block.', amount: 2 },
-    { name: 'Soft Landing', text: 'The first time an enemy hurts you in a fight, gain 8 block.', amount: 8 },
+    { name: 'Soft Landing', text: 'The first time an enemy would hurt you in a fight, gain 8 block just before the hit.', amount: 8 },
   ],
   arcane: [
     { name: 'First Bargain', text: 'Start with a Dark Bargain instead of a Mystic Bubble.', start: { card: 'darkBargain', insteadOf: 'shield' } },

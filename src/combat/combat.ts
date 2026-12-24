@@ -673,15 +673,15 @@ export class Combat {
 
   /** Returns the damage that got through the block. */
   private damage(unit: Unit, amount: number, by: Hit['by']): number {
+    if (by === 'enemy' && amount > unit.block && this.has('Soft Landing') && !this.uses['Soft Landing']) {
+      unit.block += amountOf('Soft Landing')
+      this.use('Soft Landing')
+    }
     const blocked = by === 'burn' ? 0 : Math.min(unit.block, amount)
     const dealt = Math.min(unit.hp, amount - blocked)
     unit.block -= blocked
     unit.hp -= dealt
     this.stage.hurt(unit.id, { dealt: amount - blocked, blocked, by })
-    if (by === 'enemy' && dealt && this.hero.hp > 0 && this.has('Soft Landing') && !this.uses['Soft Landing']) {
-      this.hero.block += amountOf('Soft Landing')
-      this.use('Soft Landing')
-    }
     const smoke = by === 'burn' && this.has('Smoke Screen') ? Math.floor(amount * amountOf('Smoke Screen')) : 0
     if (smoke) {
       this.hero.block += smoke
