@@ -431,7 +431,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .lantern.mushroom { width: 150px; height: 150px; margin: -75px; background: radial-gradient(#86b4ff80, #7a7bff30 45%, #7a7bff00 70%); }
 /* The end of a map: the mage on the left, the run on the right. First only the view, so the picture gets its moment. */
 .ending { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
-.ending .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; animation: arrive 14s ease-out; }
+.ending .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ending-hero { position: absolute; left: 232px; top: 636px; transform: scale(0.42); }
 .ending-hero::before { content: ''; position: absolute; left: -330px; top: -50px; width: 680px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, #1a1420b0, #1a142000); }
 .ending-hero img { position: absolute; max-width: none; }
@@ -601,7 +601,6 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes sway { 0%, 34%, 100% { transform: none; } 43%, 70% { transform: rotate(1.6deg); } 80% { transform: rotate(-0.6deg); } 87% { transform: none; } }
 @keyframes hop { 25% { transform: scale(1.03, 0.95); } 55% { transform: translateY(-14px); } 85% { transform: scale(1.02, 0.97); } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(140px); } }
-@keyframes arrive { from { transform: scale(1.07); } }
 @keyframes wind { from { transform: rotate(-2.2deg) scaleX(0.98); } to { transform: rotate(2.6deg) scaleX(1.03); } }
 @keyframes petal-fall { 25% { transform: translate(90px, 190px) rotate(160deg); } 50% { transform: translate(130px, 380px) rotate(250deg) scaleY(0.4); } 75% { transform: translate(240px, 570px) rotate(420deg); } 100% { transform: translate(300px, 780px) rotate(560deg) scaleY(0.5); } }
 @keyframes rune { 0%, 55%, 100% { opacity: 0; } 18%, 30% { opacity: 1; } }

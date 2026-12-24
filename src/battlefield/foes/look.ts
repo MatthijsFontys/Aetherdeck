@@ -1,6 +1,7 @@
+import type Phaser from 'phaser'
 import type { Enemy } from '../../combat/combat'
 import { sfx } from '../../sfx'
-import type { BattleScene } from '../BattleScene'
+import type { BattleScene, Point } from '../BattleScene'
 import type { Character } from '../Character'
 
 /** How an enemy looks and moves. What it does in a fight is in combat/enemies.ts. */
@@ -66,6 +67,24 @@ export async function flyIn(s: BattleScene, foe: Character, delay: number) {
 export async function touchDown(s: BattleScene, foe: Character) {
   await s.tween({ targets: foe.act, y: 0, rotation: 0, scaleX: 1.16, scaleY: 0.8, duration: 60, ease: 'Quad.out' })
   await s.tween({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 180, ease: 'Back.out' })
+}
+
+/** Something it owns flies in through the air, spins once, and ends exactly where that part belongs on its body. */
+export async function catchPart(s: BattleScene, foe: Character, part: string, from: Point, height: number, duration: number) {
+  const joint = foe.joints[part]
+  const [drawn] = foe.limbs[part].list as Phaser.GameObjects.Image[]
+  const flying = s.add.image(from.x, from.y, drawn.texture).setOrigin(-drawn.x / drawn.displayWidth, -drawn.y / drawn.displayHeight).setDepth(50)
+  joint.setVisible(false)
+  await s.tween({
+    targets: { way: 0 }, way: 1, duration,
+    onUpdate: (_: unknown, { way }: { way: number }) => {
+      const hand = joint.getWorldTransformMatrix()
+      flying.setPosition(from.x + (hand.tx - from.x) * way, from.y + (hand.ty - from.y) * way - height * 4 * way * (1 - way))
+      flying.setRotation(hand.rotation + (1 - way) * Math.PI * 2).setScale(hand.scaleX * drawn.scaleX)
+    },
+  })
+  flying.destroy()
+  joint.setVisible(true)
 }
 
 /** Everyone keeps their own time, so a group never moves as one. */

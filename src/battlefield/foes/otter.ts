@@ -1,9 +1,9 @@
 import { potionOf, type Potion } from '../../combat/enemies'
 import { sfx } from '../../sfx'
-import type { BattleScene } from '../BattleScene'
+import { GROUND, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
 import { RIGS } from '../textures'
-import { loop, type Look } from './look'
+import { catchPart, loop, type Look } from './look'
 
 const SCALE = 0.247
 const BOTTLES: Record<Potion, string> = { fire: 'potionFire', heal: 'potionHeal', sleep: 'potionSleep', cleanse: 'potionCleanse' }
@@ -21,6 +21,37 @@ function live(s: BattleScene, foe: Character) {
   foe.sway('armL', -0.04, 0.05, 700)
   loop(s, foe, 'head', { rotation: { from: 0.04, to: -0.05 }, duration: 150, delay: 700, hold: 900, repeatDelay: 1100 })
   loop(s, foe, 'whiskers', { rotation: { from: -0.05, to: 0.06 }, duration: 70, repeat: -1, repeatDelay: 900 })
+}
+
+/** Slides in on its belly, hops up, and catches the bottle it threw ahead. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const { act, idle, limbs } = foe
+  const bottle = BOTTLES[holds(foe)]
+  foe.joints[bottle].setVisible(false)
+  act.setPosition(530, -42).setRotation(-1.45)
+  idle.y = 70 // so it turns around its middle, and its shadow lies under its belly
+  limbs.armL.setRotation(1.1)
+  limbs.head.setRotation(0.5) // looks where it goes
+  await s.pause(delay)
+  sfx('wind')
+  const caught = catchPart(s, foe, bottle, { x: foe.x + 440, y: foe.y - 120 }, 150, 760)
+  s.time.addEvent({
+    delay: 45, repeat: 9,
+    callback: () => s.burst('petal', { x: foe.x + act.x + 30, y: GROUND - 6 }, 3, { tint: [0x8ccf5a, 0xb5dd55], angle: { min: 250, max: 335 }, speed: { min: 80, max: 260 }, gravityY: 700, scale: { start: 0.5, end: 0.2 }, lifespan: 480 }),
+  })
+  await s.tween({ targets: act, x: 0, duration: 480, ease: 'Sine.out' })
+
+  foe.relax(220, 0, 'Quad.out')
+  s.tweens.add({ targets: act, rotation: 0, duration: 240, ease: 'Quad.out' })
+  s.tweens.add({ targets: idle, y: 0, duration: 240, ease: 'Quad.out' })
+  await s.tween({ targets: act, y: -62, duration: 130, ease: 'Quad.out' })
+  await s.tween({ targets: act, y: 0, duration: 120, ease: 'Quad.in' })
+  await caught
+  sfx('pop')
+  foe.pose({ armL: -0.18, forearmL: -0.12, body: { scaleY: 0.95 } }, 70, 'Quad.out')
+  await s.pause(70)
+  foe.relax(240, 0, 'Back.out')
+  await s.pause(140)
 }
 
 /** Throws the bottle it holds. It breaks on the mage, and what is in it comes out. */
@@ -99,6 +130,7 @@ function take(s: BattleScene, foe: Character, now: string, before?: string) {
 export const otter: Look = {
   rig: 'otter', scale: SCALE, height: 165, width: 152, middle: 80,
   remains: { texture: 'glow', tint: [0xb26a3e, 0x35a6ad, 0xffdf92] },
+  enter,
   live,
   attack: hurl,
   special: hurl,
