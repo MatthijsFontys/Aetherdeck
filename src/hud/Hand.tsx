@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { cardFrames } from '../art/card-frame'
+import { cardMarks } from '../art/card-marks'
 import { uri } from '../art/icon'
 import { cardArt } from '../art/pictures'
 import { titleArt } from '../art/title'
@@ -76,12 +77,14 @@ export function Hand({ combat }: { combat: Combat }) {
         const { style, zone } = place(card)
         const inHand = zone === 'hand' || zone === 'drag'
         const playable = combat.canPlay(card)
+        const rooted = inHand && combat.rooted === card
         const armed = zone === 'drag' && playable && drag!.y < PLAY_LINE
         return (
           <div
             key={card.uid}
             className={`card-slot ${zone}`}
             style={style}
+            data-tip={rooted ? 'Held by roots: you cannot play this card this turn' : undefined}
             onPointerEnter={() => {
               if (zone !== 'hand' || drag) return
               setHovered(card.uid)
@@ -108,9 +111,20 @@ export function Hand({ combat }: { combat: Combat }) {
           >
             {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
             <CardFace def={card.def} cost={combat.costOf(card)} now={inHand ? combat.damageNow(card) : null} text={inHand ? combat.textNow(card) : undefined} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
+            {rooted && <CardMark picture={cardMarks.roots} label="Rooted" />}
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/** Something an enemy did to a card in your hand. */
+function CardMark({ picture, label }: { picture: string; label: string }) {
+  return (
+    <div className="card-mark">
+      <img src={picture} alt="" draggable={false} />
+      <b>{label}</b>
     </div>
   )
 }

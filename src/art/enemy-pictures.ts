@@ -11,6 +11,7 @@ import { jellyfishArt } from './jellyfish'
 import { magpieArt } from './magpie'
 import { moleArt } from './mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
+import { oakArt } from './oak'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
 import { slimeArt } from './slime'
@@ -49,5 +50,6 @@ export const enemyPictures: Record<LookName, string> = {
   butterfly: still(butterflyArt, [-30, -70, 960, 880]),
   mole: still(moleArt, [-70, 0, 760, 630]),
   magpie: still(magpieArt, [30, 10, 830, 690]),
+  oak: still(oakArt, [-20, -30, 940, 1000]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

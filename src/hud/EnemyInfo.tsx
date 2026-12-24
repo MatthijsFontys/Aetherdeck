@@ -39,7 +39,7 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
   }
   if (intent.kind === 'heal') {
     return (
-      <div className="intent" data-tip={tip(`Will heal everyone on its side by ${intent.amount}`)}>
+      <div className="intent" data-tip={tip(`Will heal ${combat.livingEnemies().length > 1 ? 'everyone on its side' : 'itself'} by ${intent.amount}`)}>
         <img src={icons.heal} alt="Heal" />
         <span>{intent.amount}</span>
       </div>

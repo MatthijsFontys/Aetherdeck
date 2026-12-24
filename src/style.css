@@ -218,6 +218,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .card.playable { box-shadow: 0 0 5px 1.5px var(--glow), 0 0 16px 3px var(--glow); }
 .card.dim { filter: brightness(0.72) saturate(0.75); }
 .card.armed { box-shadow: 0 0 0 2.5px #fff, 0 0 34px 10px var(--glow); }
+/* What an enemy did to a card in your hand */
+.card-mark { position: absolute; inset: 0; pointer-events: none; animation: grow-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15); transform-origin: 50% 100%; }
+.card-mark img { position: absolute; left: -12px; top: -12px; width: 176px; height: 236px; }
+.card-mark b { position: absolute; left: 50%; top: 74px; transform: translate(-50%, -50%); padding: 3px 11px 4px; border-radius: 13px; background: #2b1b26; border: 2.5px solid #e0a468; color: #ffe2b8; font: 18px/1 var(--display); }
 .card.refused { animation: shake 0.3s; }
 
 /* Panels: piles and settings */
@@ -546,6 +550,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes flicker { 0% { opacity: 0.65; } 40% { opacity: 0.9; } 60% { opacity: 0.75; } 100% { opacity: 1; transform: scale(1.07); } }
 @keyframes chest-wait { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: rotate(-1.6deg) scale(1.02); } 86%, 94% { transform: rotate(1.6deg) scale(1.02); } }
 @keyframes found { from { opacity: 0; transform: translateY(170px) scale(0.35); } 70% { transform: translateY(-8px) scale(1.03); } }
+@keyframes grow-up { from { opacity: 0; scale: 1 0.2; } }
 @keyframes coin-x { from { translate: 0 0; } to { translate: var(--x) 0; } }
 @keyframes coin-y { 0% { opacity: 1; transform: none; animation-timing-function: ease-out; } 40% { transform: translateY(var(--rise)) rotate(180deg); animation-timing-function: ease-in; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(130px) rotate(420deg); } }
 @keyframes relic-used { 0% { transform: scale(1); } 25% { transform: scale(1.45); filter: drop-shadow(0 0 5px #fff3b0) drop-shadow(0 0 12px #ffc93c); } 60% { transform: scale(1.1); filter: drop-shadow(0 0 5px #ffe08a) drop-shadow(0 0 9px #ffc93c); } }

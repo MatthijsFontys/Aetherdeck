@@ -10,6 +10,7 @@ import type { Look } from './look'
 import { magpie } from './magpie'
 import { mole } from './mole'
 import { mushrooms } from './mushroom'
+import { oak } from './oak'
 import { slime, smallSlime } from './slime'
 import { snail } from './snail'
 import { squirrel } from './squirrel'
@@ -41,6 +42,7 @@ export const LOOKS = {
   butterfly,
   mole,
   magpie,
+  oak,
 } satisfies Record<string, Look>
 
 export type LookName = keyof typeof LOOKS

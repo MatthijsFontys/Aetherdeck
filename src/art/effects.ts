@@ -13,6 +13,13 @@ export const effects: Record<string, string> = {
   flame: svg('0 0 48 48', 72, 72, '', '<path d="M25 3 C28 14 41 18 40 31 C39 41 32 45 24 45 C15 45 8 40 8 30 C8 22 14 20 15 12 C20 15 21 19 21 22 C25 17 26 11 25 3Z" fill="#ff6b2c" stroke="#b5351d" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 22 C27 28 33 30 32 36 C31 41 28 42 24 42 C19 42 16 39 17 34 C18 30 21 31 25 22Z" fill="#ffd24a"/>'),
   ring: svg('0 0 200 200', 300, 300, '', '<circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="12"/>'),
   shard: svg('0 0 60 60', 90, 90, '', '<path d="M6 34 L50 5 L40 32 L20 55Z" fill="#c9efff" fill-opacity=".85" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M50 5 L24 34 L6 34Z" fill="#fff" opacity=".6"/><path d="M24 34 L40 32 L20 55Z" fill="#a99bff" opacity=".5"/>'),
+  root: svg(
+    '0 0 62 150', 93, 225,
+    '<linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#e8b071"/><stop offset=".45" stop-color="#b8743f"/><stop offset="1" stop-color="#8a5330"/></linearGradient>',
+    `<path d="M6 150 C16 116 24 92 17 62 C13 42 6 26 9 4 C24 20 38 42 41 66 C44 96 46 122 57 150Z" fill="url(#r)" stroke="#4a2716" stroke-width="5" stroke-linejoin="round"/>
+     <path d="M41 74 C48 68 52 62 53 54 C44 56 39 60 37 64Z" fill="#b8743f" stroke="#4a2716" stroke-width="4" stroke-linejoin="round"/>
+     <path d="M20 140 C28 112 32 90 26 62 M34 142 C36 120 37 108 35 92" fill="none" stroke="#6b3d20" stroke-width="3" stroke-linecap="round" opacity=".7"/>`,
+  ),
   drop: svg('0 0 40 56', 60, 84, '', '<path d="M20 3 C24 16 36 26 36 38 A16 16 0 0 1 4 38 C4 26 16 16 20 3Z" fill="#fff" fill-opacity=".85"/><path d="M11 38 Q11 46 18 49" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'),
   fireball: fireballArt.projectile,
   arcane: svg(

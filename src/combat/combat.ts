@@ -115,6 +115,8 @@ export class Combat {
   hand: Card[] = []
   playing: Card[] = []
   discardPile: Card[] = []
+  /** The roots of the Old Oak hold this card, so you cannot play it this turn. */
+  rooted?: Card
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
@@ -202,6 +204,7 @@ export class Combat {
     this.playing = []
     this.discardPile = []
     this.shuffling = []
+    this.rooted = undefined
     this.changed()
     await this.stage.start(this.enemies)
     this.welcome(this.enemies)
@@ -291,7 +294,7 @@ export class Combat {
   }
 
   canPlay(card: Card) {
-    if (card.def.target !== 'self' && !this.target) return false
+    if (card === this.rooted || (card.def.target !== 'self' && !this.target)) return false
     return this.phase === 'player' && this.hand.includes(card) && this.costOf(card) <= this.mana
   }
 
@@ -324,6 +327,7 @@ export class Combat {
 
     this.discardPile = [...this.discardPile, ...this.hand.filter((c) => !c.def.stays)]
     this.hand = this.hand.filter((c) => c.def.stays)
+    this.rooted = undefined
     if (this.has('crackedHourglass') && this.mana) {
       const kept = Math.min(this.mana, RELICS.crackedHourglass.amount)
       this.mana -= kept
@@ -483,7 +487,27 @@ export class Combat {
       this.use('Head Start')
     }
     this.changed()
-    await this.enqueue(() => this.draw(cards))
+    await this.enqueue(async () => {
+      await this.draw(cards)
+      await this.meddle()
+    })
+  }
+
+  /** What enemies do to the cards you just drew. */
+  private async meddle() {
+    for (const enemy of this.livingEnemies()) {
+      if (enemy.def.roots) {
+        await this.stage.special(enemy.id)
+        const options = this.options()
+        if (options.length > 1) [this.rooted] = shuffle(options) // never the only card you can play
+        this.changed()
+      }
+    }
+  }
+
+  /** Cards you could play now, and live. */
+  private options() {
+    return this.hand.filter((card) => this.canPlay(card) && (card.def.pay ?? 0) < this.hero.hp)
   }
 
   private async draw(count: number) {

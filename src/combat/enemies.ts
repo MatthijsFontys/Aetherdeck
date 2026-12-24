@@ -33,6 +33,8 @@ export interface EnemyDef {
   alone?: Intent[]
   /** Dusty again after every turn, from its first dust bath on. The first card that hits it then only blows away the dust. */
   dusty?: boolean
+  /** Every turn its roots hold a card in your hand. */
+  roots?: boolean
   /** What it has when the fight starts. */
   acorns?: number
   /** At half health it splits into two of these. */
@@ -286,6 +288,18 @@ export const ENEMIES = {
       { kind: 'attack', damage: 7, hits: 2 },
     ],
   },
+  oak: {
+    look: 'oak',
+    name: 'Old Oak',
+    hp: 105,
+    coins: 35,
+    roots: true,
+    rule: 'Every turn its roots hold one of your cards, and you cannot play that card this turn.',
+    pattern: [
+      { kind: 'attack', damage: 7, hits: 2 },
+      { kind: 'heal', amount: 8 },
+    ],
+  },
   queen: {
     look: 'queen',
     name: 'Queen Jelly',
@@ -330,5 +344,6 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'magpie', stop: 'battle', name: 'Greedy Magpie', enemies: [ENEMIES.magpie], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
+  { id: 'oak', stop: 'elite', name: 'Old Oak', enemies: [ENEMIES.oak], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
 ]
