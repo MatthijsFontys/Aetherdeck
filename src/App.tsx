@@ -41,7 +41,7 @@ export function App({ combat, run, showScene }: AppProps) {
     if (screen === 'ending') return 'ending'
     if (screen !== 'fight' || fight === 'done') return 'meadow'
     if (fight === 'ending') return null // room for the sound of winning or losing
-    return (test?.encounter.stop ?? run.here.kind) === 'boss' ? 'boss' : 'meadow'
+    return (test?.encounter.stop ?? run.here.kind) === 'boss' ? 'boss' : 'fight'
   }
 
   const go = async (next: Screen, { newRun = false, test = null, setup = false }: { newRun?: boolean; test?: TestFight | null; setup?: boolean } = {}) => {
@@ -51,7 +51,7 @@ export function App({ combat, run, showScene }: AppProps) {
     await new Promise((done) => setTimeout(done, CURTAIN_MS))
     if (next === 'title' || next === 'fight') await showScene(next)
     if (newRun) run.begin()
-    if (next === 'map') for (const name of ['shop', 'boss', 'ending'] as const) void loadSong(name).catch(() => {}) // ready before you get there
+    if (next === 'map') for (const name of ['fight', 'shop', 'boss', 'ending'] as const) void loadSong(name).catch(() => {}) // ready before you get there
     if (next === 'fight') {
       if (test) void combat.start(test.encounter, test.deck, test.relics, { masteries: masteriesToPlay() })
       else run.startFight()

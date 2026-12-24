@@ -2,12 +2,14 @@ import { ZZFX } from 'zzfx'
 import boss from './audio/music/boss.ogg'
 import ending from './audio/music/ending.ogg'
 import meadow from './audio/music/fairy-adventure.ogg'
+import fight from './audio/music/fight.ogg'
 import shop from './audio/music/shop.ogg'
 import { storedVolume } from './volume'
 
 /** `from` is where the song goes on after its end, in seconds, so you hear an intro only once. */
 const SONGS = {
   meadow: { url: meadow, from: 0 },
+  fight: { url: fight, from: 0 },
   boss: { url: boss, from: 13.24 },
   ending: { url: ending, from: 15 },
   shop: { url: shop, from: 0.12 },
