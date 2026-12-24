@@ -533,7 +533,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     // Up. She turns away from us, and the other drawing turns back.
     sfx('wind')
     this.trail(() => (hero.root.visible ? hero : victory).jointPosition('orb'), 460, [0xff8fc4, 0xffdf9e])
-    hero.pose({ staffArm: -Math.PI, legL: 0.2, legR: -0.2, hair: 0.2, cape: 0.15 }, 230, 'Sine.in')
+    hero.pose({ staffArm: -Math.PI, legL: 0.2, legR: -0.2, hair: 0.2, cape: 0.15, satchel: 0.3 }, 230, 'Sine.in')
     this.tweens.add({ targets: hero.shadow, alpha: 0, duration: 200 })
     this.tweens.add({ targets: hero.act, x: -leap / 2, scaleY: 1.03, duration: 230 })
     this.tweens.add({ targets: hero.act, scaleX: 0.1, delay: 130, duration: 100, ease: 'Sine.in' })
@@ -545,7 +545,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
     // And down again.
     victory.act.setPosition(leap / 2, -70).setScale(0.1, 1.03)
-    for (const [name, angle] of Object.entries({ staffArm: Math.PI, legL: 0.15, legR: -0.35, hair: 0.4, lock: 0.2, cape: 0.3, hatTip: 0.3 })) victory.limbs[name].setRotation(angle)
+    for (const [name, angle] of Object.entries({ staffArm: Math.PI, legL: 0.15, legR: -0.35, hair: 0.4, lock: 0.2, cape: 0.3, hatTip: 0.3, satchel: 0.4 })) victory.limbs[name].setRotation(angle)
     victory.pose({ staffArm: 0 }, 380, 'Back.out')
     victory.pose({ legL: 0, legR: 0 }, 230)
     this.tweens.add({ targets: victory.shadow.setAlpha(0), alpha: 1, duration: 230 })
@@ -553,7 +553,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: victory.act, x: 0, duration: 230, ease: 'Sine.out' })
     await this.tween({ targets: victory.act, y: 0, duration: 230, ease: 'Quad.in' })
     this.dust(victory.x, 5)
-    victory.pose({ hair: 0, lock: 0, cape: 0, hatTip: 0 }, 600, 'Back.out')
+    victory.pose({ hair: 0, lock: 0, cape: 0, hatTip: 0, satchel: 0 }, 600, 'Back.out')
     this.tweens.chain({ targets: victory.act, tweens: [{ scaleX: 1.04, scaleY: 0.93, duration: 80, ease: 'Quad.out' }, { scaleX: 1, scaleY: 1, duration: 320, ease: 'Back.out' }] })
     this.tweens.add({ targets: aura.floor.setAlpha(1).setScale(0.2, 0.05), scaleX: 1, scaleY: 0.27, duration: 420, ease: 'Back.out' })
     this.tweens.add({ targets: aura.back.setScale(0.15), scale: 0.58, alpha: 0.6, duration: 480, ease: 'Back.out' })

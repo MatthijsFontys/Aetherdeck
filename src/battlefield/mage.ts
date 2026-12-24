@@ -26,6 +26,8 @@ function bringGirlToLife(scene: Phaser.Scene, mage: Character) {
   loop(joints.swirl, 1100, { alpha: 0.55 })
   mage.sway('swirl', -0.1, 0.1, 1700)
   mage.sway('cape', -0.015, 0.035, BEAT * 2)
+  mage.sway('capeFar', -0.006, 0.014, BEAT * 2, 140)
+  mage.sway('satchel', -0.02, 0.03, BEAT * 2, 180)
   mage.sway('head', -0.022, 0.026, BEAT * 2, 90)
   mage.sway('hair', -0.03, 0.05, BEAT * 2, 200)
   mage.sway('lock', -0.03, 0.035, BEAT * 2, 260)
@@ -57,7 +59,8 @@ export function bringWinningGirlToLife(scene: Phaser.Scene, mage: Character) {
   mage.sway('armFront', -0.012, 0.014, 1280)
   mage.sway('cape', -0.05, 0.05, 560)
   mage.sway('capeFar', -0.015, 0.025, 640, 120)
-  mage.sway('skirt', -0.03, 0.035, 520, 60)
+  mage.sway('skirt', -0.02, 0.025, 520, 60)
+  mage.sway('satchel', -0.03, 0.03, 640, 100)
   mage.sway('hair', -0.05, 0.07, 600, 90)
   mage.sway('lock', -0.03, 0.04, 640, 160)
   mage.sway('hatTip', -0.07, 0.09, 520, 90)
@@ -83,11 +86,11 @@ export function flair(mage: Character) {
   swish(mage, 0.16, 110)
 }
 
-/** Throws her hair and hat to one side, after which they swing back. He has nothing that would follow. */
+/** Throws her hair, hat and satchel to one side, after which they swing back. He has nothing that would follow. */
 export function swish({ joints, limbs, root }: Character, turn: number, ms: number) {
   if (!joints.hair) return
   const { tweens } = root.scene
-  for (const [name, share] of [['hair', 1], ['lock', 0.7], ['hatTip', 1.6]] as const) {
+  for (const [name, share] of [['hair', 1], ['lock', 0.7], ['hatTip', 1.6], ['satchel', 1.2]] as const) {
     tweens.killTweensOf(limbs[name])
     tweens.chain({
       targets: limbs[name],
