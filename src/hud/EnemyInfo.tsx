@@ -3,6 +3,7 @@ import { icons } from '../art/hud'
 import { crystals } from '../art/status'
 import type { Combat, Enemy } from '../combat/combat'
 import { colorOf, WEAK } from '../combat/enemies'
+import { Status } from './Status'
 
 /** What an enemy is going to do, above its health bar. */
 export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
@@ -42,8 +43,19 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
   )
 }
 
+/** What makes this enemy special right now, below its health bar. */
+export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
+  const regrowth = combat.phase === 'player' && combat.regrowth(enemy)
+  return (
+    <>
+      <ColorBadge enemy={enemy} />
+      {!!regrowth && <Status icon={icons.heal} amount={`+${regrowth}`} tip={`Grows back: heals ${regrowth} at the end of your turn`} />}
+    </>
+  )
+}
+
 /** Which magic is weak against this enemy now, and which one next turn. */
-export function ColorBadge({ enemy }: { enemy: Enemy }) {
+function ColorBadge({ enemy }: { enemy: Enemy }) {
   const now = colorOf(enemy)
   const next = colorOf(enemy, 1)
   if (!now || !next) return null

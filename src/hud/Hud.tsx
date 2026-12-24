@@ -4,13 +4,14 @@ import { LOOKS } from '../battlefield/foes'
 import type { Combat, Enemy, Unit } from '../combat/combat'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
-import { ColorBadge, IntentBadge } from './EnemyInfo'
+import { EnemyStatuses, IntentBadge } from './EnemyInfo'
 import { Hand } from './Hand'
 import { MapPeek } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
 import { RelicBar } from './Relics'
 import { Reward } from './Reward'
 import { Settings } from './Settings'
+import { Status } from './Status'
 import { TopBar } from './TopBar'
 
 /** Where the bars float, in stage units. High enough to fit the status icons above the character. */
@@ -93,7 +94,7 @@ export function Hud(props: HudProps) {
       {phase !== 'intro' &&
         combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
-            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.weakened(enemy, enemy.burn, 'burn')} blockStays={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<ColorBadge enemy={enemy} />}>
+            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.weakened(enemy, enemy.burn, 'burn')} blockStays={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<EnemyStatuses combat={combat} enemy={enemy} />}>
               <IntentBadge combat={combat} enemy={enemy} />
             </Vitals>
           ) : null,
@@ -178,15 +179,6 @@ function Aim({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
         combat.aimAt(enemy)
       }}
     />
-  )
-}
-
-function Status({ icon, amount, tip }: { icon: string; amount: number; tip: string }) {
-  return (
-    <div className="status" key={amount} data-tip={tip}>
-      <img src={icon} alt="" />
-      <span>{amount}</span>
-    </div>
   )
 }
 

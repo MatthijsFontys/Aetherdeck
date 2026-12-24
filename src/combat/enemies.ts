@@ -25,6 +25,8 @@ export interface EnemyDef {
   colors?: School[]
   /** Its block is not removed at the start of its turn. */
   keepsBlock?: boolean
+  /** At the end of your turn it heals half of the health it lost in that turn. */
+  regrows?: boolean
 }
 
 /** The order in which the Crystal Stag changes colour. */
@@ -123,6 +125,18 @@ export const ENEMIES = {
   frogBass: frog('frogBass', 'Bass Frog'),
   frogTenor: frog('frogTenor', 'Tenor Frog'),
   frogSoprano: frog('frogSoprano', 'Soprano Frog'),
+  axolotl: {
+    look: 'axolotl',
+    name: 'Axolotl',
+    hp: 44,
+    coins: 25,
+    regrows: true,
+    rule: 'At the end of your turn it heals half of the damage you did in that turn.',
+    pattern: [
+      { kind: 'attack', damage: 8, hits: 1 },
+      { kind: 'attack', damage: 4, hits: 2 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -178,6 +192,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'bees', stop: 'battle', name: 'Bumblebees', enemies: Array(4).fill(ENEMIES.bumblebee), places: [625, 795, 965, 1135] },
   { id: 'snail', stop: 'battle', name: 'Snail Knight', enemies: [ENEMIES.snail], places: [890] },
   { id: 'frogs', stop: 'battle', name: 'Frog Choir', enemies: [ENEMIES.frogBass, ENEMIES.frogTenor, ENEMIES.frogSoprano], places: [700, 885, 1070] },
+  { id: 'axolotl', stop: 'battle', name: 'Axolotl', enemies: [ENEMIES.axolotl], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

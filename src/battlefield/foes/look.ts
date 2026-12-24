@@ -21,6 +21,8 @@ export interface Look {
   /** Its own way to hide behind block, or to get stronger. */
   guard?: (s: BattleScene, foe: Character) => Promise<void>
   puff?: (s: BattleScene, foe: Character) => Promise<void>
+  /** What else you see when it gets health back. */
+  healed?: (s: BattleScene, foe: Character) => void
   /** Something you can see on it that changes during the fight, such as the colour of the stag. */
   state?: {
     of: (enemy: Enemy) => string

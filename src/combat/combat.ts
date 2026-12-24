@@ -18,6 +18,8 @@ export interface Enemy extends Unit {
   /** Number of the place where it stands. */
   place: number
   x: number
+  /** Health at the end of its last turn, to know how much you hurt it since. */
+  before: number
   /** Beaten, and no longer on the battlefield. */
   gone: boolean
 }
@@ -172,7 +174,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, gone: false }
   }
 
   /** The enemy that your next card hits. */
@@ -472,7 +474,19 @@ export class Combat {
     }
   }
 
+  /** Health that an enemy like the Axolotl gets back at the end of your turn. */
+  regrowth({ def, before, hp }: Enemy) {
+    return def.regrows ? Math.floor((before - hp) / 2) : 0
+  }
+
   private async enemyTurn(enemy: Enemy) {
+    const regrown = this.regrowth(enemy)
+    if (regrown) {
+      enemy.hp += regrown
+      this.stage.heal(enemy.id, regrown)
+      this.changed()
+      await wait(750)
+    }
     if (!enemy.def.keepsBlock) enemy.block = 0
     if (enemy.burn > 0) {
       // Burn ignores block and gets one weaker every turn.
@@ -508,6 +522,7 @@ export class Combat {
       enemy.strength += intent.strength
     }
     enemy.step++
+    enemy.before = enemy.hp
     this.changed()
     await this.checkEnd()
   }

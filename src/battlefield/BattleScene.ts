@@ -277,6 +277,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
   heal(unitId: string, amount: number) {
     const unit = unitId === 'hero' ? this.hero : this.foe(unitId)
+    this.foes.get(unitId)?.look.healed?.(this, unit)
     sfx('heal')
     this.floatText({ x: unit.center.x + 40, y: unit.center.y - 10 }, `+${amount}`, '#8dffb0', 38)
     this.burst('spark', { x: unit.x, y: unit.y - 50 }, 16, { x: { min: -70, max: 70 }, speed: 0, speedY: { min: -190, max: -80 }, tint: [0x9dffc8, 0xeafff2], scale: { start: 0.55, end: 0 }, lifespan: 900 })

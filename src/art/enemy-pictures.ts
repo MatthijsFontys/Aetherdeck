@@ -1,4 +1,5 @@
 import type { LookName } from '../battlefield/foes'
+import { axolotlArt } from './axolotl'
 import { bumblebeeArt } from './bumblebee'
 import { frogBassArt, frogSopranoArt, frogTenorArt } from './frogs'
 import { golemArt } from './golem'
@@ -29,5 +30,6 @@ export const enemyPictures: Record<LookName, string> = {
   frogBass: still(frogBassArt, [-40, 0, 480, 510]),
   frogTenor: still(frogTenorArt, [-20, 0, 500, 510]),
   frogSoprano: still(frogSopranoArt, [0, 0, 480, 510]),
+  axolotl: still(axolotlArt, [-30, -10, 800, 600]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }
