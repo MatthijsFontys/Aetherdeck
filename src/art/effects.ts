@@ -1,5 +1,14 @@
 import { fireballArt } from './fireball'
-import { radial, star, svg } from './rig'
+import { radial, softFilter, star, svg } from './rig'
+
+/** Lines of a magic circle: two rings with runes in between, and a star of two squares. */
+function sigil(): string {
+  const around = (count: number, draw: (i: number) => string) => Array.from({ length: count }, (_, i) => `<g transform="rotate(${(i * 360) / count} 200 200)">${draw(i)}</g>`).join('')
+  const runes = ['M194 24 V46 M194 26 L205 33 L194 39', 'M200 24 V46 M192 30 L208 40 M208 30 L192 40', 'M193 46 L200 24 L207 46 M196 38 H204', 'M194 24 H206 L194 46 H206']
+  return `<circle cx="200" cy="200" r="188"/><circle cx="200" cy="200" r="154"/><circle cx="200" cy="200" r="76"/>
+    ${around(2, (i) => `<rect x="91" y="91" width="218" height="218" transform="rotate(${i * 45} 200 200)"/>`)}
+    ${around(16, (i) => `<path d="${runes[i % 4]}"/>`)}${around(8, () => '<circle cx="200" cy="107" r="7"/>')}`
+}
 
 /** Textures for spells and particles: name -> SVG. */
 export const effects: Record<string, string> = {
@@ -12,6 +21,7 @@ export const effects: Record<string, string> = {
   petal: svg('0 0 24 24', 36, 36, '', '<path d="M4 20 Q2 6 20 4 Q22 18 4 20Z" fill="#ffc4dc" stroke="#f29cc0" stroke-width="1.5"/>'),
   flame: svg('0 0 48 48', 72, 72, '', '<path d="M25 3 C28 14 41 18 40 31 C39 41 32 45 24 45 C15 45 8 40 8 30 C8 22 14 20 15 12 C20 15 21 19 21 22 C25 17 26 11 25 3Z" fill="#ff6b2c" stroke="#b5351d" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 22 C27 28 33 30 32 36 C31 41 28 42 24 42 C19 42 16 39 17 34 C18 30 21 31 25 22Z" fill="#ffd24a"/>'),
   ring: svg('0 0 200 200', 300, 300, '', '<circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="12"/>'),
+  sigil: svg('0 0 400 400', 600, 600, softFilter(5), `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#8a4dff" stroke-width="11" opacity=".85" filter="url(#soft)">${sigil()}</g><g stroke="#fff3cf" stroke-width="4.5">${sigil()}</g></g>`),
   root: svg(
     '0 0 62 150', 93, 225,
     '<linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#e8b071"/><stop offset=".45" stop-color="#b8743f"/><stop offset="1" stop-color="#8a5330"/></linearGradient>',
