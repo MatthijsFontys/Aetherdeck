@@ -32,11 +32,9 @@ interface CardPanelProps {
   cards: CardDef[]
   empty?: string
   onClose: () => void
-  /** Text below a card. */
-  caption?: (card: CardDef) => ReactNode
 }
 
-export function CardPanel({ title, icon, note, cards, empty, onClose, caption }: CardPanelProps) {
+function CardPanel({ title, icon, note, cards, empty, onClose }: CardPanelProps) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
@@ -51,18 +49,25 @@ export function CardPanel({ title, icon, note, cards, empty, onClose, caption }:
           </button>
         </header>
         {cards.length ? (
-          <div className="pile-cards">
-            {cards.map((card, i) => (
-              <figure key={i}>
-                <CardFace def={card} />
-                {caption && <figcaption>{caption(card)}</figcaption>}
-              </figure>
-            ))}
-          </div>
+          <CardGrid cards={cards} />
         ) : (
           <p className="none">{empty}</p>
         )}
       </div>
+    </div>
+  )
+}
+
+/** `caption` is the text below a card. */
+export function CardGrid({ cards, caption }: { cards: CardDef[]; caption?: (card: CardDef) => ReactNode }) {
+  return (
+    <div className="pile-cards">
+      {cards.map((card, i) => (
+        <figure key={i}>
+          <CardFace def={card} />
+          {caption && <figcaption>{caption(card)}</figcaption>}
+        </figure>
+      ))}
     </div>
   )
 }
