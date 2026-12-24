@@ -21,7 +21,7 @@ export const PRICES: Partial<Record<SpellId | RelicId, number>> = {
 const STORE = 'run'
 /** Everything about a run that has to survive a refresh. */
 const SAVED = [
-  'act', 'map', 'trail', 'busy', 'encounter', 'met', 'coins', 'earned', 'stolen', 'deck', 'masteries', 'collected', 'relics', 'reward', 'offer', 'relicOffer',
+  'act', 'map', 'trail', 'busy', 'encounter', 'met', 'coins', 'earned', 'stolen', 'deck', 'masteries', 'relics', 'reward', 'offer', 'relicOffer',
   'opened', 'shop', 'deals', 'taken', 'bossHealth', 'wound', 'lostHealth', 'stats',
 ] as const
 
@@ -57,8 +57,6 @@ export class Run {
   deck: SpellId[] = []
   /** Chosen on the title screen. They stay the same for the whole run. */
   masteries: MasteryName[] = []
-  /** Fights with an extra card from a Collector. */
-  private collected = 0
   /** Coins for the last fight you won. Nothing for an enemy that flew away. */
   reward = 0
   /** Cards to choose from after a won fight. */
@@ -165,7 +163,6 @@ export class Run {
     this.earned = 0
     this.stolen = 0
     this.masteries = masteriesToPlay()
-    this.collected = 0
     this.deck = startingDeck(this.masteries)
     this.offer = []
     this.relics = []
@@ -225,14 +222,14 @@ export class Run {
     this.earned += coins
   }
 
-  /** One card more from a Collector. If you have several, they take turns. */
+  /** One card more from each Collector. */
   private collect(offer: SpellId[]): SpellId[] {
-    const collectors = this.masteries.filter((name) => masteryOf(name).collects)
-    if (!collectors.length) return offer
-    const collector = collectors[this.collected++ % collectors.length]
-    this.combat.use(collector)
-    const [extra] = shuffle(PRIZES.filter((def) => def.school === masteryOf(collector).collects && !offer.includes(def.id)))
-    return [...offer, extra.id]
+    for (const collector of this.masteries.filter((name) => masteryOf(name).collects)) {
+      this.combat.use(collector)
+      const [extra] = shuffle(PRIZES.filter((def) => def.school === masteryOf(collector).collects && !offer.includes(def.id)))
+      offer = [...offer, extra.id]
+    }
+    return offer
   }
 
   /** Puts a card from the offer in the place of an old one. */
