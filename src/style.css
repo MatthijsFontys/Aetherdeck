@@ -310,6 +310,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .leave-run button { flex: 1; padding: 9px 12px; color: #fff; font-size: 20px !important; }
 .leave-run .stay { background: linear-gradient(#79a65a, #4c7a3d); border-color: #c3e39b !important; }
 .leave-run p { flex-basis: 100%; margin: 0; text-align: center; font-size: 17px; }
+.reminder .modal-panel { width: 480px; }
+.reminder h2 { margin-top: 8px; text-align: center; font-size: 27px; }
+.reminder .leave-run { margin-top: 0; border: 0; }
 .volume { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
 .volume .mute { width: 52px; height: 52px; border-radius: 14px; background: #c98947; border: 3px solid var(--ink); display: grid; place-items: center; }
 .volume .mute:hover { filter: brightness(1.12); }

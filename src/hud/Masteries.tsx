@@ -5,6 +5,8 @@ import { BIG_MASTERIES, bigMasteryOf, canTakeMore, chooseFor, MASTERIES, MAX_POI
 import { sfx } from '../sfx'
 import { GOLD, MenuButton } from './Title'
 
+/** What a big mastery is called in the game. */
+const BIG = 'Awakening'
 const NAMES: Record<School, string> = { fire: 'Fire', storm: 'Storm', ward: 'Ward', arcane: 'Arcane' }
 const COLORS: Record<School, string> = { fire: '#ff7a4d', storm: '#ffd04a', ward: '#5cc3ff', arcane: '#b57bff' }
 
@@ -86,7 +88,7 @@ export function Masteries({ onClose }: { onClose: () => void }) {
       {branch('ward')}
       {branch('arcane')}
       <button className="start-over" disabled={!used} onClick={() => change([])}>
-        Start over
+        Reset points
       </button>
       <MenuButton art={GOLD} className="done" onClick={onClose}>
         Done
@@ -142,14 +144,13 @@ function Crystal({ big }: { big?: BigMastery }) {
 
 function Explanation({ points, left, big, goal }: { points: Points; left: number; big?: BigMastery; goal: BigMastery | null }) {
   const shown = goal ?? big
-  const none = left === SMALL_POINTS
   if (shown) {
-    const recipe = schoolsOf(shown).map((school) => `any ${shown.needs[school]} in ${NAMES[school]}`)
+    const recipe = schoolsOf(shown).map((school) => `${shown.needs[school]} ${NAMES[school]}`)
     return (
       <div className="explanation" style={colorsOf(shown)}>
         <h3>{shown.name}</h3>
         <p>{shown.text}</p>
-        <small>{shown === big ? 'This is your big mastery' : `Needs ${recipe.join(' and ')}. Click to choose`}</small>
+        <small>{recipe.join(' + ')}</small>
       </div>
     )
   }
@@ -159,15 +160,16 @@ function Explanation({ points, left, big, goal }: { points: Points; left: number
   const closest = near.filter((option) => count(option) === count(near[0])).slice(0, 2)
   return (
     <div className="explanation">
-      <h3>Your big mastery</h3>
-      {none && <p>Go deep into one branch, or mix two. Point at an icon to see where it leads.</p>}
-      {!none && !near.length && <p>You cannot reach one like this. Click a mastery to take your point back.</p>}
-      {!none &&
+      <h3>{BIG}</h3>
+      {left === SMALL_POINTS || !near.length ? (
+        <p>Spend mastery points to unlock your {BIG}</p>
+      ) : (
         closest.map((option) => (
           <p key={option.name}>
-            {missing(points, option).map((m) => `${m.count} more in ${NAMES[m.school]}`).join(' and ')} for <b>{option.name}</b>
+            {missing(points, option).map((m) => `${m.count} more ${NAMES[m.school]}`).join(' + ')} for <b>{option.name}</b>
           </p>
-        ))}
+        ))
+      )}
     </div>
   )
 }
