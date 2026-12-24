@@ -97,10 +97,11 @@ export const GAME_RELICS: Record<RelicId, { helps: string; open?: string }> = {
 
 /** Relics we are only talking about. */
 export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big' | 'small'; text: string; helps: string; open?: string }[] = [
-  { status: 'idea', name: 'Dragon Heart', size: 'big', text: 'Burn no longer gets weaker every turn.', helps: 'Fire. Every bit of Burn stays for the whole fight', open: 'With Boiling Point you get to 15 Burn much faster.' },
-  { status: 'idea', name: 'Endless Quiver', size: 'big', text: 'When your hand is empty, draw 2 cards.', helps: 'Storm, and every deck with a lot of cheap cards', open: 'Spark comes back to your hand and Supernova stays in it, so with those your hand is rarely empty.' },
-  { status: 'idea', name: 'Giant’s Shield', size: 'big', text: 'Every time a card gives you block, deal 3 damage to a random enemy.', helps: 'Ward. You attack while you defend', open: 'A bit like the Moon Pendant. Together they could be very strong.' },
-  { status: 'idea', name: 'Black Star', size: 'big', text: 'Supernova costs 3 less.', helps: 'Supernova decks', open: 'Does nothing without a Supernova in your deck. Maybe you should get one with it?' },
+  { status: 'idea', name: 'Dragon Heart', size: 'big', text: 'Burn gets 1 stronger every turn, instead of 1 weaker.', helps: 'Fire. One Kindle does 4, 5, 6, 7 damage instead of 4, 3, 2, 1', open: 'With Boiling Point every burning enemy explodes sooner or later, even if you do nothing.' },
+  { status: 'idea', name: 'Thunder Drum', size: 'big', text: 'Every third card you play in a turn gives 1 mana.', helps: 'Storm. Spark keeps coming back, so it keeps the drum going', open: 'Same rhythm as Firestorm and Static Shield, so with those every third card does two things.' },
+  { status: 'idea', name: 'Mirror Shield', size: 'big', text: 'All damage you block goes back to the enemy that hit you.', helps: 'Ward. The harder they hit you, the harder it hits them', open: 'Do you Shatter your block now, or keep it for the mirror?' },
+  { status: 'idea', name: 'Magician’s Deck', size: 'big', text: 'Every extra card you draw in your turn deals 4 damage to a random enemy.', helps: 'Arcane miracle turns: Dark Bargain becomes 8 damage and 2 cards for 0 mana', open: 'Also good with Tailwind, so Storm and Arcane together.' },
+  { status: 'idea', name: 'Black Candle', size: 'big', text: 'Your attacks deal 1 more damage for every 5 health you are missing.', helps: 'Arcane Vengeance decks. Paying health makes every next card stronger', open: 'Soul Drain heals you, so it also makes you weaker again.' },
 ]
 
 /** What we think of the masteries. Their names and texts are in src/masteries.ts. */
