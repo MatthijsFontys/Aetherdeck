@@ -98,7 +98,7 @@ export function Hud(props: HudProps) {
       {phase !== 'intro' &&
         combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
-            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.received(enemy, enemy.burn, 'burn')} keepsBlock={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<EnemyStatuses combat={combat} enemy={enemy} />}>
+            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.received(enemy, enemy.burn, 'burn')} burnGrows={combat.has('dragonHeart')} keepsBlock={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<EnemyStatuses combat={combat} enemy={enemy} />}>
               <IntentBadge combat={combat} enemy={enemy} />
             </Vitals>
           ) : null,
@@ -128,7 +128,7 @@ export function Hud(props: HudProps) {
   )
 }
 
-function Vitals({ unit, burnDamage = unit.burn, keepsBlock, style, side, statuses, children }: { unit: Unit; burnDamage?: number; keepsBlock?: boolean; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
+function Vitals({ unit, burnDamage = unit.burn, burnGrows, keepsBlock, style, side, statuses, children }: { unit: Unit; burnDamage?: number; burnGrows?: boolean; keepsBlock?: boolean; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
   // Starts at the edge of the heart, so the last few health points stay visible.
   const width = unit.hp > 0 ? `calc(9px + (100% - 11px) * ${unit.hp / unit.maxHp})` : '0%'
   return (
@@ -156,7 +156,7 @@ function Vitals({ unit, burnDamage = unit.burn, keepsBlock, style, side, statuse
         )}
       </div>
       <div className="statuses">
-        {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: takes ${burnDamage} damage at the start of its turn, then drops by 1`} />}
+        {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: takes ${burnDamage} damage at the start of its turn, then ${burnGrows ? 'grows' : 'drops'} by 1`} />}
         {unit.strength > 0 && <Status icon={icons.strength} amount={unit.strength} tip={`Strength: every hit deals ${unit.strength} more damage`} />}
         {statuses}
       </div>

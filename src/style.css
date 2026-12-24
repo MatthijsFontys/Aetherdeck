@@ -393,18 +393,18 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .loot { position: absolute; left: 0; right: 0; top: 566px; margin: 0; display: flex; justify-content: center; align-items: center; gap: 8px; font: 32px var(--display); text-shadow: var(--outline); animation: pop 0.45s; }
 .loot img { width: 38px; }
 .found { position: absolute; left: 0; right: 0; top: 116px; text-align: center; color: var(--ink); animation: found 0.6s 0.35s backwards; }
-.found h2 { margin: 0; font: 30px var(--display); color: #fff; text-shadow: var(--outline); }
+.found h2 { position: relative; z-index: 1; margin: 0; font: 30px var(--display); color: #fff; text-shadow: var(--outline); }
 /* On both sides of the chest. */
 .found .relic-picks { gap: 270px; margin-top: 26px; }
 .found .relic-picks:has(:nth-child(3)) { gap: 90px; }
 .found .relic-picks button, .found .relic-picks button:hover { flex-basis: 240px; isolation: isolate; padding: 0 20px 18px; background: none; color: #f4ead6; }
 /* Light behind the relic, and a soft shadow without edges behind the text. */
-.found .relic-picks button::before { content: ''; position: absolute; left: 50%; top: 70px; width: 270px; height: 270px; margin: -135px; z-index: -1; border-radius: 50%; background: radial-gradient(#fff2bd 0, #ffd66b99 24%, #ffc93c33 48%, #ffc93c00 68%); opacity: 0.6; transition: opacity 0.2s; animation: flicker 2.6s ease-in-out infinite alternate; }
-.found .relic-picks button::after { content: ''; position: absolute; inset: 138px -4px -4px; z-index: -1; border-radius: 40px; background: #0f1824c4; filter: blur(15px); transition: background 0.2s; }
+.found .relic-picks button::before { content: ''; position: absolute; left: 50%; top: 77px; width: 290px; height: 290px; margin: -145px; z-index: -1; border-radius: 50%; background: radial-gradient(#fff2bd 0, #ffd66b99 24%, #ffc93c33 48%, #ffc93c00 68%); opacity: 0.6; transition: opacity 0.2s; animation: flicker 2.6s ease-in-out infinite alternate; }
+.found .relic-picks button::after { content: ''; position: absolute; inset: 150px -4px -4px; z-index: -1; border-radius: 40px; background: #0f1824c4; filter: blur(15px); transition: background 0.2s; }
 .found .relic-picks button:hover::after { background: #0f1824ea; }
 .found .relic-picks button:hover::before { opacity: 1; }
 .found .relic-picks button > * { position: relative; }
-.found .relic-picks img { width: 142px; will-change: transform; animation: hover-float 1.05s ease-in-out infinite alternate; }
+.found .relic-picks img { width: 154px; filter: drop-shadow(0 0 1px #fff3cf) drop-shadow(0 0 7px #ffe9b080); will-change: transform; animation: hover-float 1.05s ease-in-out infinite alternate; }
 .found .relic-picks button + button img { animation-delay: -0.6s; }
 .found .relic-picks img { transition: scale 0.2s, filter 0.2s; }
 .found .relic-picks button:hover img { scale: 1.14; }
@@ -422,13 +422,21 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .stranger.pleased { animation: hop 0.55s; }
 .stranger.pleased .tail { animation: wag 1.3s ease-in-out infinite; }
 .lantern.mushroom { width: 150px; height: 150px; margin: -75px; background: radial-gradient(#86b4ff80, #7a7bff30 45%, #7a7bff00 70%); }
-.found .deals { gap: 276px; margin-top: 18px; }
+.rune { position: absolute; width: 96px; height: 150px; margin: -75px -48px; border-radius: 50%; background: radial-gradient(closest-side, #6dfff099, #35d9d040 50%, #35d9d000); mix-blend-mode: screen; opacity: 0; animation: rune 5.6s ease-in-out infinite; }
+.spore, .firefly { position: absolute; width: 5px; height: 5px; border-radius: 50%; pointer-events: none; }
+.spore { background: #d8f0ff; box-shadow: 0 0 6px 2px #7cc4ff; opacity: 0; animation: spore linear infinite; }
+.firefly { background: #fffbd0; box-shadow: 0 0 6px 2px #ffe36a, 0 0 16px 6px #ffc93c55; animation: wander ease-in-out infinite alternate, twinkle ease-in-out infinite alternate; }
+.found .deals { gap: 276px; margin-top: 14px; }
 .found .deals button, .found .deals button:hover { flex-basis: 330px; gap: 7px; }
+/* Calm moonlight, so the trees do not shine through the details of a relic. */
+.found .deals button::before { top: 82px; width: 310px; height: 310px; margin: -155px; background: radial-gradient(closest-side, #a9b4e6f0 0, #6f78bfd8 40%, #3a3f7e90 66%, #20244d00); opacity: 0.9; animation: none; }
+.found .deals button::after { inset: 158px -4px -4px; }
 .deals button + button .gains img { animation-delay: -0.6s; }
-.gains { display: flex; justify-content: center; gap: 14px; height: 142px; align-items: center; }
-.found .gains img { width: 128px; margin: 0; }
-.found.taken .gains { height: 88px; }
-.found.taken .gains img { width: 84px; }
+.gains { display: flex; justify-content: center; gap: 14px; height: 160px; align-items: center; }
+.found .gains img { width: 148px; margin: 0; }
+.found .gains img:not(:only-child) { width: 134px; }
+.found.taken .gains { height: 92px; }
+.found.taken .gains img:nth-child(n) { width: 90px; }
 .found .gains img + img { animation-delay: -0.4s; }
 .found span b { color: #ffe08a; }
 .found .price-of-deal { margin-top: 3px; color: #ff9d8f; }
@@ -553,6 +561,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes wag { 0%, 48%, 100% { transform: none; } 56% { transform: rotate(8deg); } 65% { transform: rotate(-4deg); } 74% { transform: rotate(7deg); } 84% { transform: rotate(-3deg); } 92% { transform: none; } }
 @keyframes sway { 0%, 34%, 100% { transform: none; } 43%, 70% { transform: rotate(1.6deg); } 80% { transform: rotate(-0.6deg); } 87% { transform: none; } }
 @keyframes hop { 25% { transform: scale(1.03, 0.95); } 55% { transform: translateY(-14px); } 85% { transform: scale(1.02, 0.97); } }
+@keyframes rune { 0%, 55%, 100% { opacity: 0; } 18%, 30% { opacity: 1; } }
+@keyframes spore { 12% { opacity: 0.9; } 35% { transform: translate(9px, -42px); } 70% { opacity: 0.8; transform: translate(-7px, -88px); } 100% { opacity: 0; transform: translate(5px, -128px); } }
+@keyframes wander { 30% { transform: translate(calc(var(--x) * 0.7), calc(var(--y) * -0.3)); } 65% { transform: translate(calc(var(--x) * 0.3), var(--y)); } 100% { transform: translate(var(--x), calc(var(--y) * 0.5)); } }
+@keyframes twinkle { 0%, 25% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes hover-float { from { transform: translateY(6px) rotate(-2deg); } to { transform: translateY(-9px) rotate(2deg); } }
 @keyframes nod { 30% { transform: rotate(3deg) translateY(2px); } 65% { transform: rotate(-1.2deg); } }
 @keyframes flicker { 0% { opacity: 0.65; } 40% { opacity: 0.9; } 60% { opacity: 0.75; } 100% { opacity: 1; transform: scale(1.07); } }

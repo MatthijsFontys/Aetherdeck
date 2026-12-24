@@ -1,11 +1,34 @@
-import { useSyncExternalStore } from 'react'
-import { icons } from '../art/hud'
+import { useSyncExternalStore, type CSSProperties } from 'react'
 import { relicArt, roomArt } from '../art/pictures'
 import { RELICS } from '../combat/relics'
 import type { Deal } from '../deals'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { RoomFrame } from './Room'
+
+/** Where they are in the background picture. */
+const MUSHROOMS = [[98, 482], [1191, 474], [111, 602], [1149, 598]]
+const RUNES = [[320, 365], [508, 388], [773, 372], [981, 368]]
+const between = (min: number, max: number) => min + Math.random() * (max - min)
+const SPORES = MUSHROOMS.flatMap(([x, y]) =>
+  Array.from({ length: 6 }, (_, i): CSSProperties => ({ left: x + between(-32, 32), top: y - between(0, 25), scale: between(0.6, 1.2), animationDuration: `${between(3.2, 5)}s`, animationDelay: `${-i * 0.8}s` })),
+)
+const FIREFLIES = Array.from({ length: 20 }, (_, i) => {
+  const x = i % 2 ? between(20, 420) : between(860, 1260) // most of them on the sides, away from the texts
+  return { left: x, top: between(330, 690), scale: between(0.6, 1.2), animationDuration: `${between(5, 9)}s, ${between(1.6, 3.4)}s`, animationDelay: `${-between(0, 9)}s`, '--x': `${between(-130, 130)}px`, '--y': `${between(-90, 60)}px` } as CSSProperties
+})
+
+/** The forest is alive: fireflies, spores above the mushrooms, and runes that light up one after another. */
+function Forest() {
+  return (
+    <>
+      {MUSHROOMS.map(([left, top]) => <i key={left} className="lantern mushroom" style={{ left, top }} />)}
+      {RUNES.map(([left, top], i) => <i key={left} className="rune" style={{ left, top, animationDelay: `${i * 0.7}s` }} />)}
+      {SPORES.map((style, i) => <i key={i} className="spore" style={style} />)}
+      {FIREFLIES.map((style, i) => <i key={i} className="firefly" style={style} />)}
+    </>
+  )
+}
 
 /** Two deals. You take one, or you walk away. */
 export function Mystery({ run, onMap }: { run: Run; onMap: () => void }) {
@@ -14,10 +37,7 @@ export function Mystery({ run, onMap }: { run: Run; onMap: () => void }) {
 
   return (
     <RoomFrame run={run} onMap={onMap} name="A Strange Meeting" picture="mystery" leave={taken ? 'Continue' : 'Walk away'}>
-      <i className="lantern mushroom" style={{ left: 98, top: 482 }} />
-      <i className="lantern mushroom" style={{ left: 1191, top: 474 }} />
-      <i className="lantern mushroom" style={{ left: 111, top: 602 }} />
-      <i className="lantern mushroom" style={{ left: 1149, top: 598 }} />
+      <Forest />
       <div className={`stranger ${taken ? 'pleased' : ''}`} role="img" aria-label="A fox in a purple cloak, who holds out both paws">
         <img className="tail" src={roomArt('stranger-tail')} alt="" />
         <img src={roomArt('stranger')} alt="" />
@@ -59,7 +79,7 @@ function Gains({ deal }: { deal: Deal }) {
       {deal.relics.map((id) => (
         <img key={id} src={relicArt(RELICS[id].name)} alt="" />
       ))}
-      {!!deal.coins && <img src={icons.coin} alt="" />}
+      {!!deal.coins && <img src={roomArt('coin-pouch')} alt="" />}
     </div>
   )
 }

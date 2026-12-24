@@ -91,7 +91,7 @@ const MAX_HAND = 9
 const WAY_BACK = 740
 /** The Storm Bell rings at every so many cards. */
 const BELL_CARDS = 4
-/** Firestorm and Static Shield work at every so many cards. */
+/** Firestorm, Static Shield and Thunderbloom work at every so many cards. */
 const COMBO_CARDS = 3
 /** With Boiling Point, an enemy with this much Burn explodes. */
 const BOILING = 15
@@ -141,8 +141,13 @@ export class Combat {
   savedMana = 0
   /** Damage that every next card also deals this turn. */
   charge = 0
+  /** Health you lost this fight, for Vengeance. */
+  private wounds = 0
+  /** Health you paid since your last attack, for the Voodoo Doll. */
+  private grudge = 0
   /** This turn, for cards that count. */
   private healed = 0
+  private radiances = 0
   private lost = 0
   private played = 0
   /** Cards of each kind of magic you played this turn. Counts from the click, because the next card may get cheaper. */
@@ -198,6 +203,8 @@ export class Combat {
     this.mana = 0
     this.savedMana = 0
     this.charge = 0
+    this.wounds = 0
+    this.grudge = 0
     this.relics = relics
     this.masteries = masteries
     this.uses = {}
@@ -278,15 +285,12 @@ export class Combat {
     return [...this.relics, ...this.masteries].includes(what)
   }
 
-  /** How far the Storm Bell is this turn, from 0 to 3 cards. */
-  get bellCount() {
-    return this.played % BELL_CARDS
-  }
-
-  /** What a mastery is counting, if it counts something. */
-  countOf(mastery: MasteryName) {
-    if (mastery === 'Firestorm' || mastery === 'Static Shield') return this.played % COMBO_CARDS
-    return mastery === 'Stargazer' ? this.stars : 0
+  /** What a relic or mastery is counting, if it counts something. */
+  countOf(what: RelicId | MasteryName) {
+    if (what === 'stormBell') return this.played % BELL_CARDS
+    if (what === 'Firestorm' || what === 'Static Shield' || what === 'thunderbloom') return this.played % COMBO_CARDS
+    if (what === 'voodooDoll') return this.grudge * RELICS.voodooDoll.amount
+    return what === 'Stargazer' ? this.stars : 0
   }
 
   /** The icon lights up. */
@@ -385,6 +389,7 @@ export class Combat {
   private async smell() {
     const dealt = Math.min(this.hero.hp, this.stink)
     this.hero.hp -= dealt
+    this.wounds += dealt
     this.stage.hurt('hero', { dealt, blocked: 0, by: 'stink' })
     this.changed()
     await wait(550)
@@ -429,6 +434,7 @@ export class Combat {
       text = change(text, def.damage, this.isDoubleStrike(def) ? `${damage}×2` : damage)
     }
     if (def.block) text = change(text, def.block, this.blockFrom(def))
+    if (def.heal) text = change(text, def.heal, this.healingFrom(def.heal))
     if (def.nextMana) text = change(text, def.nextMana, this.nextManaFrom(def))
     return text
   }
@@ -438,7 +444,7 @@ export class Combat {
     return damage && damage + this.extraDamage(def, cost)
   }
 
-  /** Masteries that make a card hit harder right now. */
+  /** Masteries that make a card hit harder right now. The Voodoo Doll comes on top. */
   private boosts({ school }: CardDef, cost: number): MasteryName[] {
     const boosts: MasteryName[] = []
     if (this.has('Light Work') && cost === 0) boosts.push('Light Work')
@@ -447,7 +453,7 @@ export class Combat {
   }
 
   private extraDamage(def: CardDef, cost: number) {
-    return this.boosts(def, cost).reduce((sum, mastery) => sum + amountOf(mastery), 0)
+    return this.boosts(def, cost).reduce((sum, mastery) => sum + amountOf(mastery), this.countOf('voodooDoll'))
   }
 
   private isDoubleStrike({ id }: CardDef) {
@@ -465,8 +471,7 @@ export class Combat {
   }
 
   private situation(target: Unit, played: number): Situation {
-    const { hp, maxHp, block } = this.hero
-    return { burn: target.burn, block, missingHp: maxHp - hp, healed: this.healed, played }
+    return { burn: target.burn, block: this.hero.block, lost: this.wounds, healed: this.healed, radiances: this.radiances, played }
   }
 
   livingEnemies() {
@@ -509,6 +514,7 @@ export class Combat {
     this.savedMana = 0
     this.charge = 0
     this.healed = 0
+    this.radiances = 0
     this.lost = 0
     for (const card of this.cards) card.raised = 0
     this.hasPaid = false
@@ -556,7 +562,8 @@ export class Combat {
     return this.hand.filter((card) => this.canPlay(card) && (card.def.pay ?? 0) < this.hero.hp)
   }
 
-  private async draw(count: number) {
+  /** An `extra` card is one that you draw during your turn. */
+  private async draw(count: number, extra = false) {
     for (let i = 0; i < count && this.hand.length < MAX_HAND; i++) {
       if (!this.drawPile.length) {
         if (!this.discardPile.length) return
@@ -568,6 +575,11 @@ export class Combat {
       this.sound('draw')
       this.changed()
       await wait(80)
+      if (extra && this.has('magiciansDeck')) {
+        await this.strike('magiciansDeck', RELICS.magiciansDeck.amount, shuffle(this.reachable()).slice(0, 1), 60)
+        await this.checkEnd()
+        if (this.isOver()) return
+      }
     }
   }
 
@@ -613,15 +625,19 @@ export class Combat {
           this.hero.block += amountOf('Static Shield')
           this.use('Static Shield')
         }
+        if (this.has('thunderbloom') && this.countOf('thunderbloom') === 0) {
+          this.mana += RELICS.thunderbloom.amount
+          this.use('thunderbloom')
+        }
         if (this.has('prism') && this.lastSchool && this.lastSchool !== def.school) await this.strike('prism', RELICS.prism.amount, this.livingEnemies())
-        if (this.has('stormBell') && this.bellCount === 0) await this.strike('stormBell', RELICS.stormBell.amount, this.livingEnemies())
+        if (this.has('stormBell') && this.countOf('stormBell') === 0) await this.strike('stormBell', RELICS.stormBell.amount, this.livingEnemies())
       }
       this.lastSchool = def.school
     }
     this.playing = this.playing.filter((c) => c !== card)
     this.changed()
     await this.checkEnd()
-    if (draws && !this.isOver()) await this.draw(draws)
+    if (draws && !this.isOver()) await this.draw(draws, true)
     if (def.returns && !this.isOver() && this.hand.length < MAX_HAND) {
       card.raised++
       this.hand = [...this.hand, card]
@@ -641,6 +657,11 @@ export class Combat {
     const twice = this.isDoubleStrike(def) && !dusty.length
     await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...targets.map((t, i) => this.received(t, amounts[i], def.id))))
     for (const mastery of boosts) this.use(mastery)
+    if (def.id === 'radiance') this.radiances++
+    if (this.grudge && amounts.some(Boolean)) {
+      this.grudge = 0 // before you pay, so what this card costs counts for the next attack
+      this.use('voodooDoll')
+    }
     const paid = this.affectHero(def, echo)
     if (!this.hero.hp) return
     const reached = targets.filter((target) => !target.dusty)
@@ -695,6 +716,8 @@ export class Combat {
       hero.block -= blocked
       hero.hp -= dealt
       this.lost += dealt
+      this.wounds += dealt
+      if (this.has('voodooDoll')) this.grudge += dealt
       this.stage.hurt('hero', { dealt, blocked, by: 'self' })
       if (blocked) this.use('Blood Shield')
       if (!hero.hp) return dealt
@@ -710,12 +733,16 @@ export class Combat {
     hero.block += this.blockFrom(def)
     if (def.block && this.has('Thick Bubbles')) this.use('Thick Bubbles')
     if (def.heal) this.heal(def.heal)
-    if (def.uses === 'block') hero.block = 0
+    if (def.uses === 'block') hero.block -= Math.floor(hero.block / 2)
     return dealt
   }
 
   private blockFrom(def: CardDef) {
     return def.block ? def.block + (this.has('Thick Bubbles') ? amountOf('Thick Bubbles') : 0) : 0
+  }
+
+  private healingFrom(amount: number) {
+    return this.has('pearlHarp') ? amount * RELICS.pearlHarp.amount : amount
   }
 
   private nextManaFrom(def: CardDef) {
@@ -750,6 +777,8 @@ export class Combat {
 
   private heal(amount: number) {
     const { hero } = this
+    amount = this.healingFrom(amount)
+    if (this.has('pearlHarp')) this.use('pearlHarp')
     const extra = Math.max(0, hero.hp + amount - hero.maxHp)
     this.healed += amount
     hero.hp += amount - extra
@@ -778,9 +807,12 @@ export class Combat {
     if (this.mend(enemy, this.regrowth(enemy))) await wait(750)
     if (!enemy.def.keepsBlock) enemy.block = 0
     if (enemy.burn > 0) {
-      // Burn ignores block and gets one weaker every turn.
+      // Burn ignores block and gets one weaker every turn, or stronger with the Dragon Heart.
       this.damage(enemy, enemy.burn, 'burn')
-      enemy.burn--
+      if (this.has('dragonHeart') && enemy.hp > 0) {
+        enemy.burn += RELICS.dragonHeart.amount
+        this.use('dragonHeart')
+      } else enemy.burn--
       if (!enemy.burn) this.stage.setBurning(enemy.id, false)
       this.changed()
       await wait(550)
@@ -943,6 +975,7 @@ export class Combat {
     const dealt = Math.min(unit.hp, amount - blocked)
     unit.block -= blocked
     unit.hp -= dealt
+    if (unit === this.hero) this.wounds += dealt
     this.stage.hurt(unit.id, { dealt: amount - blocked, blocked, by })
     const enemy = this.enemies.find((e) => e === unit)
     if (enemy?.acorns && amount - blocked >= DROPS_AT) enemy.acorns--
