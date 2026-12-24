@@ -97,7 +97,12 @@ export const GAME_RELICS: Record<RelicId, { helps: string; open?: string }> = {
 }
 
 /** Relics we are only talking about. */
-export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big' | 'small'; text: string; helps: string; open?: string }[] = []
+export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big' | 'small'; text: string; helps: string; open?: string }[] = [
+  { status: 'idea', name: 'Dragon Heart', size: 'big', text: 'Burn no longer gets weaker every turn.', helps: 'Fire. Every bit of Burn stays for the whole fight', open: 'With Boiling Point you get to 15 Burn much faster.' },
+  { status: 'idea', name: 'Endless Quiver', size: 'big', text: 'When your hand is empty, draw 2 cards.', helps: 'Storm, and every deck with a lot of cheap cards', open: 'Spark comes back to your hand and Supernova stays in it, so with those your hand is rarely empty.' },
+  { status: 'idea', name: 'Giant’s Shield', size: 'big', text: 'Every time a card gives you block, deal 3 damage to a random enemy.', helps: 'Ward. You attack while you defend', open: 'A bit like the Moon Pendant. Together they could be very strong.' },
+  { status: 'idea', name: 'Black Star', size: 'big', text: 'Supernova costs 3 less.', helps: 'Supernova decks', open: 'Does nothing without a Supernova in your deck. Maybe you should get one with it?' },
+]
 
 /** What we think of the masteries. Their names and texts are in src/masteries.ts. */
 export const MASTERY_NOTES: Record<string, { why: string; open?: string }> = {
