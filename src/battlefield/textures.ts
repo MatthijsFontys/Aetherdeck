@@ -21,7 +21,7 @@ import { mushroomBlueArt, mushroomGoldArt, mushroomPurpleArt, mushroomRedArt } f
 import { oakArt } from '../art/oak'
 import { otterArt } from '../art/otter'
 import { queenArt } from '../art/queen'
-import { partSvg, type RigArt } from '../art/rig'
+import { partSheet, svgSheet, type Place, type RigArt, type Sheet } from '../art/rig'
 import { scenery } from '../art/scenery'
 import { skunkArt } from '../art/skunk'
 import { slimeArt } from '../art/slime'
@@ -77,37 +77,43 @@ export const RIGS: Record<string, RigArt> = {
 /** Turns all SVG art into canvases that Phaser can use as textures. */
 export async function drawTextures(): Promise<Map<string, HTMLCanvasElement>> {
   const sources = new Map<string, string>()
-  for (const [name, art] of Object.entries(RIGS)) {
-    for (const part of art.parts) sources.set(`${name}.${part.name}`, partSvg(art, part, art.textureScale))
-  }
   for (const layer of scenery) sources.set(`scenery.${layer.name}`, layer.svg)
   for (const [name, source] of Object.entries(effects)) sources.set(name, source)
   for (const name of ['cardRed', 'cardBlue', 'cardGold', 'cardViolet'] as const) sources.set(name, titleArt[name])
 
-  const drawn = [...sources].map(async ([key, source]) => [key, await rasterize(key, source)] as const)
-  return new Map(await Promise.all([...drawn, toCanvas('titleBackground', titleBackground).then((canvas) => ['titleBackground', canvas] as const)]))
+  const characters = Object.entries(RIGS).map(([name, art]) => cutUp(name, art.parts.map((part) => `${name}.${part.name}`), partSheet(art)))
+  const others = cutUp('effects and scenery', [...sources.keys()], svgSheet([...sources.values()]))
+  const title = load('titleBackground', titleBackground).then((image) => [['titleBackground', cut(image)] as const])
+  return new Map((await Promise.all([...characters, others, title])).flat())
 }
 
-async function rasterize(key: string, source: string): Promise<HTMLCanvasElement> {
-  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }))
+/** Draws the sheet once, because cutting from the SVG itself would draw all of it for every piece. */
+async function cutUp(name: string, keys: string[], { svg, places }: Sheet) {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
   try {
-    return await toCanvas(key, url)
+    const sheet = cut(await load(name, url))
+    return keys.map((key, i) => [key, cut(sheet, places[i])] as const)
   } finally {
     URL.revokeObjectURL(url)
   }
 }
 
-async function toCanvas(key: string, url: string): Promise<HTMLCanvasElement> {
+async function load(key: string, url: string): Promise<HTMLImageElement> {
   try {
     const image = new Image()
     image.src = url
     await image.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = image.naturalWidth
-    canvas.height = image.naturalHeight
-    canvas.getContext('2d')!.drawImage(image, 0, 0)
-    return canvas
+    return image
   } catch (cause) {
     throw new Error(`Could not draw "${key}"`, { cause })
   }
+}
+
+/** Copies one place of a picture, or all of it. */
+function cut(image: HTMLImageElement | HTMLCanvasElement, { x, y, w, h }: Place = { x: 0, y: 0, w: image.width, h: image.height }): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  canvas.getContext('2d')!.drawImage(image, x, y, w, h, 0, 0, w, h)
+  return canvas
 }

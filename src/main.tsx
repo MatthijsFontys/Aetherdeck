@@ -26,7 +26,6 @@ window.addEventListener('resize', fit)
 fit()
 
 async function boot() {
-  loadPictures() // no need to wait for it: the first cards show up after the title screen
   const [art] = await Promise.all([
     drawTextures(),
     document.fonts.load('40px "Lilita One"'),
@@ -48,6 +47,7 @@ async function boot() {
     scene: [title, battle],
   })
   await title.ready
+  loadPictures() // only now, so the title screen does not wait in line for all the cards
 
   const combat = new Combat(battle, sfx)
   const run = new Run(combat)

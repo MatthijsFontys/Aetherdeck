@@ -30,6 +30,56 @@ export function partSvg(rig: RigArt, part: Part, scale: number): string {
   return svg(`${x} ${y} ${w} ${h}`, w * scale, h * scale, rig.defs, part.svg)
 }
 
+export interface Place {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+const SHEET_WIDTH = 2048
+/** Keeps parts from touching each other. */
+const SHEET_GAP = 2
+
+export interface Sheet {
+  svg: string
+  /** Where each picture is, in the same order. */
+  places: Place[]
+}
+
+/**
+ * Puts pictures of these sizes in rows on one sheet.
+ * One SVG document per part would be some 700 of them. That made the game start slowly, and
+ * Chrome crashes when one tab has seen more than about 2000, so after a few reloads.
+ */
+function sheet(sizes: [number, number][], defs: string, draw: (place: Place, i: number) => string): Sheet {
+  let [x, y, row, width] = [0, 0, 0, 0]
+  const places = sizes.map(([w, h]) => {
+    if (x && x + w > SHEET_WIDTH) [x, y, row] = [0, y + row + SHEET_GAP, 0]
+    const place = { x, y, w, h }
+    x += w + SHEET_GAP
+    row = Math.max(row, h)
+    width = Math.max(width, x)
+    return place
+  })
+  return { svg: svg(`0 0 ${width} ${y + row}`, width, y + row, defs, places.map(draw).join('')), places }
+}
+
+/** All parts of a character. They share its colours, so different things in it need different ids. */
+export function partSheet({ defs, parts, textureScale }: RigArt): Sheet {
+  const sizes = parts.map(({ box }): [number, number] => [Math.ceil(box[2] * textureScale), Math.ceil(box[3] * textureScale)])
+  return sheet(sizes, defs, ({ x, y, w, h }, i) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${parts[i].box.join(' ')}">${parts[i].svg}</svg>`)
+}
+
+/** Loose pictures together. Each keeps its own colours, also when two of them use the same id. */
+export function svgSheet(sources: string[]): Sheet {
+  const sizes = sources.map((source): [number, number] => {
+    const [, w, h] = source.match(/^<svg [^>]*width="(\d+)" height="(\d+)"/)!
+    return [Number(w), Number(h)]
+  })
+  return sheet(sizes, '', ({ x, y }, i) => sources[i].replace('<svg ', `<svg x="${x}" y="${y}" `).replace(/( id="|url\(#|href="#)/g, `$1s${i}-`))
+}
+
 export function svg(viewBox: string, width: number, height: number, defs: string, body: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${Math.ceil(width)}" height="${Math.ceil(height)}"><defs>${defs}</defs>${body}</svg>`
 }

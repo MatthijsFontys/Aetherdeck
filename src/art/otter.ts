@@ -102,9 +102,10 @@ const POTIONS: Potion[] = [
   },
 ]
 
+// Each bottle has its own names for its colours, because all parts end up on one sheet.
 const potionParts: Part[] = POTIONS.map(({ name, ink, glow, defs: stops, art }, i) => ({
   name, parent: 'forearmL', hidden: i > 0, box: [-14, 50, 212, 236], pivot: [96, 262],
-  svg: `<defs>${light('potion', [0, 160, 0, 266], stops)}${radial('glow', [[0, glow, 0.95], [0.55, glow, 0.5], [1, glow, 0]])}</defs><ellipse cx="92" cy="170" rx="102" ry="112" fill="url(#glow)"/><g transform="translate(92 266) scale(1.1) translate(-92 -266)">${art(ink)}</g>`,
+  svg: `<defs>${light(name, [0, 160, 0, 266], stops)}${radial(`${name}Glow`, [[0, glow, 0.95], [0.55, glow, 0.5], [1, glow, 0]])}</defs><ellipse cx="92" cy="170" rx="102" ry="112" fill="url(#${name}Glow)"/><g transform="translate(92 266) scale(1.1) translate(-92 -266)">${art(ink).replaceAll('#potion)', `#${name})`)}</g>`,
 }))
 
 // ---------------------------------------------------------------- body
