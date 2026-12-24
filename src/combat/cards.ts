@@ -13,9 +13,12 @@ export interface Situation {
   burn: number
   /** Your own block. */
   block: number
-  missingHp: number
+  /** Health you lost this fight, in any way. */
+  lost: number
   /** Health you healed this turn. Also counts when you were already at full health. */
   healed: number
+  /** How often Radiance already shone this turn. */
+  radiances: number
   /** Cards you played this turn, this one included. */
   played: number
 }
@@ -39,7 +42,7 @@ export interface CardDef {
   damage?: number | ((now: Situation) => number)
   /** Heals you for the damage that gets through. */
   drain?: boolean
-  /** The damage uses this up. */
+  /** The damage uses this up. Of your block only half. */
   uses?: 'burn' | 'block'
   burn?: number
   doubleBurn?: boolean
@@ -70,17 +73,17 @@ export const CARDS: Record<SpellId, CardDef> = {
   staticCharge: { id: 'staticCharge', school: 'storm', name: 'Static Charge', cost: 1, target: 'self', charge: 2, text: 'This turn, every next card also deals {2} damage.' },
 
   shield: { id: 'shield', school: 'ward', name: 'Mystic Bubble', cost: 1, target: 'self', block: 6, text: 'Gain {6} block.' },
-  shatter: { id: 'shatter', school: 'ward', name: 'Shatter', cost: 1, target: 'enemy', damage: ({ block }) => block, uses: 'block', text: 'Use up your {block}. Deal that much damage.' },
+  shatter: { id: 'shatter', school: 'ward', name: 'Shatter', cost: 2, target: 'enemy', damage: ({ block }) => 3 * block, uses: 'block', text: 'Deal {3×} your {block}. Then lose half of it.' },
   healingRain: { id: 'healingRain', school: 'ward', name: 'Healing Rain', cost: 1, target: 'self', heal: 7, text: 'Heal {7} health.' },
   moonwell: { id: 'moonwell', school: 'ward', name: 'Moonwell', cost: 2, target: 'self', block: 8, heal: 5, text: 'Gain {8} block. Heal {5} health.' },
-  radiance: { id: 'radiance', school: 'ward', name: 'Radiance', cost: 1, target: 'enemy', damage: ({ healed }) => healed, text: 'Deal damage equal to what you {healed} this turn.' },
+  radiance: { id: 'radiance', school: 'ward', name: 'Radiance', cost: 1, target: 'enemy', damage: ({ healed, radiances }) => healed * (radiances + 1), text: 'Deal what you {healed} this turn. The next one does it {once more}.' },
 
   arcane: { id: 'arcane', school: 'arcane', name: 'Arcane Blast', cost: 2, target: 'enemy', damage: 12, draw: 1, text: 'Deal {12} damage. Draw {1} card.' },
   focus: { id: 'focus', school: 'arcane', name: 'Focus', cost: 1, target: 'self', nextMana: 2, text: 'Next turn, gain {2} extra mana.' },
   darkBargain: { id: 'darkBargain', school: 'arcane', name: 'Dark Bargain', cost: 0, target: 'self', pay: 5, draw: 2, text: 'Lose {5} health. Draw {2} cards.' },
   shadowPact: { id: 'shadowPact', school: 'arcane', name: 'Shadow Pact', cost: 0, target: 'self', pay: 6, mana: 2, text: 'Lose {6} health. Gain {2} mana.' },
   soulDrain: { id: 'soulDrain', school: 'arcane', name: 'Soul Drain', cost: 2, target: 'enemy', damage: 8, drain: true, text: 'Deal {8} damage. Heal the damage {dealt}.' },
-  vengeance: { id: 'vengeance', school: 'arcane', name: 'Vengeance', cost: 2, target: 'enemy', damage: ({ missingHp }) => Math.floor(missingHp / 2), text: 'Deal damage equal to {half} your missing health.' },
+  vengeance: { id: 'vengeance', school: 'arcane', name: 'Vengeance', cost: 3, target: 'enemy', damage: ({ lost }) => lost, text: 'Deal all the health you {lost} this fight.' },
   supernova: { id: 'supernova', school: 'arcane', name: 'Supernova', cost: 10, discountPer: 5, target: 'enemy', damage: 80, stays: true, text: '{Stays in hand.} Costs {1} less per {5} health lost this turn. Deal {80} damage.' },
 }
 

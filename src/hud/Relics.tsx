@@ -12,11 +12,12 @@ export function RelicBar({ relics, combat }: { relics: RelicId[]; combat?: Comba
       {relics.map((id) => {
         const { name, text } = RELICS[id]
         const uses = combat?.uses[id] ?? 0
+        const count = combat?.countOf(id)
         return (
           <div key={id} className="relic" role="img" aria-label={`${name}: ${text}`} data-tip={`${name}: ${text}`}>
             <img key={uses} className={uses ? 'used' : ''} src={relicArt(name)} alt="" />
-            {/* What the relic is waiting for: the cards so far, or the magic of your last card. */}
-            {id === 'stormBell' && !!combat?.bellCount && <b>{combat.bellCount}</b>}
+            {/* What the relic is waiting for: the cards so far, the extra damage, or the magic of your last card. */}
+            {!!count && <b>{count}</b>}
             {id === 'prism' && combat?.lastSchool && <i className={combat.lastSchool} />}
           </div>
         )

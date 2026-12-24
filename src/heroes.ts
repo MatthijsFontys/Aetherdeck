@@ -2,8 +2,8 @@ import { portrait } from './art/portrait'
 
 /** The two mages you can play as. Only the pictures differ, the rules are the same. */
 export const HEROES = {
-  wizard: { name: 'Wizard', standing: 'mage', kneeling: 'mageKneeling', portrait: portrait('mage'), pawn: 'pawn' },
-  sorceress: { name: 'Sorceress', standing: 'mageGirl', kneeling: 'mageGirlKneeling', portrait: portrait('mageGirl'), pawn: 'pawnGirl' },
+  wizard: { name: 'Wizard', standing: 'mage', kneeling: 'mageKneeling', victorious: 'mageVictory', portrait: portrait('mage'), pawn: 'pawn' },
+  sorceress: { name: 'Sorceress', standing: 'mageGirl', kneeling: 'mageGirlKneeling', victorious: 'mageVictory', portrait: portrait('mageGirl'), pawn: 'pawnGirl' },
 } as const
 
 export type HeroId = keyof typeof HEROES

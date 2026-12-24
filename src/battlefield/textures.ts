@@ -13,6 +13,7 @@ import { mageArt } from '../art/mage'
 import { mageGirlArt } from '../art/mage-girl'
 import { mageGirlKneelingArt } from '../art/mage-girl-kneeling'
 import { mageKneelingArt } from '../art/mage-kneeling'
+import { mageVictoryArt } from '../art/mage-victory'
 import { magpieArt } from '../art/magpie'
 import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomPurpleArt, mushroomRedArt } from '../art/mushroom'
@@ -38,6 +39,7 @@ const moleAndMound: RigArt = {
 export const RIGS: Record<string, RigArt> = {
   mage: mageArt,
   mageKneeling: mageKneelingArt,
+  mageVictory: mageVictoryArt,
   mageGirl: mageGirlArt,
   mageGirlKneeling: mageGirlKneelingArt,
   jellyfish: jellyfishArt,
