@@ -18,6 +18,32 @@ function live(s: BattleScene, foe: Character) {
   GILLS.forEach((gill, i) => loop(s, foe, gill, { rotation: i < 3 ? -0.16 : 0.16, duration: 170, delay: (i % 3) * 90, repeatDelay: 1100 }))
 }
 
+function splashUp(s: BattleScene, x: number, count: number, angle: { min: number; max: number }) {
+  s.burst('drop', { x, y: GROUND - 14 }, count, { tint: WATER, angle, speed: { min: 120, max: 380 }, gravityY: 900, scale: { start: 0.42, end: 0.12 }, lifespan: 560 })
+}
+
+/** Surfs in on a high wave, that breaks when it is there. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const { act, limbs } = foe
+  act.x = 500
+  limbs.water.setScale(1.25, 2.5)
+  limbs.waterBack.setScale(1.35, 2.5)
+  limbs.body.setY(-115).setRotation(-0.13)
+  limbs.tail.setRotation(0.25)
+  await s.pause(delay)
+  sfx('wind')
+  s.time.addEvent({ delay: 50, repeat: 10, callback: () => splashUp(s, foe.x + act.x + 50, 3, { min: 262, max: 335 }) })
+  await s.tween({ targets: act, x: 0, duration: 560, ease: 'Sine.out' })
+
+  foe.pose({ water: { scaleX: 1.35, scaleY: 0.55 }, waterBack: { scaleX: 1.35, scaleY: 0.55 }, body: { y: 0, rotation: 0.05, scaleY: 0.9 }, tail: -0.15 }, 130, 'Quad.in')
+  await s.pause(130)
+  sfx('puff')
+  splashUp(s, foe.x - 60, 9, { min: 195, max: 260 })
+  splashUp(s, foe.x + 60, 9, { min: 280, max: 345 })
+  foe.relax(280, 0, 'Back.out')
+  await s.pause(220)
+}
+
 /** Lowers its staff, and a wave rolls to the mage. In a combo the second blow is a splash from its other hand. */
 async function cast(s: BattleScene, foe: Character, blow: number) {
   if (blow === 0) {
@@ -71,6 +97,7 @@ function regrow(_: BattleScene, foe: Character) {
 export const axolotl: Look = {
   rig: 'axolotl', scale: 0.245, height: 150, width: 187, middle: 64,
   remains: { texture: 'drop', tint: [...WATER, 0xf0468e] },
+  enter,
   live,
   attack: cast,
   healed: regrow,
