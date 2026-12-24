@@ -8,6 +8,7 @@ export type Intent =
   | { kind: 'puff'; block: number; strength: number }
   /** Heals itself and everyone who fights with it. */
   | { kind: 'heal'; amount: number }
+  | { kind: 'bathe' }
   | { kind: 'summon'; helper: EnemyDef; count: number }
 
 export interface EnemyDef {
@@ -21,6 +22,8 @@ export interface EnemyDef {
   pattern: Intent[]
   /** What it does instead when it is the last one left. */
   alone?: Intent[]
+  /** Dusty again after every turn, from its first dust bath on. The first card that hits it then only blows away the dust. */
+  dusty?: boolean
   /** At half health it splits into two of these. */
   splits?: EnemyDef
   /** Leaves when the others are beaten. */
@@ -182,6 +185,19 @@ export const ENEMIES = {
       { kind: 'guard', block: 10 },
     ],
   },
+  chinchilla: {
+    look: 'chinchilla',
+    name: 'Dusty Chinchilla',
+    hp: 42,
+    coins: 25,
+    dusty: true,
+    rule: 'After its dust bath, the first card that hits it each turn only blows away the dust.',
+    pattern: [
+      { kind: 'bathe' },
+      { kind: 'attack', damage: 8, hits: 2 },
+      { kind: 'attack', damage: 13, hits: 1 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -240,6 +256,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'axolotl', stop: 'battle', name: 'Axolotl', enemies: [ENEMIES.axolotl], places: [890] },
   { id: 'flowers', stop: 'battle', name: 'Daisy and Rose', enemies: [ENEMIES.rose, ENEMIES.daisy], places: [780, 985] },
   { id: 'slime', stop: 'battle', name: 'Meadow Slime', enemies: [ENEMIES.slime], places: [890, 790, 990] },
+  { id: 'chinchilla', stop: 'battle', name: 'Dusty Chinchilla', enemies: [ENEMIES.chinchilla], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

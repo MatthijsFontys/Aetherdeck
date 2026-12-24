@@ -8,7 +8,6 @@ import { knightArt } from '../art/knight'
 import { otterArt } from '../art/otter'
 import { squirrelArt } from '../art/squirrel'
 import { falconArt } from '../art/falcon'
-import { chinchillaArt } from '../art/chinchilla'
 import { skunkArt } from '../art/skunk'
 import type { RigArt } from '../art/rig'
 
@@ -25,7 +24,6 @@ const DRAWN = {
   otter: { art: otterArt, scale: 0.247 },
   squirrel: { art: squirrelArt, scale: 0.24 },
   falcon: { art: falconArt, scale: 0.232 },
-  chinchilla: { art: chinchillaArt, scale: 0.226 },
   skunk: { art: skunkArt, scale: 0.237 },
 } satisfies Record<string, { art: RigArt; scale: number }>
 

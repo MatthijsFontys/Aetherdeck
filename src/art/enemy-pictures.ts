@@ -1,6 +1,7 @@
 import type { LookName } from '../battlefield/foes'
 import { axolotlArt } from './axolotl'
 import { bumblebeeArt } from './bumblebee'
+import { chinchillaArt } from './chinchilla'
 import { daisyArt, roseArt } from './flowers'
 import { frogBassArt, frogSopranoArt, frogTenorArt } from './frogs'
 import { golemArt } from './golem'
@@ -38,5 +39,6 @@ export const enemyPictures: Record<LookName, string> = {
   rose: still(roseArt, [-120, -30, 600, 650]),
   slime,
   smallSlime: slime,
+  chinchilla: still(chinchillaArt, [-20, -20, 780, 680]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

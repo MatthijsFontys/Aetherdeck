@@ -21,6 +21,8 @@ export interface Enemy extends Unit {
   x: number
   /** Health at the end of its last turn, to know how much you hurt it since. */
   before: number
+  /** The next card that hits it only blows away its dust. */
+  dusty: boolean
   /** Beaten, and no longer on the battlefield. */
   gone: boolean
 }
@@ -60,6 +62,8 @@ export interface Stage {
   guard(enemyId: string): Promise<void>
   /** Heals its friends. Ends when the magic reaches them. */
   tend(enemyId: string, friendIds: string[]): Promise<void>
+  /** What only this enemy does in its turn, such as a dust bath. */
+  special(enemyId: string): Promise<void>
   hurt(unitId: string, hit: Hit): void
   heal(unitId: string, amount: number): void
   setBurning(unitId: string, burning: boolean): void
@@ -190,7 +194,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, gone: false }
   }
 
   /** Warm Welcome, for every enemy that joins the fight. */
@@ -341,7 +345,10 @@ export class Combat {
   damageNow(card: Card): number | null {
     const { def } = card
     const { target } = this
-    if (!target || !def.damage) return null
+    if (!target || def.target === 'self') return null
+    const isEcho = this.has('Thunder Echo') && !this.played && !this.playing.length // the first time blows away the dust, the second time hits
+    if (target.dusty && !isEcho) return 0
+    if (!def.damage) return null
     const full = this.damageOf(def, this.costOf(card), target, this.played + this.playing.length + 1)
     const amount = this.weakened(target, full, def.id)
     if (typeof def.damage !== 'function' && amount === full) return null
@@ -525,14 +532,16 @@ export class Combat {
     const { charge } = this // before the card itself, so Static Charge does not zap for its own card
     const single = () => (aimed && aimed.hp > 0 ? aimed : this.target)
     const targets = def.target === 'all' ? this.livingEnemies() : def.target === 'enemy' ? [single()].filter((e) => !!e) : []
-    const amounts = targets.map((target) => this.damageOf(def, cost, target, this.played))
+    const dusty = targets.filter((target) => target.dusty)
+    const amounts = targets.map((target) => (target.dusty ? 0 : this.damageOf(def, cost, target, this.played)))
     const boosts = amounts.some(Boolean) ? this.boosts(def, cost) : []
-    const twice = this.isDoubleStrike(def)
+    const twice = this.isDoubleStrike(def) && !dusty.length
     await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...targets.map((t, i) => this.weakened(t, amounts[i], def.id))))
     for (const mastery of boosts) this.use(mastery)
     const paid = this.affectHero(def, echo)
     if (!this.hero.hp) return
-    targets.forEach((target, i) => this.affectEnemy(def, target, amounts[i]))
+    const reached = targets.filter((target) => !target.dusty)
+    targets.forEach((target, i) => reached.includes(target) && this.affectEnemy(def, target, amounts[i]))
     if (twice && targets[0].hp > 0) {
       this.changed()
       await this.stage.cast(def.id, [targets[0].id], this.weakened(targets[0], amounts[0], def.id))
@@ -540,13 +549,17 @@ export class Combat {
       this.use('Double Strike')
     }
     const next = single()
-    if (charge && next) {
+    if (charge && next?.dusty) dusty.push(next)
+    else if (charge && next) {
       this.changed()
       await wait(140)
       this.damage(next, charge, 'charge')
     }
 
-    const burned = new Set(this.burnFrom(def) ? targets : [])
+    for (const enemy of dusty) enemy.dusty = false
+    if (dusty.length) this.changed()
+
+    const burned = new Set(this.burnFrom(def) ? reached : [])
     const bleeding = single()
     if (this.has('Burning Blood') && paid && bleeding) {
       this.ignite(bleeding, paid)
@@ -672,37 +685,47 @@ export class Combat {
       if (enemy.hp <= 0) return
     }
 
-    const intent = this.intentOf(enemy)
-    if (intent.kind === 'attack') {
-      for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
-        await this.stage.attack(enemy.id, i)
-        const hadBlock = this.hero.block > 0
-        const through = this.damage(this.hero, intent.damage, 'enemy')
-        this.changed()
-        if (this.has('bubbleWand') && hadBlock && through && this.hero.hp > 0) await this.strike('bubbleWand', RELICS.bubbleWand.amount, [enemy], WAY_BACK)
-      }
-      if (enemy.hp > 0) enemy.block += intent.block ?? 0
-      this.changed()
-      await wait(500)
-    } else if (intent.kind === 'guard') {
-      await this.stage.guard(enemy.id)
-      enemy.block += intent.block
-    } else if (intent.kind === 'heal') {
-      const friends = this.livingEnemies()
-      await this.stage.tend(enemy.id, friends.map((e) => e.id))
-      for (const friend of friends) this.mend(friend, intent.amount)
-      await wait(500)
-    } else if (intent.kind === 'summon') {
-      await this.summon(intent.helper, intent.count)
-    } else {
-      await this.stage.puff(enemy.id)
-      enemy.block += intent.block
-      enemy.strength += intent.strength
-    }
+    await this.act(enemy, this.intentOf(enemy))
     enemy.step++
+    enemy.dusty = !!enemy.def.dusty
     enemy.before = enemy.hp
     this.changed()
     await this.checkEnd()
+  }
+
+  private async act(enemy: Enemy, intent: Intent) {
+    switch (intent.kind) {
+      case 'attack':
+        for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
+          await this.stage.attack(enemy.id, i)
+          const hadBlock = this.hero.block > 0
+          const through = this.damage(this.hero, intent.damage, 'enemy')
+          this.changed()
+          if (this.has('bubbleWand') && hadBlock && through && this.hero.hp > 0) await this.strike('bubbleWand', RELICS.bubbleWand.amount, [enemy], WAY_BACK)
+        }
+        if (enemy.hp > 0) enemy.block += intent.block ?? 0
+        this.changed()
+        return wait(500)
+      case 'guard':
+        await this.stage.guard(enemy.id)
+        enemy.block += intent.block
+        return
+      case 'puff':
+        await this.stage.puff(enemy.id)
+        enemy.block += intent.block
+        enemy.strength += intent.strength
+        return
+      case 'heal': {
+        const friends = this.livingEnemies()
+        await this.stage.tend(enemy.id, friends.map((e) => e.id))
+        for (const friend of friends) this.mend(friend, intent.amount)
+        return wait(500)
+      }
+      case 'bathe':
+        return this.stage.special(enemy.id)
+      case 'summon':
+        return this.summon(intent.helper, intent.count)
+    }
   }
 
   /** Helpers fill the empty places. With no place left, nobody comes. */

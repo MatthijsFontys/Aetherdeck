@@ -23,6 +23,8 @@ export interface Look {
   puff?: (s: BattleScene, foe: Character) => Promise<void>
   /** How it heals others, and itself. Ends when the magic reaches them. */
   tend?: (s: BattleScene, foe: Character, friends: Character[]) => Promise<void>
+  /** What only this enemy does in its turn, such as a dust bath. */
+  special?: (s: BattleScene, foe: Character) => Promise<void>
   /** How it turns into something else. The others are there, and it is gone, as soon as it calls `appear`. */
   become?: (s: BattleScene, foe: Character, appear: () => Character[]) => Promise<void>
   /** What else you see when it gets health back. */

@@ -1,5 +1,6 @@
 import { axolotl } from './axolotl'
 import { bumblebee } from './bumblebee'
+import { chinchilla } from './chinchilla'
 import { daisy, rose } from './flowers'
 import { frogBass, frogSoprano, frogTenor } from './frogs'
 import { golem } from './golem'
@@ -30,6 +31,7 @@ export const LOOKS = {
   rose,
   slime,
   smallSlime,
+  chinchilla,
 } satisfies Record<string, Look>
 
 export type LookName = keyof typeof LOOKS
