@@ -1,7 +1,7 @@
-import { sfx } from '../../sfx'
-import { GROUND, type BattleScene } from '../BattleScene'
+import { sfx, type SfxName } from '../../sfx'
+import { GROUND, STAGE_W, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
-import { loop, ownPace, type Look } from './look'
+import { loop, ownPace, touchDown, type Look } from './look'
 
 function live(s: BattleScene, foe: Character) {
   const pace = ownPace()
@@ -13,6 +13,37 @@ function live(s: BattleScene, foe: Character) {
   foe.sway('armR', 0.05, -0.05, 610 * pace)
   foe.sway('clothing', -0.03, 0.03, 700 * pace)
   if (foe.joints.cape) foe.sway('cape', -0.06, 0.08, 720 * pace)
+}
+
+/** Leaps to its place in the choir and holds its own note, until the last one sings too. */
+const join = (tint: number, tone: SfxName, hold: number) => async (s: BattleScene, foe: Character, delay: number) => {
+  const { act } = foe
+  act.setPosition(STAGE_W + 90 - foe.x, 0)
+  await s.pause(delay)
+  act.setScale(0.86, 1.18).setRotation(-0.34)
+  foe.pose({ armL: 0.5, armR: -0.4 }, 120, 'Quad.out')
+  s.tweens.add({ targets: act, x: 0, duration: 340 })
+  s.tweens.add({ targets: act, rotation: 0.08, duration: 340, ease: 'Sine.in' })
+  await s.tween({ targets: act, y: -130, duration: 170, ease: 'Quad.out', yoyo: true })
+  foe.pose({ armL: 0, armR: 0 }, 160, 'Back.out')
+  void touchDown(s, foe)
+  await s.pause(70)
+  sfx(tone)
+  foe.setFace('sing')
+  foe.pose({ throat: { scaleX: 1.35, scaleY: 1.4 }, head: 0.08 }, 110, 'Back.out')
+  hum(s, foe, tint)
+  await s.pause(hold)
+  foe.setFace('calm')
+  foe.relax(120)
+  await s.pause(120)
+}
+
+/** One note that rises from its mouth. */
+function hum(s: BattleScene, foe: Character, tint: number) {
+  const image = s.add.image(foe.x - 58, GROUND - foe.middle * 1.5, 'note').setTint(tint).setScale(0.2).setDepth(50)
+  s.tweens.add({ targets: image, scale: 0.6, duration: 130, ease: 'Back.out' })
+  s.tweens.add({ targets: image, x: '-=26', y: '-=62', rotation: 0.25, duration: 620, ease: 'Quad.out' })
+  s.tweens.add({ targets: image, alpha: 0, duration: 200, delay: 420, onComplete: () => image.destroy() })
 }
 
 /** Breathes in, throws its head back and sings. The notes hurt. */
@@ -50,10 +81,11 @@ async function note(s: BattleScene, from: { x: number; y: number }, tint: number
   image.destroy()
 }
 
-const frog = (rig: string, size: { scale: number; height: number; width: number; middle: number }, color: number): Look => ({
-  rig, ...size, remains: { texture: 'glow', tint: [color, 0xffffff] }, live, attack: sing(color),
+const frog = (rig: string, size: { scale: number; height: number; width: number; middle: number }, color: number, tone: SfxName, hold: number): Look => ({
+  rig, ...size, remains: { texture: 'glow', tint: [color, 0xffffff] }, enter: join(color, tone, hold), live, attack: sing(color),
 })
 
-export const frogBass = frog('frogBass', { scale: 0.265, height: 129, width: 120, middle: 69 }, 0x4cc3e6)
-export const frogTenor = frog('frogTenor', { scale: 0.26, height: 125, width: 118, middle: 68 }, 0xff9a4a)
-export const frogSoprano = frog('frogSoprano', { scale: 0.264, height: 100, width: 95, middle: 49 }, 0xe67cf0)
+// The three sounds are a fifth apart, so together they are a chord.
+export const frogBass = frog('frogBass', { scale: 0.265, height: 129, width: 120, middle: 69 }, 0x4cc3e6, 'turn', 500)
+export const frogTenor = frog('frogTenor', { scale: 0.26, height: 125, width: 118, middle: 68 }, 0xff9a4a, 'relic', 350)
+export const frogSoprano = frog('frogSoprano', { scale: 0.264, height: 100, width: 95, middle: 49 }, 0xe67cf0, 'coin', 200)
