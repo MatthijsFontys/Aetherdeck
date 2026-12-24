@@ -24,6 +24,8 @@ interface HudProps {
   /** Null in a test fight. */
   run: Run | null
   onMap: () => void
+  /** After the boss. */
+  onEnding: () => void
   /** A new run, or the same test fight once more. */
   onAgain: () => void
   onTitle: () => void
@@ -195,7 +197,7 @@ function Pile({ kind, count, tip, receiving, onOpen }: { kind: PileKind; count: 
   )
 }
 
-function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) {
+function EndScreen({ combat, run, onMap, onEnding, onAgain, onTitle, onSetup }: HudProps) {
   if (!combat.settled) return null
   const won = combat.phase === 'won'
   const turns = `${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}`
@@ -229,12 +231,18 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
         <Reward run={run} title={title} summary={summary} onMap={onMap} />
       ) : (
         <div className="panel">
-          <h1>{cleared ? 'Meadow cleared!' : title}</h1>
+          <h1>{title}</h1>
           <p>{summary}</p>
-          <button onClick={onAgain}>New run</button>
-          <button className="quiet" onClick={onTitle}>
-            Title screen
-          </button>
+          {cleared ? (
+            <button onClick={onEnding}>Continue</button>
+          ) : (
+            <>
+              <button onClick={onAgain}>New run</button>
+              <button className="quiet" onClick={onTitle}>
+                Title screen
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

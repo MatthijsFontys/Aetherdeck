@@ -14,6 +14,8 @@ import { Treasure } from './Treasure'
 interface RoomProps {
   run: Run
   onMap: () => void
+  /** Out of the last room of the first map. */
+  onEnding: () => void
 }
 
 /** A stop without a fight, which you walk into. */
@@ -24,16 +26,18 @@ export function Room(props: RoomProps) {
   return kind === 'mystery' ? <Mystery {...props} /> : <Treasure {...props} />
 }
 
-interface RoomFrameProps extends RoomProps {
+interface RoomFrameProps extends Omit<RoomProps, 'onEnding'> {
   name: string
   picture: string
   /** Text on the button to leave. Without it you cannot leave yet. */
   leave?: string
+  /** Instead of going back to the map. */
+  onLeave?: () => void
   children: ReactNode
 }
 
 /** What all rooms share: the picture, the name, the bar at the top and the way out. */
-export function RoomFrame({ run, onMap, name, picture, leave, children }: RoomFrameProps) {
+export function RoomFrame({ run, onMap, name, picture, leave, onLeave, children }: RoomFrameProps) {
   const [open, setOpen] = useState<'cards' | 'map' | 'settings' | null>(null)
   const close = () => setOpen(null)
 
@@ -60,6 +64,7 @@ export function RoomFrame({ run, onMap, name, picture, leave, children }: RoomFr
           art={GOLD}
           className="leave"
           onClick={() => {
+            if (onLeave) return onLeave()
             run.leaveRoom()
             onMap()
           }}

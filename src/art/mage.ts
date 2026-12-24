@@ -59,18 +59,18 @@ export const hem = (d: string, w = 11) =>
   `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="${INK.gold}" stroke-width="${w * 2 + 6}"/><path d="${d}" stroke="#dca45c" stroke-width="${w * 2}"/><path d="${d}" stroke="#ffdd9c" stroke-width="${w * 0.9}"/></g>`
 
 /** Gold piping that lies on top of a shape. */
-const piping = (d: string, w = 6) =>
+export const piping = (d: string, w = 6) =>
   `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="${INK.gold}" stroke-width="${w + 5}"/><path d="${d}" stroke="#e3b06a" stroke-width="${w}"/><path d="${d}" stroke="#ffe3aa" stroke-width="${w * 0.35}" transform="translate(1 -1)"/></g>`
 
 /** Small embroidered star with a few loose stitches. */
 export const stitch = (x: number, y: number, s: number, a = 0) =>
   `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})" fill="#e9bd82"><path d="M0 -13 Q3 -3 10 0 Q3 3 0 13 Q-3 3 -10 0 Q-3 -3 0 -13Z"/><circle cx="-12" cy="11" r="2.6"/><circle cx="12" cy="-11" r="2.6"/></g>`
 
-const sparkle = (x: number, y: number, r: number, color = '#fff') =>
+export const sparkle = (x: number, y: number, r: number, color = '#fff') =>
   `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0 -10 Q1 -1.6 7 0 Q1 1.6 0 10 Q-1 1.6 -7 0 Q-1 -1.6 0 -10Z" fill="${color}"/>`
 
 /** Glowing ribbon of magic: part of an ellipse from angle `a` to `b` in degrees, thin at both ends. */
-function swirl(cx: number, cy: number, rx: number, ry: number, a: number, b: number, w: number): string {
+export function swirl(cx: number, cy: number, rx: number, ry: number, a: number, b: number, w: number, [haze, glow, core] = ['#8f9cff', '#9fd0ff', '#f6fdff']): string {
   const steps = 18
   const edge = (side: number, width: number) =>
     Array.from({ length: steps + 1 }, (_, i) => {
@@ -80,7 +80,7 @@ function swirl(cx: number, cy: number, rx: number, ry: number, a: number, b: num
       return `${(cx + Math.cos(angle) * (rx + grow)).toFixed(1)} ${(cy + Math.sin(angle) * (ry + grow)).toFixed(1)}`
     })
   const ribbon = (width: number) => `M${[...edge(1, width), ...edge(-1, width).reverse()].join('L')}Z`
-  return `<path d="${ribbon(w * 2.4)}" fill="#8f9cff" opacity=".6" filter="url(#soft)"/><path d="${ribbon(w)}" fill="#9fd0ff" opacity=".85"/><path d="${ribbon(w * 0.5)}" fill="#f6fdff"/>`
+  return `<path d="${ribbon(w * 2.4)}" fill="${haze}" opacity=".6" filter="url(#soft)"/><path d="${ribbon(w)}" fill="${glow}" opacity=".85"/><path d="${ribbon(w * 0.5)}" fill="${core}"/>`
 }
 
 const BANGS = outline('402,214! 412,220 420,238 430,252 449,264! 443,244 447,222 452,210! 468,206 482,196 491,182! 489,205 494,222 486,242! 508,230 526,208 534,180! 538,200 546,218 546,240 540,264! 550,258 556,250! 556,258 553,270! 564,256 568,234! 573,238 582,240! 580,216 570,192! 582,190 596,180! 574,170 556,146 540,130! 460,150!')

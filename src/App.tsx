@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Combat } from './combat/combat'
+import { Ending } from './hud/Ending'
 import { Hud } from './hud/Hud'
 import { MapScreen } from './hud/MapScreen'
 import { Room } from './hud/Room'
@@ -10,7 +11,7 @@ import { masteriesToPlay } from './masteries'
 import type { Run } from './run'
 import { sfx } from './sfx'
 
-export type Screen = 'title' | 'map' | 'fight' | 'room'
+export type Screen = 'title' | 'map' | 'fight' | 'room' | 'ending'
 
 /** Matches the transition of .curtain in style.css. */
 const CURTAIN_MS = 350
@@ -18,7 +19,7 @@ const CURTAIN_MS = 350
 interface AppProps {
   combat: Combat
   run: Run
-  /** Changes the picture on the canvas. The map and the rooms do not use the canvas. */
+  /** Changes the picture on the canvas. The other screens do not use the canvas. */
   showScene: (scene: 'title' | 'fight') => Promise<void>
 }
 
@@ -55,12 +56,14 @@ export function App({ combat, run, showScene }: AppProps) {
       {screen === 'title' && <Title onPlay={newRun} onContinue={run.isUnderway ? onContinue : undefined} onTest={import.meta.env.DEV ? () => setSetup(true) : undefined} />}
       {screen === 'title' && setup && <TestSetup onFight={(fight) => void go('fight', { test: fight })} onClose={() => setSetup(false)} />}
       {screen === 'map' && <MapScreen run={run} onEnter={() => void go(run.isRoom ? 'room' : 'fight')} />}
-      {screen === 'room' && <Room run={run} onMap={() => void go('map')} />}
+      {screen === 'room' && <Room run={run} onMap={() => void go('map')} onEnding={() => void go('ending')} />}
+      {screen === 'ending' && <Ending run={run} onMap={() => void go('map')} onNewRun={newRun} onTitle={toTitle} />}
       {screen === 'fight' && (
         <Hud
           combat={combat}
           run={test ? null : run}
           onMap={() => void go('map')}
+          onEnding={() => void go('ending')}
           onAgain={test ? () => void go('fight', { test }) : newRun}
           onTitle={toTitle}
           onSetup={() => void go('title', { setup: true })}

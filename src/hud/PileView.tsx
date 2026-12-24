@@ -6,7 +6,7 @@ import { CardFace } from './Hand'
 
 export type PileKind = 'deck' | 'discard'
 
-const byCostAndName = (a: CardDef, b: CardDef) => a.cost - b.cost || a.name.localeCompare(b.name)
+export const byCostAndName = (a: CardDef, b: CardDef) => a.cost - b.cost || a.name.localeCompare(b.name)
 
 /** Full-screen list of the cards in a pile. */
 export function PileView({ combat, kind, onClose }: { combat: Combat; kind: PileKind; onClose: () => void }) {

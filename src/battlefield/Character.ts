@@ -20,7 +20,7 @@ export class Character {
   state?: string
   readonly shadow: Phaser.GameObjects.Image
   private images: Phaser.GameObjects.Image[] = []
-  private hurtTimer?: Phaser.Time.TimerEvent
+  private faceTimer?: Phaser.Time.TimerEvent
 
   constructor(
     private scene: Phaser.Scene,
@@ -113,15 +113,28 @@ export class Character {
   }
 
   /** Shows the parts that belong to an expression. Not every character has all of them. */
-  setFace(face: 'calm' | 'hurt' | 'smile' | 'sing') {
-    this.hurtTimer?.remove()
-    const parts = { eyes: face !== 'hurt', eyesHurt: face === 'hurt', mouth: face === 'calm', mouthHurt: face === 'hurt', mouthSmile: face === 'smile', sing: face === 'sing' }
+  setFace(face: 'calm' | 'hurt' | 'smile' | 'sing' | 'wink') {
+    this.faceTimer?.remove()
+    const parts = {
+      eyes: face !== 'hurt' && face !== 'wink',
+      eyesHurt: face === 'hurt',
+      eyesWink: face === 'wink',
+      mouth: face === 'calm',
+      mouthHurt: face === 'hurt',
+      mouthSmile: face === 'smile' || face === 'wink',
+      sing: face === 'sing',
+    }
     for (const [name, visible] of Object.entries(parts)) this.joints[name]?.setVisible(visible)
   }
 
   wince(ms = 380) {
-    this.setFace('hurt')
-    this.hurtTimer = this.scene.time.delayedCall(ms, () => this.setFace('calm'))
+    this.flashFace('hurt', ms)
+  }
+
+  /** Shows an expression for a moment. */
+  flashFace(face: 'hurt' | 'wink', ms: number) {
+    this.setFace(face)
+    this.faceTimer = this.scene.time.delayedCall(ms, () => this.setFace('calm'))
   }
 
   /** Blinks now and then, forever. */

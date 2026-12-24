@@ -61,6 +61,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .title nav img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .title nav span { position: relative; font: 800 18px/1 'Alegreya Sans SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff8e6; text-shadow: 0 1px 2px #2b1b12, 0 0 5px #2b1b12b0; }
 .title nav .play span { font-size: 26px; }
+.hero-choice { position: absolute; left: 278px; top: 640px; transform: translateX(-50%); display: flex; gap: 14px; animation: rise 0.5s 0.2s backwards; }
+.hero-choice button { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #b9ae98; background: radial-gradient(circle at 60% 35%, #7fb4d8, #35567c); box-shadow: 0 2px 6px #0009; scale: 0.86; transition: scale 0.18s, border-color 0.18s, box-shadow 0.18s; }
+.hero-choice img { width: 100%; height: 100%; display: block; border-radius: 50%; filter: saturate(0.75) brightness(0.82); transition: filter 0.18s; }
+.hero-choice button:hover { scale: 0.95; }
+.hero-choice button:hover img { filter: none; }
+.hero-choice [aria-pressed='true'] { scale: 1; border-color: #ffd970; box-shadow: 0 0 0 2px #6d4526, 0 0 16px 4px #ffd970b0; }
+.hero-choice [aria-pressed='true'] img { filter: none; }
 .title > small { position: absolute; left: 14px; bottom: 9px; font: 800 13px 'Alegreya Sans SC', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; font-variant-numeric: lining-nums; color: #ffffffb0; text-shadow: 0 1px 2px #000a; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .curtain { position: absolute; inset: 0; z-index: 200; background: #17202b; opacity: 0; transition: opacity 0.35s; }
@@ -422,6 +429,38 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .stranger.pleased { animation: hop 0.55s; }
 .stranger.pleased .tail { animation: wag 1.3s ease-in-out infinite; }
 .lantern.mushroom { width: 150px; height: 150px; margin: -75px; background: radial-gradient(#86b4ff80, #7a7bff30 45%, #7a7bff00 70%); }
+/* The end of a map: the mage on the left, the run on the right. */
+.ending { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
+.ending .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; animation: arrive 14s ease-out; }
+.ending-hero { position: absolute; left: 232px; top: 636px; transform: scale(0.42); }
+.ending-hero::before { content: ''; position: absolute; left: -330px; top: -50px; width: 680px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, #1a1420b0, #1a142000); }
+.ending-hero img { position: absolute; max-width: none; }
+.ending-hero .cape { animation: wind 0.95s ease-in-out infinite alternate; }
+.ending-hero .capeFar { animation: wind 1.15s 0.2s ease-in-out infinite alternate; }
+.ending-hero .hair, .ending-hero .skirt { animation: wind 0.8s 0.1s ease-in-out infinite alternate; }
+.ending main { position: absolute; right: 36px; top: 26px; width: 764px; padding: 18px 26px 14px; border-radius: 22px; background: #151b36d9; border: 2px solid #d9a957; box-shadow: 0 0 0 4px #151b3680, 0 14px 40px #0007; text-align: center; animation: rise 0.6s 0.25s backwards; }
+.ending h1 { margin: 0; font: 46px/1.1 var(--display); color: #ffd766; text-shadow: var(--outline), 0 4px 0 var(--ink); }
+.ending p { margin: 0; }
+.ending main > p { margin: 10px auto 12px; max-width: 620px; font-size: 16px; line-height: 1.35; text-wrap: balance; color: #f4ead6; }
+.ending dl { display: flex; justify-content: center; gap: 12px; margin: 0 0 16px; }
+.ending dl div { display: flex; flex-direction: column-reverse; flex: 1 1 0; padding: 7px 4px 8px; border-radius: 12px; background: #ffffff12; animation: pop 0.4s 0.5s backwards; }
+.ending dl div:nth-child(2) { animation-delay: 0.6s; }
+.ending dl div:nth-child(3) { animation-delay: 0.7s; }
+.ending dl div:nth-child(4) { flex-grow: 1.7; animation-delay: 0.8s; }
+.ending dt { font-size: 14px; color: #d7cfe6; }
+.ending dd { margin: 0; font: 30px/1.1 var(--display); color: #fff; }
+.final-deck { display: grid; grid-template-columns: repeat(6, 106px); gap: 12px 12px; justify-content: center; }
+.final-deck > div { width: 106px; height: 148px; animation: rise 0.35s backwards; }
+.final-deck .card { width: 152px; height: 212px; transform: scale(0.695); transform-origin: 0 0; }
+.ending footer { display: flex; justify-content: center; align-items: center; height: 44px; margin-top: 14px; }
+.ending footer:empty { display: none; }
+.ending nav { position: absolute; right: 36px; width: 764px; bottom: 18px; display: flex; justify-content: center; gap: 18px; animation: fade-in 0.5s 1.4s backwards; }
+.ending nav button { position: relative; width: 270px; height: 58px; transition: transform 0.15s, filter 0.2s; }
+.ending nav button:hover { transform: scale(1.04); filter: brightness(1.1); }
+.ending nav img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ending nav span { position: relative; font: 800 22px/1 'Alegreya Sans SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff8e6; text-shadow: 0 1px 2px #2b1b12, 0 0 5px #2b1b12b0; }
+.petal { position: absolute; top: -24px; width: 13px; height: 10px; border-radius: 80% 10% 80% 30%; pointer-events: none; animation: petal-fall linear infinite; }
+
 .rune { position: absolute; width: 96px; height: 150px; margin: -75px -48px; border-radius: 50%; background: radial-gradient(closest-side, #6dfff099, #35d9d040 50%, #35d9d000); mix-blend-mode: screen; opacity: 0; animation: rune 5.6s ease-in-out infinite; }
 .spore, .firefly { position: absolute; width: 5px; height: 5px; border-radius: 50%; pointer-events: none; }
 .spore { background: #d8f0ff; box-shadow: 0 0 6px 2px #7cc4ff; opacity: 0; animation: spore linear infinite; }
@@ -561,6 +600,9 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes wag { 0%, 48%, 100% { transform: none; } 56% { transform: rotate(8deg); } 65% { transform: rotate(-4deg); } 74% { transform: rotate(7deg); } 84% { transform: rotate(-3deg); } 92% { transform: none; } }
 @keyframes sway { 0%, 34%, 100% { transform: none; } 43%, 70% { transform: rotate(1.6deg); } 80% { transform: rotate(-0.6deg); } 87% { transform: none; } }
 @keyframes hop { 25% { transform: scale(1.03, 0.95); } 55% { transform: translateY(-14px); } 85% { transform: scale(1.02, 0.97); } }
+@keyframes arrive { from { transform: scale(1.07); } }
+@keyframes wind { from { transform: rotate(-2.2deg) scaleX(0.98); } to { transform: rotate(2.6deg) scaleX(1.03); } }
+@keyframes petal-fall { 25% { transform: translate(90px, 190px) rotate(160deg); } 50% { transform: translate(130px, 380px) rotate(250deg) scaleY(0.4); } 75% { transform: translate(240px, 570px) rotate(420deg); } 100% { transform: translate(300px, 780px) rotate(560deg) scaleY(0.5); } }
 @keyframes rune { 0%, 55%, 100% { opacity: 0; } 18%, 30% { opacity: 1; } }
 @keyframes spore { 12% { opacity: 0.9; } 35% { transform: translate(9px, -42px); } 70% { opacity: 0.8; transform: translate(-7px, -88px); } 100% { opacity: 0; transform: translate(5px, -128px); } }
 @keyframes wander { 30% { transform: translate(calc(var(--x) * 0.7), calc(var(--y) * -0.3)); } 65% { transform: translate(calc(var(--x) * 0.3), var(--y)); } 100% { transform: translate(var(--x), calc(var(--y) * 0.5)); } }
