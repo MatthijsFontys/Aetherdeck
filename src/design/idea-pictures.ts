@@ -2,7 +2,6 @@ import { still } from '../art/enemy-pictures'
 import { magpieArt } from '../art/magpie'
 import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomPurpleArt } from '../art/mushroom'
-import { slimeArt } from '../art/slime'
 import { butterflyArt, caterpillarArt } from '../art/caterpillar'
 import { oakArt } from '../art/oak'
 import { knightArt } from '../art/knight'
@@ -15,7 +14,6 @@ import type { RigArt } from '../art/rig'
 
 /** Enemies that are drawn, but not in the game yet. The scale is the one they need on the stage. */
 const DRAWN = {
-  slime: { art: slimeArt, scale: 0.28 },
   mole: { art: moleArt, scale: 0.262 },
   moleMound: { art: moleMoundArt, scale: 0.262 },
   magpie: { art: magpieArt, scale: 0.25 },

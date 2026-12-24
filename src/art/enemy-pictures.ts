@@ -9,6 +9,7 @@ import { jellyfishArt } from './jellyfish'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
+import { slimeArt } from './slime'
 import { snailArt } from './snail'
 import { stagArt } from './stag'
 
@@ -17,6 +18,7 @@ export const still = (art: RigArt, view: [number, number, number, number]) =>
   uri(svg(view.join(' '), 240, (240 * view[3]) / view[2], art.defs, art.parts.filter((part) => !part.hidden).map((part) => part.svg).join('')))
 
 const jelly = still(jellyfishArt, [0, 0, 960, 992])
+const slime = still(slimeArt, [-40, -70, 760, 600])
 
 export const enemyPictures: Record<LookName, string> = {
   jellyfish: jelly,
@@ -34,5 +36,7 @@ export const enemyPictures: Record<LookName, string> = {
   axolotl: still(axolotlArt, [-30, -10, 800, 600]),
   daisy: still(daisyArt, [-40, -20, 560, 610]),
   rose: still(roseArt, [-120, -30, 600, 650]),
+  slime,
+  smallSlime: slime,
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

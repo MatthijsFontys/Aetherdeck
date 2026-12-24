@@ -21,6 +21,8 @@ export interface EnemyDef {
   pattern: Intent[]
   /** What it does instead when it is the last one left. */
   alone?: Intent[]
+  /** At half health it splits into two of these. */
+  splits?: EnemyDef
   /** Leaves when the others are beaten. */
   isHelper?: boolean
   /** Its special rule, for when you point at it. */
@@ -48,6 +50,17 @@ const smallJelly: EnemyDef = {
   coins: 0,
   pattern: [{ kind: 'attack', damage: 4, hits: 1 }],
   isHelper: true,
+}
+
+const smallSlime: EnemyDef = {
+  look: 'smallSlime',
+  name: 'Small Slime',
+  hp: 22, // but they share what the big one has left
+  coins: 13,
+  pattern: [
+    { kind: 'attack', damage: 5, hits: 1 },
+    { kind: 'attack', damage: 3, hits: 1, block: 4 },
+  ],
 }
 
 const frog = (look: LookName, name: string): EnemyDef => ({
@@ -157,6 +170,18 @@ export const ENEMIES = {
     pattern: [{ kind: 'heal', amount: 8 }],
     alone: [{ kind: 'attack', damage: 6, hits: 1 }],
   },
+  slime: {
+    look: 'slime',
+    name: 'Meadow Slime',
+    hp: 44,
+    coins: 26,
+    splits: smallSlime,
+    rule: 'At half health it splits into two small slimes, who share the health, block and Burn it has left.',
+    pattern: [
+      { kind: 'attack', damage: 9, hits: 1 },
+      { kind: 'guard', block: 10 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -214,6 +239,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'frogs', stop: 'battle', name: 'Frog Choir', enemies: [ENEMIES.frogBass, ENEMIES.frogTenor, ENEMIES.frogSoprano], places: [700, 885, 1070] },
   { id: 'axolotl', stop: 'battle', name: 'Axolotl', enemies: [ENEMIES.axolotl], places: [890] },
   { id: 'flowers', stop: 'battle', name: 'Daisy and Rose', enemies: [ENEMIES.rose, ENEMIES.daisy], places: [780, 985] },
+  { id: 'slime', stop: 'battle', name: 'Meadow Slime', enemies: [ENEMIES.slime], places: [890, 790, 990] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

@@ -46,6 +46,8 @@ export interface Stage {
   start(enemies: Enemy[]): Promise<void>
   /** A helper joins the fight. */
   arrive(enemy: Enemy): Promise<void>
+  /** An enemy turns into something else, such as two smaller ones. Ends when they are in their place. */
+  become(enemyId: string, next: Enemy[]): Promise<void>
   /** `damage` is what each target is about to get, so big hits can look big. */
   cast(spell: SpellId, targetIds: string[], damage: number): Promise<void>
   /** Shows which enemy your cards hit. Null when there is nothing to choose. */
@@ -716,6 +718,27 @@ export class Combat {
     this.welcome(helpers)
   }
 
+  /** The others take the place of this enemy. It is not beaten, so nothing that waits for that happens. */
+  private async become(enemy: Enemy, next: Enemy[]) {
+    await this.stage.become(enemy.id, next)
+    this.enemies = this.enemies.flatMap((e) => (e === enemy ? next : [e]))
+    enemy.hp = 0 // for cards that were already on their way to it, and for its own turn
+    for (const { id, burn } of next) if (burn) this.stage.setBurning(id, true)
+    this.changed()
+    this.welcome(next)
+  }
+
+  /** The Meadow Slime at half health. Whatever it has left goes to the two small ones. */
+  private async split() {
+    for (const enemy of this.livingEnemies()) {
+      const { hp, maxHp, block, burn, def } = enemy
+      if (!def.splits || hp > maxHp / 2) continue
+      const half = (left: number) => Math.ceil(left / 2)
+      const small = { ...def.splits, hp: half(hp) }
+      await this.become(enemy, [1, 2].map((place) => ({ ...this.meet(small, place), block: half(block), burn: half(burn) })))
+    }
+  }
+
   /** Returns the damage that got through the block. */
   private damage(unit: Unit, amount: number, by: Hit['by']): number {
     amount = this.weakened(unit, amount, by)
@@ -772,6 +795,7 @@ export class Combat {
       this.changed()
       return
     }
+    await this.split()
     const won = this.allBeaten()
     if (won) {
       this.phase = 'won'

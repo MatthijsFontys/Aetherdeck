@@ -163,6 +163,17 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.land(foe, Phaser.Math.Between(0, 160))
   }
 
+  async become(enemyId: string, next: Enemy[]) {
+    const { character, look } = this.foes.get(enemyId)!
+    const appear = () => {
+      this.setBurning(enemyId, false)
+      character.show(false)
+      this.foes.delete(enemyId)
+      return next.map((enemy) => this.enter(enemy))
+    }
+    await look.become!(this, character, appear)
+  }
+
   cast(spell: SpellId, targetIds: string[], damage: number) {
     return SPELLS[spell](this, targetIds.map((id) => this.foe(id)), damage)
   }
