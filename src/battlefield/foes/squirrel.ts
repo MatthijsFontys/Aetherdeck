@@ -1,7 +1,7 @@
 import { sfx } from '../../sfx'
 import { GROUND, type BattleScene, type Point } from '../BattleScene'
 import type { Character } from '../Character'
-import { loop, type Look } from './look'
+import { catchPart, loop, type Look } from './look'
 
 /** From the bottom of its tail to the top. */
 const ACORNS = ['acorn1', 'acorn2', 'acorn3', 'acorn4']
@@ -20,6 +20,40 @@ function live(s: BattleScene, foe: Character) {
 }
 
 const nut = (s: BattleScene, { x, y }: Point) => s.add.image(x, y, 'squirrel.acorn1').setScale(SCALE / 0.5).setDepth(50)
+
+const leaves = (s: BattleScene, x: number, count: number, angle: { min: number; max: number }) =>
+  s.burst('petal', { x, y: GROUND - 8 }, count, { tint: [0x8ccf5a, 0xd9a05a], angle, speed: { min: 60, max: 190 }, gravityY: 600, scale: { start: 0.5, end: 0.2 }, lifespan: 500 })
+
+/** Races in with leaps, skids to a stop, and catches an acorn that falls out of the tree. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const { act, joints, limbs } = foe
+  const last = ACORNS[Number(foe.state) - 1]
+  const [leaps, leap] = [3, 150]
+  act.setPosition(540, 0).setRotation(-0.2)
+  limbs.tail.setRotation(0.5) // streams behind it
+  joints[last].setVisible(false)
+  await s.pause(delay)
+  sfx('wind')
+  foe.pose({ legL: { rotation: { from: 0.7, to: -0.6 }, yoyo: true, repeat: leaps - 1 }, legR: { rotation: { from: -0.7, to: 0.6 }, yoyo: true, repeat: leaps - 1 } }, leap / 2)
+  s.tweens.add({ targets: act, y: -34, duration: leap / 2, ease: 'Sine.out', yoyo: true, repeat: leaps - 1, onRepeat: () => leaves(s, foe.x + act.x + 20, 6, { min: 260, max: 340 }) })
+  await s.tween({ targets: act, x: 40, duration: leaps * leap })
+
+  // The brakes: feet first, while its tail swings on over its head.
+  const caught = catchPart(s, foe, last, { x: foe.x + 290, y: foe.y - 440 }, 30, 380)
+  leaves(s, foe.x - 20, 12, { min: 190, max: 250 })
+  foe.pose({ legL: 0.35, legR: 0.25, tail: -0.45, head: -0.1 }, 150, 'Quad.out')
+  s.tweens.add({ targets: act, rotation: 0.16, duration: 90, ease: 'Quad.out' })
+  await s.tween({ targets: act, x: 0, duration: 190, ease: 'Quad.out' })
+  foe.pose({ tail: 0.12, legL: 0, legR: 0, head: 0 }, 170, 'Quad.inOut')
+  s.tweens.add({ targets: act, rotation: 0, duration: 170, ease: 'Back.out' })
+  await caught
+
+  sfx('pop')
+  foe.pose({ tail: 0.22 }, 60, 'Quad.out')
+  await s.pause(60)
+  foe.relax(220, 0, 'Back.out')
+  await s.pause(120)
+}
 
 /** Every blow is one acorn from its tail, thrown over its head. */
 async function hurl(s: BattleScene, foe: Character, blow: number) {
@@ -53,7 +87,7 @@ async function gather(s: BattleScene, foe: Character) {
   foe.pose({ head: 0.08, armR: 0.3, tail: -0.08 }, 150, 'Quad.out')
   await s.tween({ targets: foe.act, y: 6, scaleY: 0.84, scaleX: 1.05, duration: 170, ease: 'Quad.out' })
   sfx('draw')
-  s.burst('petal', { x: foe.x - 50, y: GROUND - 8 }, 5, { tint: [0x8ccf5a, 0xd9a05a], angle: { min: 220, max: 320 }, speed: { min: 60, max: 190 }, gravityY: 600, scale: { start: 0.5, end: 0.2 }, lifespan: 500 })
+  leaves(s, foe.x - 50, 5, { min: 220, max: 320 })
   await s.tween({ targets: foe.act, scaleX: { from: 1.03, to: 1.06 }, duration: 60, yoyo: true, repeat: 2 })
   foe.pose({ tail: 0.15, head: -0.06, armR: 0 }, 150, 'Back.out')
   await s.tween({ targets: foe.act, y: 0, scaleX: 1, scaleY: 1, duration: 200, ease: 'Back.out' })
@@ -83,6 +117,7 @@ function carry(s: BattleScene, foe: Character, now: string, before?: string) {
 export const squirrel: Look = {
   rig: 'squirrel', scale: SCALE, height: 146, width: 155, middle: 65,
   remains: { texture: 'glow', tint: FUR },
+  enter,
   live,
   attack: hurl,
   special: gather,
