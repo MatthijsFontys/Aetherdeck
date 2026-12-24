@@ -5,7 +5,7 @@ const relics = import.meta.glob<string>('../images/relics/*.webp', { eager: true
 const masteries = import.meta.glob<string>('../images/masteries/*.webp', { eager: true, import: 'default' })
 const rooms = import.meta.glob<string>('../images/rooms/*.webp', { eager: true, import: 'default' })
 
-const fileName = (name: string) => `${name.toLowerCase().replaceAll(' ', '-')}.webp`
+const fileName = (name: string) => `${name.toLowerCase().replaceAll(' ', '-').replace('’', '')}.webp`
 
 /** The picture on a card, by its name: flame-wave.webp belongs to Flame Wave. Undefined when there is none yet. */
 export const cardArt = (name: string): string | undefined => name === 'Spore' ? sporeArt : cards[`../images/cards/${fileName(name)}`]

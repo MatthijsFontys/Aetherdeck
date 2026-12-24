@@ -33,7 +33,7 @@ export const GAME_CARDS: Record<SpellId, Note> = {
   combust: { why: 'The payoff of the fire build. Useless without Burn, huge with it.', goodWith: ['Kindle', 'Fireball'], open: 'For now it uses up the Burn. Is it still worth 2 mana?' },
   spark: { why: 'Something to do with every bit of mana you have left. Every time you play it counts for Thunderstorm and sets off Static Charge.', goodWith: ['Thunderstorm', 'Static Charge'] },
   thunderstorm: { why: 'Rewards playing a lot of cards first and saving this one for last.', goodWith: ['Spark', 'Focus'], open: 'For now it hits the enemy you aim at and counts itself.' },
-  shatter: { why: 'Makes blocking exciting: the bigger your bubble, the bigger the bang.', goodWith: ['Mystic Bubble'], open: 'For now it uses up your block, so you choose between safe and strong.' },
+  shatter: { why: 'Makes blocking exciting: the bigger your bubble, the bigger the bang.', goodWith: ['Mystic Bubble'], open: 'Going to change, not built yet: 2 mana, deal 3 times your block, and lose only half of it. With a Mystic Bubble that is 18 damage for 3 mana.' },
   focus: { why: 'A calm turn now for a huge turn later.', goodWith: ['Supernova', 'Arcane Blast'] },
   stoke: { why: 'Turns a small fire into a big one.', goodWith: ['Kindle', 'Combust'], open: 'Maybe too strong: Kindle and then Stoke makes 8 Burn, which deals 36 damage if the fight lasts.' },
   flameWave: { why: 'Lets a Fire deck handle groups too.', goodWith: ['Stoke', 'Lightning Bolt'] },
@@ -41,12 +41,12 @@ export const GAME_CARDS: Record<SpellId, Note> = {
   staticCharge: { why: 'Play it first, then empty your hand. Works with cards of every kind.', goodWith: ['Spark', 'Dark Bargain'], open: 'For now every zap hits the enemy you aim at.' },
   healingRain: { why: 'Lets you survive a long fight, and wins back what Arcane costs you.', goodWith: ['Radiance', 'Dark Bargain'] },
   moonwell: { why: 'A safe turn that feeds both Ward attacks.', goodWith: ['Shatter', 'Radiance'] },
-  radiance: { why: 'Does for healing what Shatter does for block.', goodWith: ['Healing Rain', 'Soul Drain'], open: 'For now healing also counts when you are at full health.' },
+  radiance: { why: 'Does for healing what Shatter does for block.', goodWith: ['Healing Rain', 'Soul Drain'], open: 'Going to change, not built yet: every next Radiance in the same turn does it one more time. After one Healing Rain they deal 7, 14 and 21.' },
   darkBargain: { why: 'The warlock classic: pay with health instead of mana.', goodWith: ['Vengeance', 'Healing Rain'], open: 'For now paying health can kill you.' },
   shadowPact: { why: 'Mana right now, for the turn that decides the fight.', goodWith: ['Supernova', 'Vengeance'] },
   supernova: { why: 'The finisher. Paying health makes it cheaper, and Focus and Shadow Pact give you the rest of the mana.', goodWith: ['Focus', 'Shadow Pact', 'Dark Bargain'], open: 'Against a group most of the damage is wasted. Is that weakness enough to keep it at 80?' },
   soulDrain: { why: 'Wins back the health you paid.', goodWith: ['Radiance', 'Dark Bargain'] },
-  vengeance: { why: 'The lower your health, the harder it hits. Exciting, because you are almost dead.', goodWith: ['Dark Bargain'] },
+  vengeance: { why: 'The lower your health, the harder it hits. Exciting, because you are almost dead.', goodWith: ['Dark Bargain'], open: 'Going to change, not built yet: 3 mana, deal damage equal to all health you lost this fight. Healing no longer makes it weaker.' },
 }
 
 export interface CardIdea extends Note, Pick<CardDef, 'school' | 'name' | 'cost' | 'text'> {
@@ -90,18 +90,18 @@ export const GAME_RELICS: Record<RelicId, { helps: string; open?: string }> = {
   bottledEmber: { helps: 'Fire and Storm together', open: 'Strong with Spark, which you can play three times a turn.' },
   bloodRuby: { helps: 'Arcane and Ward together. Paying health also protects you a little' },
   bubbleWand: { helps: 'Ward. Your bubble pops in its face' },
-  overflowingChalice: { helps: 'Ward. Healing is never wasted, and it works with Shatter' },
+  turtleCharm: { helps: 'Ward. Healing is never wasted, and it works with Shatter' },
   crackedHourglass: { helps: 'expensive cards. Saving up becomes a choice, and it helps Supernova' },
   stormBell: { helps: 'Storm, and Spark and Tailwind most of all' },
 }
 
 /** Relics we are only talking about. */
 export const RELIC_IDEAS: { status: 'idea' | 'dropped'; name: string; size: 'big' | 'small'; text: string; helps: string; open?: string }[] = [
-  { status: 'idea', name: 'Dragon Heart', size: 'big', text: 'Burn gets 1 stronger every turn, instead of 1 weaker.', helps: 'Fire. One Kindle does 4, 5, 6, 7 damage instead of 4, 3, 2, 1', open: 'With Boiling Point every burning enemy explodes sooner or later, even if you do nothing.' },
-  { status: 'idea', name: 'Thunder Drum', size: 'big', text: 'Every third card you play in a turn gives 1 mana.', helps: 'Storm. Spark keeps coming back, so it keeps the drum going', open: 'Same rhythm as Firestorm and Static Shield, so with those every third card does two things.' },
-  { status: 'idea', name: 'Mirror Shield', size: 'big', text: 'All damage you block goes back to the enemy that hit you.', helps: 'Ward. The harder they hit you, the harder it hits them', open: 'Do you Shatter your block now, or keep it for the mirror?' },
-  { status: 'idea', name: 'Magician’s Deck', size: 'big', text: 'Every extra card you draw in your turn deals 4 damage to a random enemy.', helps: 'Arcane miracle turns: Dark Bargain becomes 8 damage and 2 cards for 0 mana', open: 'Also good with Tailwind, so Storm and Arcane together.' },
-  { status: 'idea', name: 'Black Candle', size: 'big', text: 'Your attacks deal 1 more damage for every 5 health you are missing.', helps: 'Arcane Vengeance decks. Paying health makes every next card stronger', open: 'Soul Drain heals you, so it also makes you weaker again.' },
+  { status: 'idea', name: 'Dragon Heart', size: 'big', text: 'Burn gets 1 stronger every turn, instead of 1 weaker.', helps: 'Fire. One Kindle does 4, 5, 6, 7 damage instead of 4, 3, 2, 1', open: 'Looks: a red heart with dragon scales. With Boiling Point every burning enemy explodes sooner or later, even if you do nothing.' },
+  { status: 'idea', name: 'Thunderbloom', size: 'big', text: 'Every third card you play in a turn gives 1 mana.', helps: 'Storm. Spark keeps coming back, so the mana keeps coming too', open: 'Looks: a golden flower with three petals and little lightning bolts in its heart. Same rhythm as Firestorm and Static Shield.' },
+  { status: 'idea', name: 'Pearl Harp', size: 'big', text: 'All your healing is doubled.', helps: 'Ward decks that heal. Healing Rain and two Radiances deal 42 damage instead of 21', open: 'Looks: a light blue harp with pearls. Also works with Moonwell, Soul Drain and the Turtle Charm.' },
+  { status: 'idea', name: 'Magician’s Deck', size: 'big', text: 'Every extra card you draw in your turn deals 4 damage to a random enemy.', helps: 'Arcane miracle turns: Dark Bargain becomes 8 damage and 2 cards for 0 mana', open: 'Looks: a purple deck of cards with a star. Also good with Tailwind, so Storm and Arcane together.' },
+  { status: 'idea', name: 'Voodoo Doll', size: 'big', text: 'When you pay health, your next attack deals twice that much extra damage.', helps: 'Arcane Vengeance decks. After a Dark Bargain and a Shadow Pact your next attack deals 22 more', open: 'Looks: a cute straw doll with button eyes and purple thread. Counts from your last attack, also over turns, until the fight ends. The relic shows the number. Is twice too much?' },
 ]
 
 /** What we think of the masteries. Their names and texts are in src/masteries.ts. */

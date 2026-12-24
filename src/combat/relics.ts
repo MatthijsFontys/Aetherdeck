@@ -1,6 +1,6 @@
 export type RelicId =
   | 'prism' | 'pureCrystal' | 'phoenixFeather' | 'moonPendant'
-  | 'bottledEmber' | 'bloodRuby' | 'bubbleWand' | 'overflowingChalice' | 'crackedHourglass' | 'stormBell'
+  | 'bottledEmber' | 'bloodRuby' | 'bubbleWand' | 'turtleCharm' | 'crackedHourglass' | 'stormBell'
 
 export interface RelicDef {
   id: RelicId
@@ -21,7 +21,7 @@ export const RELICS: Record<RelicId, RelicDef> = {
   bottledEmber: { id: 'bottledEmber', name: 'Bottled Ember', size: 'small', amount: 1, text: 'Your Storm cards that deal damage also apply 1 Burn.' },
   bloodRuby: { id: 'bloodRuby', name: 'Blood Ruby', size: 'small', amount: 3, text: 'Every time you pay health, gain 3 block.' },
   bubbleWand: { id: 'bubbleWand', name: 'Bubble Wand', size: 'small', amount: 8, text: 'When an enemy breaks through your block, it takes 8 damage.' },
-  overflowingChalice: { id: 'overflowingChalice', name: 'Overflowing Chalice', size: 'small', amount: 1, text: 'Healing above full health becomes block.' },
+  turtleCharm: { id: 'turtleCharm', name: 'Turtle Charm', size: 'small', amount: 1, text: 'Healing above full health becomes block.' },
   crackedHourglass: { id: 'crackedHourglass', name: 'Cracked Hourglass', size: 'small', amount: 2, text: 'Up to 2 unused mana goes to your next turn.' },
   stormBell: { id: 'stormBell', name: 'Storm Bell', size: 'small', amount: 8, text: 'Every fourth card you play in a turn deals 8 damage to ALL enemies.' },
 }

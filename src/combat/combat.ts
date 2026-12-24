@@ -754,9 +754,9 @@ export class Combat {
     this.healed += amount
     hero.hp += amount - extra
     this.stage.heal('hero', amount)
-    if (extra && this.has('overflowingChalice')) {
+    if (extra && this.has('turtleCharm')) {
       hero.block += extra
-      this.use('overflowingChalice')
+      this.use('turtleCharm')
     }
   }
 

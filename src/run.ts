@@ -15,7 +15,7 @@ export const PRICES: Partial<Record<SpellId | RelicId, number>> = {
   kindle: 20, spark: 20, tailwind: 20, healingRain: 20, radiance: 20, focus: 20, darkBargain: 20,
   stoke: 25, flameWave: 25, staticCharge: 25, shatter: 25, moonwell: 25, shadowPact: 25, vengeance: 25,
   combust: 30, thunderstorm: 30, soulDrain: 30, supernova: 30,
-  bottledEmber: 50, overflowingChalice: 50, bloodRuby: 55, bubbleWand: 55, stormBell: 60, crackedHourglass: 60,
+  bottledEmber: 50, turtleCharm: 50, bloodRuby: 55, bubbleWand: 55, stormBell: 60, crackedHourglass: 60,
 }
 /** Where the run is kept between visits. */
 const STORE = 'run'
@@ -139,7 +139,7 @@ export class Run {
   /** False when there is no saved run, or one from an older version of the game that misses something. */
   private load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE)!)
+      const saved = JSON.parse(localStorage.getItem(STORE)!.replaceAll('overflowingChalice', 'turtleCharm')) // its old name
       if (!SAVED.every((key) => key in saved)) return false
       for (const key of SAVED) Object.assign(this, { [key]: saved[key] })
       return true
