@@ -1,10 +1,11 @@
 import { useState, type CSSProperties } from 'react'
-import { mageVictoryArt } from '../art/mage-victory'
 import { roomArt } from '../art/pictures'
 import { uri } from '../art/icon'
 import { partSvg, type RigArt } from '../art/rig'
+import { RIGS } from '../battlefield/textures'
 import { CARDS } from '../combat/cards'
 import type { Hit } from '../combat/combat'
+import { getHero, HEROES } from '../heroes'
 import type { Run } from '../run'
 import { byCostAndName } from './PileView'
 import { CardFace } from './Hand'
@@ -40,7 +41,7 @@ export function Ending({ run, onMap, onNewRun, onTitle }: { run: Run; onMap: () 
     <div className={`ending act-${act}`}>
       <img className="backdrop" src={roomArt(picture)} alt="" />
       {act === 1 ? FIREFLIES.map((style, i) => <i key={i} className="firefly" style={style} />) : PETALS.map((style, i) => <i key={i} className="petal" style={style} />)}
-      <Hero rig={mageVictoryArt} />
+      <Hero rig={RIGS[HEROES[getHero()].victorious]} />
       <main>
         <h1>{title}</h1>
         <p>{story}</p>
@@ -103,7 +104,7 @@ function nameOf(by: Hit['by']) {
   return by in CARDS ? CARDS[by as keyof typeof CARDS].name : 'a relic'
 }
 
-/** The drawing from the battlefield, with every part as its own picture, so the wind can move his cape. */
+/** The drawing from the battlefield, with every part as its own picture, so the wind can move the cape. */
 function Hero({ rig }: { rig: RigArt }) {
   const [parts] = useState(() => rig.parts.filter((part) => !part.hidden).map((part) => ({ ...part, src: uri(partSvg(rig, part, 0.8)) })))
   const [x, y] = rig.origin

@@ -429,7 +429,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .stranger.pleased { animation: hop 0.55s; }
 .stranger.pleased .tail { animation: wag 1.3s ease-in-out infinite; }
 .lantern.mushroom { width: 150px; height: 150px; margin: -75px; background: radial-gradient(#86b4ff80, #7a7bff30 45%, #7a7bff00 70%); }
-/* The end of a map: the mage on the left, his run on the right. */
+/* The end of a map: the mage on the left, the run on the right. */
 .ending { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
 .ending .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; animation: arrive 14s ease-out; }
 .ending-hero { position: absolute; left: 232px; top: 636px; transform: scale(0.42); }
