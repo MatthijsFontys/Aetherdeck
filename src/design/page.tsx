@@ -104,7 +104,7 @@ function Page() {
           </div>
         </Section>
       ))}
-      <Section id="masteries" title="Masteries" text="You choose them before a run, with 5 points. You can already choose them on the mastery screen, but they do nothing yet.">
+      <Section id="masteries" title="Masteries" text="You choose them before a run, with 5 points. Your choice stays the same for the whole run.">
         {(Object.keys(MASTERIES) as School[]).map((school) => (
           <div key={school} className={`relic-group mastery-group ${school}`}>
             <h3>{BUILDS[school].title}</h3>
