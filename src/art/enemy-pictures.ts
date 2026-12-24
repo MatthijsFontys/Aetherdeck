@@ -13,7 +13,7 @@ import { jellyfishArt } from './jellyfish'
 import { knightArt } from './knight'
 import { magpieArt } from './magpie'
 import { moleArt } from './mole'
-import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
+import { mushroomBlueArt, mushroomGoldArt, mushroomPurpleArt, mushroomRedArt } from './mushroom'
 import { oakArt } from './oak'
 import { otterArt } from './otter'
 import { queenArt } from './queen'
@@ -60,6 +60,7 @@ export const enemyPictures: Record<LookName, string> = {
   falcon: still(falconArt, [50, -130, 870, 870]),
   otter: still(otterArt, [-20, 30, 660, 680]),
   skunk: still(skunkArt, [-30, -40, 720, 740]),
+  mushroomPurple: still(mushroomPurpleArt, [0, 0, 484, 520]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }
 

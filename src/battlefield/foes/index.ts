@@ -11,7 +11,7 @@ import { knight } from './knight'
 import type { Look } from './look'
 import { magpie } from './magpie'
 import { mole } from './mole'
-import { mushrooms } from './mushroom'
+import { mushrooms, sporeMushroom } from './mushroom'
 import { oak } from './oak'
 import { otter } from './otter'
 import { skunk } from './skunk'
@@ -51,6 +51,7 @@ export const LOOKS = {
   falcon,
   otter,
   skunk,
+  mushroomPurple: sporeMushroom,
 } satisfies Record<string, Look>
 
 export type LookName = keyof typeof LOOKS

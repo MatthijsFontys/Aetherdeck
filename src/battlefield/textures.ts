@@ -13,7 +13,7 @@ import { mageArt } from '../art/mage'
 import { mageKneelingArt } from '../art/mage-kneeling'
 import { magpieArt } from '../art/magpie'
 import { moleArt, moleMoundArt } from '../art/mole'
-import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from '../art/mushroom'
+import { mushroomBlueArt, mushroomGoldArt, mushroomPurpleArt, mushroomRedArt } from '../art/mushroom'
 import { oakArt } from '../art/oak'
 import { otterArt } from '../art/otter'
 import { queenArt } from '../art/queen'
@@ -63,6 +63,7 @@ export const RIGS: Record<string, RigArt> = {
   falcon: falconArt,
   otter: otterArt,
   skunk: skunkArt,
+  mushroomPurple: mushroomPurpleArt,
 }
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */

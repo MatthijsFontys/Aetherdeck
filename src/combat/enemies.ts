@@ -18,6 +18,8 @@ export type Intent =
   | { kind: 'sleep'; less: number }
   /** You lose this much more health at the end of every turn. */
   | { kind: 'stink'; amount: number }
+  /** Puts a card in your draw pile that you cannot play. */
+  | { kind: 'spore' }
   /** Lifts its sword for the next blow. */
   | { kind: 'raise' }
   /** Finds acorns to throw later. */
@@ -169,6 +171,14 @@ export const ENEMIES = {
       { kind: 'puff', block: 0, strength: 2 },
       { kind: 'attack', damage: 3, hits: 2 },
     ],
+  },
+  mushroomPurple: {
+    look: 'mushroomPurple',
+    name: 'Spore Cap',
+    hp: 20,
+    coins: 10,
+    rule: 'Puts Spore cards in your deck, which you cannot play. They are gone after the fight.',
+    pattern: [{ kind: 'spore' }, { kind: 'attack', damage: 4, hits: 1 }],
   },
   bumblebee: {
     look: 'bumblebee',
@@ -402,6 +412,7 @@ export interface Encounter {
 export const ENCOUNTERS: Encounter[] = [
   { id: 'jelly', stop: 'battle', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
   { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
+  { id: 'spores', stop: 'battle', name: 'Spore Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomPurple], places: [680, 888, 1096] },
   { id: 'bees', stop: 'battle', name: 'Bumblebees', enemies: Array(4).fill(ENEMIES.bumblebee), places: [625, 795, 965, 1135] },
   { id: 'snail', stop: 'battle', name: 'Snail Knight', enemies: [ENEMIES.snail], places: [890] },
   { id: 'frogs', stop: 'battle', name: 'Frog Choir', enemies: [ENEMIES.frogBass, ENEMIES.frogTenor, ENEMIES.frogSoprano], places: [700, 885, 1070] },

@@ -2,7 +2,6 @@ import type { mapIcons } from '../art/map-icons'
 import type { LookName } from '../battlefield/foes'
 import type { CardDef, School, SpellId } from '../combat/cards'
 import type { RelicId } from '../combat/relics'
-import type { DrawnIdea } from './idea-pictures'
 
 // Everything on the design page that is not in the game itself. Change it here while we discuss.
 
@@ -57,7 +56,7 @@ export interface CardIdea extends Note, Pick<CardDef, 'school' | 'name' | 'cost'
 /** Cards we are only talking about. */
 export const CARD_IDEAS: CardIdea[] = []
 
-export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; drawn?: DrawnIdea[]; does: string; tests: string }[] = [
+export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; does: string; tests: string }[] = [
   { status: 'game', name: 'Cloud Jelly', pictures: ['jellyfish'], does: 'Puffs up every third turn and hits harder after that.', tests: 'Are you quick enough?' },
   { status: 'game', name: 'Mushroom Group', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomGold'], does: 'Red attacks, Blue hides behind block, Gold gets stronger.', tests: 'Can you hit more than one enemy?' },
   { status: 'game', name: 'Mossy Golem', pictures: ['golem'], does: 'The elite. Hides behind a lot of block, then slams hard.', tests: 'Can you get past block, for example with Burn?' },
@@ -68,7 +67,7 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
   { status: 'game', name: 'Mole', pictures: ['mole'], does: 'Attacks, then digs underground for a turn. You cannot hit it there, but Burn still works.', tests: 'Can you use a turn to prepare?' },
   { status: 'game', name: 'Snail Knight', pictures: ['snail'], does: 'Its block stays between turns, so its shell keeps growing.', tests: 'Are you quick enough?' },
   { status: 'game', name: 'Greedy Magpie', pictures: ['magpie'], does: 'Steals 5 coins with every hit and flies away on the third turn. Beat it first and you get everything back, plus 20 coins.', tests: 'Do you go all in for the money?' },
-  { status: 'idea', name: 'Spore Mushroom', pictures: [], drawn: ['mushroomPurple'], does: 'A purple one for the mushroom group. Puts cards in your deck that do nothing.', tests: 'Do you beat it first?' },
+  { status: 'game', name: 'Spore Mushroom', pictures: ['mushroomRed', 'mushroomBlue', 'mushroomPurple'], does: 'A second mushroom group, with a purple one instead of Gold. Every other turn it puts a Spore card in your deck for this fight. You cannot play it.', tests: 'Do you beat it first?' },
   { status: 'game', name: 'Frog Choir', pictures: ['frogBass', 'frogTenor', 'frogSoprano'], does: 'Three frogs. They hit for 4 each while all three sing, for 3 with two, and the last one only for 1.', tests: 'How quickly can you beat the first one?' },
   { status: 'game', name: 'Hungry Caterpillar', pictures: ['caterpillar', 'butterfly'], does: 'Eats for three turns, and then becomes a butterfly with 45 health that hits 5 damage three times. Burn stays on it.', tests: 'Beat it early, or use the quiet turns?' },
   { status: 'game', name: 'Dusty Chinchilla', pictures: ['chinchilla'], does: 'Starts with a dust bath. From then on, the first card that hits it each turn does nothing but blow away the dust. 42 health.', tests: 'Which card do you waste? Spark is perfect for it.' },

@@ -87,6 +87,14 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'spore') {
+    return (
+      <div className="intent" data-tip={tip('Will put a Spore in your draw pile')}>
+        <img src={icons.spore} alt="Spore card" />
+        <span>+1</span>
+      </div>
+    )
+  }
   if (intent.kind === 'raise') {
     return (
       <div className="intent" data-tip={tip('Will raise its sword, and attack the turn after that')}>

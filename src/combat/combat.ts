@@ -1,5 +1,5 @@
 import { amountOf, type MasteryName } from '../masteries'
-import { CARDS, type CardDef, type School, type Situation, type SpellId } from './cards'
+import { CARDS, SPORE, type CardDef, type School, type Situation, type SpellId } from './cards'
 import { colorOf, DROPS_AT, stanceOf, STANCES, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
 import { RELICS, type RelicId } from './relics'
 
@@ -125,6 +125,8 @@ export class Combat {
   sleepy = 0
   /** From the Skunk: health you lose at the end of every turn. */
   stink = 0
+  /** A Spore card that shows itself, before it goes into your draw pile. */
+  planted?: Card
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
@@ -214,6 +216,7 @@ export class Combat {
     this.shuffling = []
     this.rooted = undefined
     this.marked = undefined
+    this.planted = undefined
     this.sleepy = 0
     this.stink = 0
     this.changed()
@@ -305,7 +308,7 @@ export class Combat {
   }
 
   canPlay(card: Card) {
-    if (card === this.rooted || (card.def.target !== 'self' && !this.target)) return false
+    if (card === this.rooted || card.def.unplayable || (card.def.target !== 'self' && !this.target)) return false
     return this.phase === 'player' && this.hand.includes(card) && this.costOf(card) <= this.mana
   }
 
@@ -833,6 +836,9 @@ export class Combat {
         this.sleepy = intent.less
         this.changed()
         return wait(500)
+      case 'spore':
+        await this.stage.special(enemy.id)
+        return this.plant()
       case 'stink':
         await this.stage.special(enemy.id)
         this.stink += intent.amount
@@ -869,6 +875,21 @@ export class Combat {
     enemy.burn = 0
     this.stage.setBurning(enemy.id, false)
     this.hero.block = 0
+  }
+
+  /** A Spore card shows itself, and then hides somewhere in your draw pile. */
+  private async plant() {
+    const card: Card = { uid: this.cards.length, def: SPORE, raised: 0 }
+    this.cards = [...this.cards, card]
+    this.planted = card
+    this.sound('draw')
+    this.changed()
+    await wait(1100)
+    this.planted = undefined
+    this.drawPile = this.drawPile.toSpliced(Math.floor(Math.random() * (this.drawPile.length + 1)), 0, card)
+    this.sound('shuffle')
+    this.changed()
+    await wait(350)
   }
 
   private steal(enemy: Enemy, coins: number) {

@@ -48,6 +48,8 @@ export interface CardDef {
   draw?: number
   /** Comes back to your hand after you play it, and costs 1 more until your next turn. */
   returns?: boolean
+  /** Only in the way. */
+  unplayable?: boolean
   /** Stays in your hand at the end of your turn. */
   stays?: boolean
   /** {braces} are highlighted on the card. */
@@ -81,6 +83,12 @@ export const CARDS: Record<SpellId, CardDef> = {
   vengeance: { id: 'vengeance', school: 'arcane', name: 'Vengeance', cost: 2, target: 'enemy', damage: ({ missingHp }) => Math.floor(missingHp / 2), text: 'Deal damage equal to {half} your missing health.' },
   supernova: { id: 'supernova', school: 'arcane', name: 'Supernova', cost: 10, discountPer: 5, target: 'enemy', damage: 80, stays: true, text: '{Stays in hand.} Costs {1} less per {5} health lost this turn. Deal {80} damage.' },
 }
+
+/**
+ * Not one of your cards: the Spore Mushroom puts it in your draw pile, for one fight.
+ * It is not a spell either, but you cannot play it, so nothing ever looks for its spell.
+ */
+export const SPORE: CardDef = { id: 'spore' as SpellId, school: 'arcane', name: 'Spore', cost: 0, target: 'self', unplayable: true, text: 'Cannot be played. This fight only.' }
 
 export const STARTER_DECK: SpellId[] = [
   'fireball', 'fireball', 'fireball', 'fireball',

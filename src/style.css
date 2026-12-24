@@ -200,6 +200,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .card-slot.hand { inset: auto; left: -76px; top: -106px; pointer-events: auto; cursor: grab; }
 .card-slot.drag { pointer-events: auto; cursor: grabbing; transition: none; }
 .card-slot.playing { opacity: 0; transition: transform 0.3s, opacity 0.25s 0.1s; }
+/* A Spore pops up out of nowhere. */
+.card-slot.planted .card { animation: plant 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
 .card-slot.pile { inset: auto; left: -76px; top: -106px; opacity: 0; }
 /* From the graveyard to the draw pile: the slot moves sideways, the card back inside it goes up and down. */
 .card-slot.to-deck { animation: to-deck linear both; animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); transition: none; }
@@ -556,6 +558,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes flicker { 0% { opacity: 0.65; } 40% { opacity: 0.9; } 60% { opacity: 0.75; } 100% { opacity: 1; transform: scale(1.07); } }
 @keyframes chest-wait { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: rotate(-1.6deg) scale(1.02); } 86%, 94% { transform: rotate(1.6deg) scale(1.02); } }
 @keyframes found { from { opacity: 0; transform: translateY(170px) scale(0.35); } 70% { transform: translateY(-8px) scale(1.03); } }
+@keyframes plant { from { opacity: 0; scale: 0.2; } }
 @keyframes grow-up { from { opacity: 0; scale: 1 0.2; } }
 @keyframes coin-x { from { translate: 0 0; } to { translate: var(--x) 0; } }
 @keyframes coin-y { 0% { opacity: 1; transform: none; animation-timing-function: ease-out; } 40% { transform: translateY(var(--rise)) rotate(180deg); animation-timing-function: ease-in; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(130px) rotate(420deg); } }

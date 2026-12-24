@@ -61,6 +61,7 @@ export function Hand({ combat }: { combat: Combat }) {
       return { zone: 'hand', style: { transform: at(640 + offset * spacing + shove, 620 + offset * offset * 3.5, offset * 3, 1), zIndex: 10 + i } }
     }
     if (combat.playing.includes(card)) return { zone: 'playing', style: { transform: at(640, 330, 0, 0.9), zIndex: 70 } }
+    if (combat.planted === card) return { zone: 'planted', style: { transform: at(640, 300, 0, 1.15), zIndex: 70 } }
     if (combat.shuffling.includes(card)) {
       // The flight itself is an animation in style.css. Every card takes a slightly different arc.
       const flight = { '--rise': `${-200 - (card.uid % 4) * 26}px`, animationDuration: `${SHUFFLE_FLIGHT}ms` } as CSSProperties
@@ -111,7 +112,7 @@ export function Hand({ combat }: { combat: Combat }) {
             onPointerCancel={() => setDrag(null)}
           >
             {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
-            <CardFace def={card.def} cost={combat.costOf(card)} now={inHand ? combat.damageNow(card) : null} text={inHand ? combat.textNow(card) : undefined} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
+            <CardFace def={card.def} cost={combat.costOf(card)} now={inHand ? combat.damageNow(card) : null} text={inHand ? combat.textNow(card) : undefined} className={`${playable ? 'playable' : zone === 'planted' ? '' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
             {rooted && <CardMark picture={cardMarks.roots} label="Rooted" />}
             {marked && <CardMark picture={cardMarks.lightning} label="Marked" />}
           </div>
@@ -133,7 +134,7 @@ function CardMark({ picture, label }: { picture: string; label: string }) {
 
 interface CardFaceProps {
   /** Only what you can see of a card, so the design page can also show cards that do not exist yet. */
-  def: Pick<CardDef, 'school' | 'name' | 'cost' | 'text'>
+  def: Pick<CardDef, 'school' | 'name' | 'cost' | 'text' | 'unplayable'>
   className?: string
   /** Used when the card has no picture yet. */
   fallbackArt?: string
@@ -154,7 +155,7 @@ export function CardFace({ def: look, className = '', fallbackArt, now = null, c
       <img className="art" src={cardArt(look.name) ?? fallbackArt} alt="" decoding="sync" draggable={false} />
       <img className="frame" src={frame.front} alt="" draggable={false} />
       <CardName name={look.name} />
-      <div className={`cost ${cost < look.cost ? 'cheaper' : cost > look.cost ? 'dearer' : ''}`}>{cost}</div>
+      {!look.unplayable && <div className={`cost ${cost < look.cost ? 'cheaper' : cost > look.cost ? 'dearer' : ''}`}>{cost}</div>}
       <p className={look.text.length > 64 ? 'long' : ''}>{text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i} className={part === printed[i] ? '' : 'better'}>{part}</b> : part))}</p>
       {now !== null && (
         <span className="now" aria-label={`${now} damage now`}>

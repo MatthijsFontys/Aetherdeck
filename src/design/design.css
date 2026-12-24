@@ -39,13 +39,6 @@ article.dropped { opacity: 0.6; }
 .rows img + img { margin-left: -66px; } /* a group */
 .rows i { height: 88px; display: grid; place-items: center; border: 3px dashed #c9b48f; border-radius: 14px; font: 36px var(--display); color: #b09a74; }
 .rows h3 { display: inline-block; margin: 0 10px 0 0; font: 21px/1.2 var(--display); }
-.drawn { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 0 28px; }
-.drawn h3 { margin: 12px 0 0; font: 23px/1.2 var(--display); }
-/* Picture, name and texts line up with those of the enemies beside it. */
-.drawn article { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
-.drawn article p { margin-top: 4px; }
-.meadow { display: flex; justify-content: center; align-items: flex-end; min-height: 210px; padding: 12px 8px 18px; border-radius: 16px; background: linear-gradient(#a9dcd8 38%, #a8d873 38%, #bfe585); }
-.meadow img { flex: 0 1 auto; min-width: 0; }
 .next { margin-top: 32px !important; }
 ol, ul { margin: 14px 0 0; padding-left: 24px; }
 li { margin-top: 8px; }

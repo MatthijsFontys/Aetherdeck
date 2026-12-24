@@ -15,7 +15,6 @@ import { CARDS, STARTER_DECK, type School } from '../combat/cards'
 import { RELICS } from '../combat/relics'
 import { CardFace } from '../hud/Hand'
 import { BIG_MASTERIES, MASTERIES, type BigMastery, type Mastery } from '../masteries'
-import { ideaPictures } from './idea-pictures'
 import { BUILDS, CARD_IDEAS, DECIDED, ENEMY_NOTES, GAME_CARDS, GAME_RELICS, MASTERIES_LEFT_OUT, MASTERY_NOTES, QUESTIONS, RELIC_IDEAS, STOP_NOTES, type Status } from './notes'
 
 const STATUS: Record<Status, string> = { game: 'In the game', idea: 'Idea', dropped: 'Dropped' }
@@ -79,7 +78,6 @@ function Page() {
           <a href="#masteries">Masteries</a>
           <a href="#relics">Relics</a>
           <a href="#enemies">Enemies</a>
-          <a href="#new-enemies">New enemies</a>
           <a href="#stops">Stops</a>
           <a href="#questions">Decided and open</a>
         </nav>
@@ -165,7 +163,7 @@ function Page() {
       </Section>
       <Section id="enemies" title="Enemies" text="Every enemy should ask something different of your deck.">
         <div className="rows">
-          {ENEMY_NOTES.filter((enemy) => !enemy.drawn).map((enemy) => (
+          {ENEMY_NOTES.map((enemy) => (
             <article key={enemy.name} className={enemy.status}>
               {enemy.pictures.length ? enemy.pictures.map((look, i) => <img key={i} src={enemyPictures[look]} alt="" />) : <i aria-hidden="true">?</i>}
               <div>
@@ -176,25 +174,6 @@ function Page() {
               </div>
             </article>
           ))}
-        </div>
-      </Section>
-      <Section id="new-enemies" title="New enemies" text="Drawn, but not in the game yet. Each one is shown at the size it would have in a fight.">
-        <div className="drawn">
-          {ENEMY_NOTES.map(
-            (enemy) =>
-              enemy.drawn && (
-                <article key={enemy.name}>
-                  <div className="meadow">
-                    {enemy.drawn.map((name, i) => (
-                      <img key={i} {...ideaPictures[name]} alt="" />
-                    ))}
-                  </div>
-                  <h3>{enemy.name}</h3>
-                  <p>{enemy.does}</p>
-                  <p className="with">{enemy.tests}</p>
-                </article>
-              ),
-          )}
         </div>
       </Section>
       <Section id="stops" title="Stops on the map" text="What each stop is for.">
