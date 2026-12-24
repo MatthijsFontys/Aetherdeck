@@ -12,6 +12,7 @@ import { knightArt } from '../art/knight'
 import { mageArt } from '../art/mage'
 import { mageGirlArt } from '../art/mage-girl'
 import { mageGirlKneelingArt } from '../art/mage-girl-kneeling'
+import { mageGirlVictoryArt } from '../art/mage-girl-victory'
 import { mageKneelingArt } from '../art/mage-kneeling'
 import { mageVictoryArt } from '../art/mage-victory'
 import { magpieArt } from '../art/magpie'
@@ -42,6 +43,7 @@ export const RIGS: Record<string, RigArt> = {
   mageVictory: mageVictoryArt,
   mageGirl: mageGirlArt,
   mageGirlKneeling: mageGirlKneelingArt,
+  mageGirlVictory: mageGirlVictoryArt,
   jellyfish: jellyfishArt,
   mushroomRed: mushroomRedArt,
   mushroomBlue: mushroomBlueArt,

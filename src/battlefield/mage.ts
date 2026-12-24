@@ -47,6 +47,29 @@ function bringGirlToLife(scene: Phaser.Scene, mage: Character) {
   scene.time.delayedCall(2200, cheer)
 }
 
+/** After a win she stays light on her feet, in a softer breeze than his, with a wink for the player now and then. */
+export function bringWinningGirlToLife(scene: Phaser.Scene, mage: Character) {
+  const { idle, joints } = mage
+  scene.tweens.add({ targets: idle, scaleY: 1.018, scaleX: 0.995, duration: 640, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+  scene.tweens.add({ targets: joints.orb, scale: 1.1, duration: 640, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+  // Her hand moves along with her hat.
+  mage.sway('head', -0.012, 0.014, 1280)
+  mage.sway('armFront', -0.012, 0.014, 1280)
+  mage.sway('cape', -0.05, 0.05, 560)
+  mage.sway('capeFar', -0.015, 0.025, 640, 120)
+  mage.sway('skirt', -0.03, 0.035, 520, 60)
+  mage.sway('hair', -0.05, 0.07, 600, 90)
+  mage.sway('lock', -0.03, 0.04, 640, 160)
+  mage.sway('hatTip', -0.07, 0.09, 520, 90)
+  mage.blink()
+
+  const wink = () => {
+    scene.time.delayedCall(Phaser.Math.Between(5000, 9000), wink)
+    if (mage.root.visible) mage.flashFace('wink', 700)
+  }
+  scene.time.delayedCall(6000, wink)
+}
+
 /** The `idle` layer jumps, so an attack or a hit can go on at the same time. */
 function hop({ idle, root }: Character, height: number) {
   root.scene.tweens.chain({

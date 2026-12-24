@@ -7,7 +7,7 @@ import { sfx } from '../sfx'
 import { Character } from './Character'
 import { LOOKS } from './foes'
 import type { Look } from './foes/look'
-import { bringMageToLife, flair, swish } from './mage'
+import { bringMageToLife, bringWinningGirlToLife, flair, swish } from './mage'
 import { SPELLS, zap } from './spells'
 
 export const STAGE_W = 1280
@@ -151,6 +151,10 @@ export class BattleScene extends Phaser.Scene implements Stage {
   private buildVictoriousHero(id: HeroId) {
     const mage = new Character(this, HEROES[id].victorious, VICTORY_X, GROUND, 0.276, 140)
     mage.shadow.setDisplaySize(230, 34)
+    if (id === 'sorceress') {
+      bringWinningGirlToLife(this, mage)
+      return mage
+    }
     // A strong wind keeps pulling at everything that is loose.
     mage.sway('cape', -0.045, 0.05, 430)
     mage.sway('capeFar', -0.02, 0.035, 520, 120)
@@ -169,6 +173,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
     floor.setVisible(visible)
     back.setVisible(visible)
     if (!visible) motes.stop(true)
+    const tint = getHero() === 'sorceress' ? 0xffd9b0 : 0xffffff
+    for (const circle of [back, ...floor.list]) (circle as Phaser.GameObjects.Image).setTint(tint)
     this.victory.reset()
     this.victory.show(visible)
   }
@@ -444,6 +450,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
    * He keeps it until the next fight. Both drawings are swapped in the flash at the top of the leap.
    */
   async celebrate() {
+    if (getHero() === 'sorceress') return this.celebrateWithAHop()
     const { hero, victory, aura } = this
     const leap = hero.x - victory.x
     this.tweens.killTweensOf([hero.act, hero.joints.staffArm])
@@ -505,6 +512,53 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.pause(700)
   }
 
+  /** The sorceress makes one light hop to the left, turns around with a twirl of her staff, and lands with a smile and a wink. */
+  private async celebrateWithAHop() {
+    const { hero, victory, aura } = this
+    const leap = hero.x - victory.x
+    this.tweens.killTweensOf([hero.act, hero.joints.staffArm])
+    hero.act.setPosition(0, 0).setRotation(0).setScale(1)
+    hero.joints.staffArm.setRotation(0)
+
+    hero.pose({ staffArm: 0.25, head: 0.05 }, 150, 'Quad.out')
+    await this.tween({ targets: hero.act, scaleX: 1.04, scaleY: 0.91, duration: 150, ease: 'Quad.out' })
+
+    // Up. She turns away from us, and the other drawing turns back.
+    sfx('wind')
+    this.trail(() => (hero.root.visible ? hero : victory).jointPosition('orb'), 460, [0xff8fc4, 0xffdf9e])
+    hero.pose({ staffArm: -Math.PI, legL: 0.2, legR: -0.2, hair: 0.2, cape: 0.15 }, 230, 'Sine.in')
+    this.tweens.add({ targets: hero.shadow, alpha: 0, duration: 200 })
+    this.tweens.add({ targets: hero.act, x: -leap / 2, scaleY: 1.03, duration: 230 })
+    this.tweens.add({ targets: hero.act, scaleX: 0.1, delay: 130, duration: 100, ease: 'Sine.in' })
+    await this.tween({ targets: hero.act, y: -70, duration: 230, ease: 'Quad.out' })
+    hero.show(false)
+    this.showVictory(true)
+    aura.floor.setAlpha(0)
+    aura.back.setAlpha(0)
+
+    // And down again.
+    victory.act.setPosition(leap / 2, -70).setScale(0.1, 1.03)
+    for (const [name, angle] of Object.entries({ staffArm: Math.PI, legL: 0.15, legR: -0.35, hair: 0.4, lock: 0.2, cape: 0.3, hatTip: 0.3 })) victory.limbs[name].setRotation(angle)
+    victory.pose({ staffArm: 0 }, 380, 'Back.out')
+    victory.pose({ legL: 0, legR: 0 }, 230)
+    this.tweens.add({ targets: victory.shadow.setAlpha(0), alpha: 1, duration: 230 })
+    this.tweens.add({ targets: victory.act, scaleX: 1, duration: 110, ease: 'Sine.out' })
+    this.tweens.add({ targets: victory.act, x: 0, duration: 230, ease: 'Sine.out' })
+    await this.tween({ targets: victory.act, y: 0, duration: 230, ease: 'Quad.in' })
+    this.dust(victory.x, 5)
+    victory.pose({ hair: 0, lock: 0, cape: 0, hatTip: 0 }, 600, 'Back.out')
+    this.tweens.chain({ targets: victory.act, tweens: [{ scaleX: 1.04, scaleY: 0.93, duration: 80, ease: 'Quad.out' }, { scaleX: 1, scaleY: 1, duration: 320, ease: 'Back.out' }] })
+    this.tweens.add({ targets: aura.floor.setAlpha(1).setScale(0.2, 0.05), scaleX: 1, scaleY: 0.27, duration: 420, ease: 'Back.out' })
+    this.tweens.add({ targets: aura.back.setScale(0.15), scale: 0.58, alpha: 0.6, duration: 480, ease: 'Back.out' })
+    aura.motes.start()
+    await this.pause(400)
+
+    sfx('relic')
+    victory.flashFace('wink', 750)
+    this.burst('spark', victory.jointPosition('orb'), 14, { tint: [0xffffff, 0xffb3d6, 0xffe08a], speed: { min: 60, max: 240 }, scale: { start: 0.45, end: 0 }, lifespan: 800 })
+    await this.pause(700)
+  }
+
   /** Dust and blown grass on both sides of the feet. */
   private dust(x: number, count: number) {
     for (const angle of [{ min: 170, max: 205 }, { min: -25, max: 10 }]) {
@@ -535,7 +589,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   /** A ribbon of light that follows something fast. */
-  private trail(at: () => Point, duration: number) {
+  private trail(at: () => Point, duration: number, [outer, inner] = [0x9a5cff, 0xb9dcff]) {
     const ribbon = this.add.graphics().setDepth(49)
     let path: (Point & { time: number })[] = []
     const draw = () => {
@@ -544,7 +598,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
       ribbon.clear()
       if (path.length < 3) return
       const points = new Phaser.Curves.Spline(path.map(({ x, y }) => new Phaser.Math.Vector2(x, y))).getPoints(48)
-      for (const [color, width] of [[0x9a5cff, 34], [0xb9dcff, 20], [0xffffff, 9]]) {
+      for (const [color, width] of [[outer, 34], [inner, 20], [0xffffff, 9]]) {
         for (let i = 1; i < points.length; i++) {
           const t = i / points.length
           ribbon.lineStyle(width * t, color, t * 0.8).lineBetween(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y)
