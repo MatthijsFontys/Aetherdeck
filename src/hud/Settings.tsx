@@ -21,6 +21,11 @@ export function Settings({ onClose, wait }: { onClose: () => void; wait?: boolea
         </header>
         <Volume label="Music" on={icons.musicOn} off={icons.musicOff} get={getMusicVolume} set={setMusicVolume} />
         <Volume label="Sound effects" on={icons.soundOn} off={icons.soundOff} get={getSfxVolume} set={setSfxVolume} onDone={() => sfx('shield')} />
+        <p className="keys">
+          <span><kbd>1</kbd>–<kbd>9</kbd> Play card</span>
+          <span><kbd>Tab</kbd> Switch enemy</span>
+          <span><kbd>E</kbd> End turn</span>
+        </p>
         {leave && <Leave {...leave} wait={wait} onClose={onClose} />}
       </div>
     </div>

@@ -47,14 +47,17 @@ export function Hud(props: HudProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return // those belong to the browser
       if (open) {
         if (e.key === 'Escape') setOpen(null)
         return
       }
       if (e.key.toLowerCase() === 'e') void combat.endTurn()
-      const card = combat.hand[Number(e.key) - 1]
-      if (card) combat.play(card)
+      if (e.key === 'Tab' && combat.reachable().length > 1) {
+        e.preventDefault()
+        sfx('hover')
+        combat.aimNext(e.shiftKey ? -1 : 1)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -115,7 +118,7 @@ export function Hud(props: HudProps) {
       <Pile kind="deck" count={combat.drawPile.length} tip="Draw pile" receiving={combat.shuffling.length > 0} onOpen={show} />
       <Pile kind="discard" count={combat.discardPile.length} tip="Graveyard" onOpen={show} />
 
-      <Hand combat={combat} />
+      <Hand combat={combat} keys={!open} />
 
       {(phase === 'player' || phase === 'enemy') && (
         <div key={`${combat.turn}${phase}`} className={`banner ${phase}`}>

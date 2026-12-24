@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { cardFrames } from '../art/card-frame'
 import { cardMarks } from '../art/card-marks'
 import { uri } from '../art/icon'
@@ -26,7 +26,7 @@ interface Drag {
  * Every card in the deck is always on the page. Cards only change place, so a single CSS
  * transition covers drawing, playing, discarding and making room in the hand.
  */
-export function Hand({ combat }: { combat: Combat }) {
+export function Hand({ combat, keys }: { combat: Combat; /** Whether 1 to 9 play a card. */ keys: boolean }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const [refused, setRefused] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -45,6 +45,16 @@ export function Hand({ combat }: { combat: Combat }) {
     setRefused(card.uid)
     setTimeout(() => setRefused(null), 350)
   }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!keys || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      const card = combat.hand[Number(e.key) - 1]
+      if (card) tryPlay(card)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const hoverIndex = combat.hand.findIndex((c) => c.uid === hovered)
 

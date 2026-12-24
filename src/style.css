@@ -306,6 +306,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .settings { z-index: 95; }
 .settings .modal-panel { width: 520px; }
+.keys { display: flex; justify-content: center; gap: 22px; margin: 22px 0 0; font: 16px var(--display); color: #7b6680; }
+.keys kbd { display: inline-block; min-width: 27px; padding: 3px 7px; border-radius: 7px; background: #f3dfbb; border: 2px solid #c98947; border-bottom-width: 4px; font: 15px/1.1 var(--display); color: var(--ink); }
 .leave-run { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding: 20px 0 8px; border-top: 2px solid #e3c793; }
 .leave-run button { flex: 1; padding: 9px 12px; color: #fff; font-size: 20px !important; }
 .leave-run .stay { background: linear-gradient(#79a65a, #4c7a3d); border-color: #c3e39b !important; }

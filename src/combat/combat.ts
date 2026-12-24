@@ -262,6 +262,12 @@ export class Combat {
     this.changed()
   }
 
+  /** From left to right, and around again. `step` is 1 or -1. */
+  aimNext(step: number) {
+    const row = this.reachable().sort((a, b) => a.x - b.x)
+    this.aimAt(row.at((row.indexOf(this.target!) + step) % row.length)!)
+  }
+
   /** What a card costs right now. */
   costOf({ def, raised }: Card) {
     if (this.isHotStart(def)) return 0
