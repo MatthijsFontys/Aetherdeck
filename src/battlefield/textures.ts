@@ -9,6 +9,7 @@ import { golemArt } from '../art/golem'
 import { jellyfishArt } from '../art/jellyfish'
 import { mageArt } from '../art/mage'
 import { mageKneelingArt } from '../art/mage-kneeling'
+import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from '../art/mushroom'
 import { queenArt } from '../art/queen'
 import { partSvg, type RigArt } from '../art/rig'
@@ -19,6 +20,12 @@ import { squirrelArt } from '../art/squirrel'
 import { stagArt } from '../art/stag'
 import { titleArt } from '../art/title'
 import titleBackground from '../images/title.webp'
+
+/** They are drawn on the same spot, so together they are one character. The mound is hidden until the mole digs in. */
+const moleAndMound: RigArt = {
+  ...moleMoundArt, // its colours include those of the mole
+  parts: [...moleArt.parts, ...moleMoundArt.parts.map((part) => ({ ...part, name: `mound.${part.name}`, parent: part.parent && `mound.${part.parent}`, hidden: part.hidden || !part.parent }))],
+}
 
 export const RIGS: Record<string, RigArt> = {
   mage: mageArt,
@@ -43,6 +50,7 @@ export const RIGS: Record<string, RigArt> = {
   squirrel: squirrelArt,
   caterpillar: caterpillarArt,
   butterfly: butterflyArt,
+  mole: moleAndMound,
 }
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */

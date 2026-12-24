@@ -68,6 +68,13 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'dig') {
+    return (
+      <div className="intent" data-tip={tip('Will dig in')}>
+        <img src={icons.dig} alt="Dig in" />
+      </div>
+    )
+  }
   if (intent.kind === 'guard') {
     return (
       <div className="intent" data-tip={tip(`Will gain ${intent.block} block`)}>
@@ -90,6 +97,7 @@ export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy 
     <>
       <ColorBadge enemy={enemy} />
       {enemy.dusty && <Status icon={icons.dust} tip="Dusty: the next card that hits it only blows away the dust" />}
+      {enemy.under && <Status icon={icons.dig} tip="Underground: your cards and relics cannot hit it now. Burn can" />}
       {enemy.acorns > 0 && <AcornStatus combat={combat} enemy={enemy} />}
       {!!regrowth && <Status icon={icons.heal} amount={`+${regrowth}`} tip={`Grows back: heals ${regrowth} at the end of your turn`} />}
     </>

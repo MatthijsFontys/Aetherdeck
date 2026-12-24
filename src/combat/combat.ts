@@ -24,6 +24,8 @@ export interface Enemy extends Unit {
   /** The next card that hits it only blows away its dust. */
   dusty: boolean
   acorns: number
+  /** Underground: only Burn reaches it. */
+  under: boolean
   /** Beaten, and no longer on the battlefield. */
   gone: boolean
 }
@@ -157,7 +159,7 @@ export class Combat {
   }
 
   private changed() {
-    const canChoose = this.phase !== 'intro' && this.livingEnemies().length > 1
+    const canChoose = this.phase !== 'intro' && this.reachable().length > 1
     this.stage.aim(canChoose ? this.target!.id : null)
     if (this.phase !== 'intro') this.stage.show(this.livingEnemies())
     this.version++
@@ -195,7 +197,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, under: false, gone: false }
   }
 
   /** Warm Welcome, for every enemy that joins the fight. */
@@ -207,8 +209,8 @@ export class Combat {
 
   /** The enemy that your next card hits. */
   get target(): Enemy | undefined {
-    const living = this.livingEnemies()
-    return living.find((e) => e.id === this.aim) ?? living[0]
+    const reachable = this.reachable()
+    return reachable.find((e) => e.id === this.aim) ?? reachable[0]
   }
 
   hoverOver(enemy: Enemy | null) {
@@ -266,7 +268,8 @@ export class Combat {
   }
 
   /** A relic or mastery that hits enemies by itself, just after the blow before it. */
-  private async strike(what: RelicId | MasteryName, amount: number, targets: Enemy[], pause = 220) {
+  private async strike(what: RelicId | MasteryName, amount: number, enemies: Enemy[], pause = 220) {
+    const targets = enemies.filter((enemy) => !enemy.under)
     if (!targets.length) return
     this.changed()
     await wait(pause)
@@ -276,6 +279,7 @@ export class Combat {
   }
 
   canPlay(card: Card) {
+    if (card.def.target !== 'self' && !this.target) return false
     return this.phase === 'player' && this.hand.includes(card) && this.costOf(card) <= this.mana
   }
 
@@ -317,9 +321,10 @@ export class Combat {
     this.changed()
     await wait(450)
 
+    const { target } = this
     const moonlight = Math.floor(this.hero.block * RELICS.moonPendant.amount)
-    if (this.has('moonPendant') && moonlight) {
-      await this.strike('moonPendant', moonlight, [this.target!])
+    if (this.has('moonPendant') && moonlight && target) {
+      await this.strike('moonPendant', moonlight, [target])
       await wait(450)
       await this.checkEnd()
       if (this.isOver()) return
@@ -393,7 +398,7 @@ export class Combat {
   }
 
   private isDoubleStrike({ id }: CardDef) {
-    return id === 'lightning' && this.has('Double Strike') && this.livingEnemies().length === 1
+    return id === 'lightning' && this.has('Double Strike') && this.reachable().length === 1
   }
 
   /** What is left of the damage when the enemy has the colour of the magic. */
@@ -411,6 +416,11 @@ export class Combat {
 
   livingEnemies() {
     return this.enemies.filter((e) => e.hp > 0)
+  }
+
+  /** Everyone your cards can hit. */
+  reachable() {
+    return this.livingEnemies().filter((e) => !e.under)
   }
 
   /** Your turn, and no card is being dealt or played. Only then is it safe to leave the fight. */
@@ -537,7 +547,7 @@ export class Combat {
   private async perform(def: CardDef, cost: number, aimed?: Enemy, echo = false) {
     const { charge } = this // before the card itself, so Static Charge does not zap for its own card
     const single = () => (aimed && aimed.hp > 0 ? aimed : this.target)
-    const targets = def.target === 'all' ? this.livingEnemies() : def.target === 'enemy' ? [single()].filter((e) => !!e) : []
+    const targets = def.target === 'all' ? this.reachable() : def.target === 'enemy' ? [single()].filter((e) => !!e) : []
     const dusty = targets.filter((target) => target.dusty)
     const amounts = targets.map((target) => (target.dusty ? 0 : this.damageOf(def, cost, target, this.played)))
     const boosts = amounts.some(Boolean) ? this.boosts(def, cost) : []
@@ -572,8 +582,8 @@ export class Combat {
       burned.add(bleeding)
       this.use('Burning Blood')
     }
-    if (this.has('Firestorm') && this.countOf('Firestorm') === 0 && !this.allBeaten()) {
-      for (const enemy of this.livingEnemies()) {
+    if (this.has('Firestorm') && this.countOf('Firestorm') === 0 && !this.allBeaten() && this.target) {
+      for (const enemy of this.reachable()) {
         this.ignite(enemy, amountOf('Firestorm'))
         burned.add(enemy)
       }
@@ -705,6 +715,7 @@ export class Combat {
         for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
           await this.stage.attack(enemy.id, i)
           if (intent.throws) enemy.acorns--
+          enemy.under = false // it came up to attack
           const hadBlock = this.hero.block > 0
           const through = this.damage(this.hero, intent.damage, 'enemy')
           this.changed()
@@ -730,6 +741,10 @@ export class Combat {
       }
       case 'bathe':
         return this.stage.special(enemy.id)
+      case 'dig':
+        await this.stage.special(enemy.id)
+        enemy.under = true
+        return
       case 'eat':
         await this.stage.special(enemy.id)
         if (enemy.def.becomes && enemy.step === enemy.def.pattern.length - 1) await this.become(enemy, [{ ...this.meet(enemy.def.becomes, enemy.place), burn: enemy.burn }])

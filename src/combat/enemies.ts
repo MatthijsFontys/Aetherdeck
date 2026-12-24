@@ -10,6 +10,8 @@ export type Intent =
   | { kind: 'heal'; amount: number }
   | { kind: 'bathe' }
   | { kind: 'eat' }
+  /** Goes underground, until its next attack. */
+  | { kind: 'dig' }
   /** Finds acorns to throw later. */
   | { kind: 'gather'; acorns: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
@@ -240,6 +242,14 @@ export const ENEMIES = {
     rule: 'After three meals it becomes a butterfly, with new health and three hits every turn. Its Burn stays.',
     pattern: [{ kind: 'eat' }, { kind: 'eat' }, { kind: 'eat' }],
   },
+  mole: {
+    look: 'mole',
+    name: 'Mole',
+    hp: 46,
+    coins: 25,
+    rule: 'Hides underground every other turn. Your cards and relics cannot hit it there, so you can only play cards that help yourself. Burn still works.',
+    pattern: [{ kind: 'attack', damage: 12, hits: 1 }, { kind: 'dig' }],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -304,6 +314,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'chinchilla', stop: 'battle', name: 'Dusty Chinchilla', enemies: [ENEMIES.chinchilla], places: [890] },
   { id: 'squirrel', stop: 'battle', name: 'Acorn Squirrel', enemies: [ENEMIES.squirrel], places: [890] },
   { id: 'caterpillar', stop: 'battle', name: 'Hungry Caterpillar', enemies: [ENEMIES.caterpillar], places: [890] },
+  { id: 'mole', stop: 'battle', name: 'Mole', enemies: [ENEMIES.mole], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

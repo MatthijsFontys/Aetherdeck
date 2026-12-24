@@ -8,6 +8,7 @@ import { frogBassArt, frogSopranoArt, frogTenorArt } from './frogs'
 import { golemArt } from './golem'
 import { uri } from './icon'
 import { jellyfishArt } from './jellyfish'
+import { moleArt } from './mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
@@ -45,5 +46,6 @@ export const enemyPictures: Record<LookName, string> = {
   squirrel: still(squirrelArt, [-20, -20, 680, 640]),
   caterpillar: still(caterpillarArt, [0, -60, 780, 530]),
   butterfly: still(butterflyArt, [-30, -70, 960, 880]),
+  mole: still(moleArt, [-70, 0, 760, 630]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

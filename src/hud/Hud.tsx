@@ -165,7 +165,7 @@ function Vitals({ unit, burnDamage = unit.burn, keepsBlock, style, side, statuse
 /** Point at an enemy to read its special rule, and click one in a group to choose who your cards hit. */
 function Aim({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   const { width, height } = LOOKS[enemy.def.look]
-  const canChoose = combat.livingEnemies().length > 1
+  const canChoose = combat.reachable().length > 1 && !enemy.under
   useEffect(() => () => combat.hoverOver(null), [combat]) // beaten while the mouse was still on it
   const place = { className: `aim ${height > 200 ? 'tall' : ''}`, 'data-tip': enemy.def.rule, style: { left: enemy.x, top: GROUND - height, width, height } }
   if (!canChoose) return <div {...place} />
