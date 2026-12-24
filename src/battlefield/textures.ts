@@ -1,5 +1,6 @@
 import { bumblebeeArt } from '../art/bumblebee'
 import { effects } from '../art/effects'
+import { frogBassArt, frogSopranoArt, frogTenorArt } from '../art/frogs'
 import { golemArt } from '../art/golem'
 import { jellyfishArt } from '../art/jellyfish'
 import { mageArt } from '../art/mage'
@@ -25,6 +26,9 @@ export const RIGS: Record<string, RigArt> = {
   stag: stagArt,
   bumblebee: bumblebeeArt,
   snail: snailArt,
+  frogBass: frogBassArt,
+  frogTenor: frogTenorArt,
+  frogSoprano: frogSopranoArt,
 }
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */

@@ -279,7 +279,9 @@ export class Combat {
 
   intentOf(enemy: Enemy): Intent {
     const intent = enemy.def.pattern[enemy.step % enemy.def.pattern.length]
-    return intent.kind === 'attack' ? { ...intent, damage: intent.damage + enemy.strength } : intent
+    if (intent.kind !== 'attack') return intent
+    const damage = intent.choir?.[this.livingEnemies().length - 1] ?? intent.damage
+    return { ...intent, damage: damage + enemy.strength }
   }
 
   /** Damage a card in your hand would do now, or null if that is just what the card says. */

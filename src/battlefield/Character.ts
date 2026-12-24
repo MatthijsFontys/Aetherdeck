@@ -29,7 +29,7 @@ export class Character {
     readonly y: number,
     scale: number,
     /** Middle of the body, measured up from the ground. */
-    private middle: number,
+    readonly middle: number,
   ) {
     const art = RIGS[rigName]
     this.shadow = scene.add.image(x, y, 'shadow').setDisplaySize(190, 34)
@@ -113,9 +113,9 @@ export class Character {
   }
 
   /** Shows the parts that belong to an expression. Not every character has all of them. */
-  setFace(face: 'calm' | 'hurt' | 'smile') {
+  setFace(face: 'calm' | 'hurt' | 'smile' | 'sing') {
     this.hurtTimer?.remove()
-    const parts = { eyes: face !== 'hurt', eyesHurt: face === 'hurt', mouth: face === 'calm', mouthHurt: face === 'hurt', mouthSmile: face === 'smile' }
+    const parts = { eyes: face !== 'hurt', eyesHurt: face === 'hurt', mouth: face === 'calm', mouthHurt: face === 'hurt', mouthSmile: face === 'smile', sing: face === 'sing' }
     for (const [name, visible] of Object.entries(parts)) this.joints[name]?.setVisible(visible)
   }
 

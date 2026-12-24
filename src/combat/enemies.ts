@@ -2,7 +2,8 @@ import type { LookName } from '../battlefield/foes'
 import type { School } from './cards'
 
 export type Intent =
-  | { kind: 'attack'; damage: number; hits: number; block?: number }
+  /** `choir` is the damage while one, two or three of them are left. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[] }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
@@ -42,6 +43,15 @@ const smallJelly: EnemyDef = {
   pattern: [{ kind: 'attack', damage: 4, hits: 1 }],
   isHelper: true,
 }
+
+const frog = (look: LookName, name: string): EnemyDef => ({
+  look,
+  name,
+  hp: 18,
+  coins: 10,
+  rule: 'The more frogs sing, the harder they hit: 4 with three, 3 with two, and only 1 when it is alone.',
+  pattern: [{ kind: 'attack', damage: 4, hits: 1, choir: [1, 3, 4] }],
+})
 
 export const ENEMIES = {
   jellyfish: {
@@ -110,6 +120,9 @@ export const ENEMIES = {
       { kind: 'guard', block: 12 },
     ],
   },
+  frogBass: frog('frogBass', 'Bass Frog'),
+  frogTenor: frog('frogTenor', 'Tenor Frog'),
+  frogSoprano: frog('frogSoprano', 'Soprano Frog'),
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -164,6 +177,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
   { id: 'bees', stop: 'battle', name: 'Bumblebees', enemies: Array(4).fill(ENEMIES.bumblebee), places: [625, 795, 965, 1135] },
   { id: 'snail', stop: 'battle', name: 'Snail Knight', enemies: [ENEMIES.snail], places: [890] },
+  { id: 'frogs', stop: 'battle', name: 'Frog Choir', enemies: [ENEMIES.frogBass, ENEMIES.frogTenor, ENEMIES.frogSoprano], places: [700, 885, 1070] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
