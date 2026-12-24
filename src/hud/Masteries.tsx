@@ -1,24 +1,12 @@
 import { useState, type CSSProperties } from 'react'
 import { masteryArt } from '../art/pictures'
 import type { School } from '../combat/cards'
-import { BIG_MASTERIES, bigMasteryOf, canTake, chooseFor, MASTERIES, MAX_IN_BRANCH, MAX_POINTS, missing, pointsOf, type BigMastery, type Mastery, type Points } from '../masteries'
+import { BIG_MASTERIES, bigMasteryOf, canTake, chooseFor, MASTERIES, MAX_IN_BRANCH, MAX_POINTS, missing, pointsOf, savedMasteries, saveMasteries, type BigMastery, type Mastery, type Points } from '../masteries'
 import { sfx } from '../sfx'
 import { GOLD, MenuButton } from './Title'
 
-const STORE = 'masteries'
 const NAMES: Record<School, string> = { fire: 'Fire', storm: 'Storm', ward: 'Ward', arcane: 'Arcane' }
 const COLORS: Record<School, string> = { fire: '#ff7a4d', storm: '#ffd04a', ward: '#5cc3ff', arcane: '#b57bff' }
-
-/** What you chose last time. */
-function lastChosen(): Mastery[] {
-  try {
-    const names: string[] = JSON.parse(localStorage.getItem(STORE)!)
-    const known = Object.values(MASTERIES).flat().filter(({ name }) => names.includes(name))
-    return known.reduce<Mastery[]>((chosen, mastery) => (canTake(chosen, mastery) ? [...chosen, mastery] : chosen), [])
-  } catch {
-    return []
-  }
-}
 
 const schoolsOf = ({ needs }: BigMastery) => Object.keys(needs) as School[]
 /** The two colours of a big mastery. Twice the same when it belongs to one branch. */
@@ -29,7 +17,7 @@ const colorsOf = (big: BigMastery) => {
 
 /** Choose your masteries: two branches on each side, and in the middle the big one that follows from them. */
 export function Masteries({ onClose }: { onClose: () => void }) {
-  const [chosen, setChosen] = useState(lastChosen)
+  const [chosen, setChosen] = useState(savedMasteries)
   /** The big mastery you point at, to see how to get it. */
   const [goal, setGoal] = useState<BigMastery | null>(null)
   const points = pointsOf(chosen)
@@ -41,7 +29,7 @@ export function Masteries({ onClose }: { onClose: () => void }) {
     const unlocked = bigMasteryOf(pointsOf(next))
     sfx(unlocked && unlocked !== big ? 'relic' : next.length > used ? 'spark' : 'hover')
     setChosen(next)
-    localStorage.setItem(STORE, JSON.stringify(next.map(({ name }) => name)))
+    saveMasteries(next)
   }
 
   const toggle = (mastery: Mastery) => {

@@ -6,6 +6,7 @@ import { Room } from './hud/Room'
 import { LeaveRun } from './hud/Settings'
 import { TestSetup, type TestFight } from './hud/TestSetup'
 import { Title } from './hud/Title'
+import { masteriesToPlay } from './masteries'
 import type { Run } from './run'
 import { sfx } from './sfx'
 
@@ -36,7 +37,7 @@ export function App({ combat, run, showScene }: AppProps) {
     if (next === 'title' || next === 'fight') await showScene(next)
     if (newRun) run.begin()
     if (next === 'fight') {
-      if (test) void combat.start(test.encounter, test.deck, test.relics)
+      if (test) void combat.start(test.encounter, test.deck, test.relics, { masteries: masteriesToPlay() })
       else run.startFight()
     }
     setTest(test)

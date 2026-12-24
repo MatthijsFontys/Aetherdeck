@@ -1,6 +1,7 @@
-import { relicArt } from '../art/pictures'
+import { masteryArt, relicArt } from '../art/pictures'
 import type { Combat } from '../combat/combat'
 import { RELICS, type RelicId } from '../combat/relics'
+import { masteryOf, type MasteryName } from '../masteries'
 import { sfx } from '../sfx'
 
 /** The relics you have. In a fight they light up when they do something. */
@@ -10,13 +11,34 @@ export function RelicBar({ relics, combat }: { relics: RelicId[]; combat?: Comba
     <div className="relic-bar">
       {relics.map((id) => {
         const { name, text } = RELICS[id]
-        const uses = combat?.relicUses[id] ?? 0
+        const uses = combat?.uses[id] ?? 0
         return (
           <div key={id} className="relic" role="img" aria-label={`${name}: ${text}`} data-tip={`${name}: ${text}`}>
             <img key={uses} className={uses ? 'used' : ''} src={relicArt(name)} alt="" />
             {/* What the relic is waiting for: the cards so far, or the magic of your last card. */}
             {id === 'stormBell' && !!combat?.bellCount && <b>{combat.bellCount}</b>}
             {id === 'prism' && combat?.lastSchool && <i className={combat.lastSchool} />}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** The masteries of this run, next to the relics. The first one is the big one, if you have it. */
+export function MasteryBar({ masteries, combat }: { masteries: MasteryName[]; combat?: Combat }) {
+  if (!masteries.length) return null
+  return (
+    <div className="relic-bar mastery-bar">
+      {masteries.map((name) => {
+        const mastery = masteryOf(name)
+        const tip = `${name}: ${mastery.text}`
+        const uses = combat?.uses[name] ?? 0
+        const count = combat?.countOf(name)
+        return (
+          <div key={name} className={`relic mastery ${'needs' in mastery ? 'big' : ''}`} role="img" aria-label={tip} data-tip={tip}>
+            <img key={uses} className={uses ? 'used' : ''} src={masteryArt(name)} alt="" />
+            {!!count && <b>{count}</b>}
           </div>
         )
       })}

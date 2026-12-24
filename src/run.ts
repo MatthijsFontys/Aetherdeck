@@ -4,6 +4,7 @@ import { ENCOUNTERS } from './combat/enemies'
 import { RELICS, type RelicDef, type RelicId } from './combat/relics'
 import { possibleDeals, type Deal } from './deals'
 import { BOSS_ROW, createMap, type RunMap, type Stop } from './map'
+import { amountOf, masteriesToPlay, masteryOf, startingDeck, type MasteryName } from './masteries'
 
 /** Cards you can win. You already start with the others. */
 const PRIZES = Object.values(CARDS).filter((def) => !STARTER_DECK.includes(def.id))
@@ -40,6 +41,10 @@ export class Run {
   earned = 0
   /** Always the same number of cards: a new card replaces an old one. */
   deck: SpellId[] = []
+  /** Chosen on the title screen. They stay the same for the whole run. */
+  masteries: MasteryName[] = []
+  /** Fights with an extra card from a Collector. */
+  private collected = 0
   /** Cards to choose from after a won fight. */
   offer: SpellId[] = []
   relics: RelicId[] = []
@@ -70,7 +75,7 @@ export class Run {
       if (!this.busy) return // a test fight
       this.earn(this.reward)
       this.busy = false
-      if (!this.isBoss) this.offer = rollOffer()
+      if (!this.isBoss) this.offer = this.collect(rollOffer())
       if (this.here.kind === 'elite') this.relicOffer = this.rollRelics('big', 3)
       this.changed()
     }
@@ -91,7 +96,9 @@ export class Run {
     this.map = createMap()
     this.coins = 0
     this.earned = 0
-    this.deck = [...STARTER_DECK]
+    this.masteries = masteriesToPlay()
+    this.collected = 0
+    this.deck = startingDeck(this.masteries)
     this.offer = []
     this.relics = []
     this.relicOffer = []
@@ -141,6 +148,16 @@ export class Run {
     this.earned += coins
   }
 
+  /** One card more from a Collector. If you have several, they take turns. */
+  private collect(offer: SpellId[]): SpellId[] {
+    const collectors = this.masteries.filter((name) => masteryOf(name).collects)
+    if (!collectors.length) return offer
+    const collector = collectors[this.collected++ % collectors.length]
+    this.combat.use(collector)
+    const [extra] = shuffle(PRIZES.filter((def) => def.school === masteryOf(collector).collects && !offer.includes(def.id)))
+    return [...offer, extra.id]
+  }
+
   /** Puts a card from the offer in the place of an old one. */
   swap(old: SpellId, card: SpellId) {
     if (this.offer.includes(card) && this.replace(old, card)) this.skipOffer()
@@ -176,10 +193,16 @@ export class Run {
    * if you had saved all your coins, so early in a run there are fewer relics, or none.
    */
   private fillShop(): ShopStock {
-    const price = (id: SpellId | RelicId) => PRICES[id] ?? Infinity
+    const price = (id: SpellId | RelicId) => (PRICES[id] ?? Infinity) - this.discount(id)
     const inReach = (id: SpellId | RelicId) => price(id) <= this.earned
     const ware = <Id extends SpellId | RelicId>(id: Id): Ware<Id> => ({ id, price: price(id), sold: false })
     return { cards: rollOffer(inReach).map(ware), relics: this.rollRelics('small', Infinity).filter(inReach).slice(0, 3).map(ware) }
+  }
+
+  /** Every Collector makes the cards of its magic cheaper. */
+  private discount(id: SpellId | RelicId) {
+    const collector = id in CARDS && this.masteries.find((name) => masteryOf(name).collects === CARDS[id as SpellId].school)
+    return collector ? amountOf(collector) : 0
   }
 
   /** The new card takes the place of an old one, like after a fight. */
@@ -239,7 +262,7 @@ export class Run {
     const [encounter] = shuffle(fresh.length ? fresh : fits)
     if (encounter.stop === 'battle') this.lastBattle = encounter.id
     const enemies = this.isBoss ? encounter.enemies.map((enemy) => ({ ...enemy, hp: enemy.hp + this.bossHealth })) : encounter.enemies
-    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound })
+    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries })
     this.wound = 0
   }
 }

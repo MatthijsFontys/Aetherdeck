@@ -1,9 +1,23 @@
-import type { School } from './combat/cards'
+import { STARTER_DECK, type School, type SpellId } from './combat/cards'
 
-/** You can choose them, but they do nothing in the game yet. */
+export type MasteryName =
+  | 'First Flame' | 'Fire Collector' | 'Warm Welcome' | 'Jumping Flames' | 'Hot Start'
+  | 'First Spark' | 'Storm Collector' | 'Head Start' | 'Light Work' | 'Double Strike'
+  | 'First Rain' | 'Ward Collector' | 'Well Prepared' | 'Thick Bubbles' | 'Soft Landing'
+  | 'First Bargain' | 'Arcane Collector' | 'Patient Mind' | 'Desperate Power' | 'Worth the Pain'
+  | 'Boiling Point' | 'Firestorm' | 'Thunder Echo' | 'Overcharge' | 'Static Shield'
+  | 'Unbreakable' | 'Blood Shield' | 'Stargazer' | 'Burning Blood' | 'Smoke Screen'
+
+/** What they do in a fight is in combat.ts, at every `this.has(...)`. Run.ts does the rest. */
 export interface Mastery {
-  name: string
+  name: MasteryName
   text: string
+  /** The damage, block, Burn, mana, cards or coins in the text. */
+  amount?: number
+  /** Changes one card of your starting deck. */
+  start?: { card: SpellId; insteadOf: SpellId }
+  /** You find more cards of this magic. */
+  collects?: School
 }
 
 /** Unlocks by itself, as soon as you have enough small masteries in its branches. */
@@ -21,47 +35,47 @@ export const MAX_IN_BRANCH = 4
 /** Five in every branch. You take them in any order. */
 export const MASTERIES: Record<School, Mastery[]> = {
   fire: [
-    { name: 'First Flame', text: 'Start with a Kindle instead of a Mystic Bubble.' },
-    { name: 'Fire Collector', text: 'After a fight you can choose from one card more, and it is always Fire. Fire cards also cost 10 coins less at the merchant.' },
-    { name: 'Warm Welcome', text: 'Every enemy starts the fight with 2 Burn.' },
+    { name: 'First Flame', text: 'Start with a Kindle instead of a Mystic Bubble.', start: { card: 'kindle', insteadOf: 'shield' } },
+    { name: 'Fire Collector', text: 'After a fight you can choose from one card more, and it is always Fire. Fire cards also cost 10 coins less at the merchant.', amount: 10, collects: 'fire' },
+    { name: 'Warm Welcome', text: 'Every enemy starts the fight with 2 Burn.', amount: 2 },
     { name: 'Jumping Flames', text: 'When an enemy with Burn is beaten, its Burn jumps to another enemy.' },
     { name: 'Hot Start', text: 'Your first Fire card in every fight is free.' },
   ],
   storm: [
-    { name: 'First Spark', text: 'Start with a Spark instead of a Mystic Bubble.' },
-    { name: 'Storm Collector', text: 'After a fight you can choose from one card more, and it is always Storm. Storm cards also cost 10 coins less at the merchant.' },
-    { name: 'Head Start', text: 'Draw 2 more cards on your first turn.' },
-    { name: 'Light Work', text: 'Cards that cost 0 deal 2 more damage.' },
+    { name: 'First Spark', text: 'Start with a Spark instead of a Mystic Bubble.', start: { card: 'spark', insteadOf: 'shield' } },
+    { name: 'Storm Collector', text: 'After a fight you can choose from one card more, and it is always Storm. Storm cards also cost 10 coins less at the merchant.', amount: 10, collects: 'storm' },
+    { name: 'Head Start', text: 'Draw 2 more cards on your first turn.', amount: 2 },
+    { name: 'Light Work', text: 'Cards that cost 0 deal 2 more damage.', amount: 2 },
     { name: 'Double Strike', text: 'Lightning Bolt hits twice when there is only one enemy.' },
   ],
   ward: [
-    { name: 'First Rain', text: 'Start with a Healing Rain instead of a Fireball.' },
-    { name: 'Ward Collector', text: 'After a fight you can choose from one card more, and it is always Ward. Ward cards also cost 10 coins less at the merchant.' },
-    { name: 'Well Prepared', text: 'Start every fight with 6 block.' },
-    { name: 'Thick Bubbles', text: 'Your cards give 2 more block.' },
-    { name: 'Soft Landing', text: 'The first time an enemy hurts you in a fight, gain 8 block.' },
+    { name: 'First Rain', text: 'Start with a Healing Rain instead of a Fireball.', start: { card: 'healingRain', insteadOf: 'fireball' } },
+    { name: 'Ward Collector', text: 'After a fight you can choose from one card more, and it is always Ward. Ward cards also cost 10 coins less at the merchant.', amount: 10, collects: 'ward' },
+    { name: 'Well Prepared', text: 'Start every fight with 6 block.', amount: 6 },
+    { name: 'Thick Bubbles', text: 'Your cards give 2 more block.', amount: 2 },
+    { name: 'Soft Landing', text: 'The first time an enemy hurts you in a fight, gain 8 block.', amount: 8 },
   ],
   arcane: [
-    { name: 'First Bargain', text: 'Start with a Dark Bargain instead of a Mystic Bubble.' },
-    { name: 'Arcane Collector', text: 'After a fight you can choose from one card more, and it is always Arcane. Arcane cards also cost 10 coins less at the merchant.' },
-    { name: 'Patient Mind', text: 'Start with a Focus instead of a Fireball. Your first Focus in every fight gives 1 more mana.' },
-    { name: 'Desperate Power', text: 'Below half health, your Arcane cards deal 8 more damage.' },
-    { name: 'Worth the Pain', text: 'The first time you pay health in a turn, draw 1 card.' },
+    { name: 'First Bargain', text: 'Start with a Dark Bargain instead of a Mystic Bubble.', start: { card: 'darkBargain', insteadOf: 'shield' } },
+    { name: 'Arcane Collector', text: 'After a fight you can choose from one card more, and it is always Arcane. Arcane cards also cost 10 coins less at the merchant.', amount: 10, collects: 'arcane' },
+    { name: 'Patient Mind', text: 'Start with a Focus instead of a Fireball. Your first Focus in every fight gives 1 more mana.', amount: 1, start: { card: 'focus', insteadOf: 'fireball' } },
+    { name: 'Desperate Power', text: 'Below half health, your Arcane cards deal 8 more damage.', amount: 8 },
+    { name: 'Worth the Pain', text: 'The first time you pay health in a turn, draw 1 card.', amount: 1 },
   ],
 }
 
 /** In the order in which they stand around the crystal, clockwise from the lower left. */
 export const BIG_MASTERIES: BigMastery[] = [
-  { name: 'Boiling Point', needs: { fire: 4 }, text: 'When an enemy reaches 15 Burn, it explodes. 30 damage to ALL enemies, and its Burn is gone.' },
-  { name: 'Firestorm', needs: { fire: 2, storm: 2 }, text: 'Every third card in a turn applies 2 Burn to ALL enemies.' },
+  { name: 'Boiling Point', needs: { fire: 4 }, text: 'When an enemy reaches 15 Burn, it explodes. 30 damage to ALL enemies, and its Burn is gone.', amount: 30 },
+  { name: 'Firestorm', needs: { fire: 2, storm: 2 }, text: 'Every third card in a turn applies 2 Burn to ALL enemies.', amount: 2 },
   { name: 'Thunder Echo', needs: { storm: 4 }, text: 'The first card you play each turn is played twice.' },
-  { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'Your first Arcane card each turn costs 1 less for every Storm card you played before it.' },
-  { name: 'Static Shield', needs: { storm: 2, ward: 2 }, text: 'Every third card in a turn gives 4 block.' },
+  { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'Your first Arcane card each turn costs 1 less for every Storm card you played before it.', amount: 1 },
+  { name: 'Static Shield', needs: { storm: 2, ward: 2 }, text: 'Every third card in a turn gives 4 block.', amount: 4 },
   { name: 'Unbreakable', needs: { ward: 4 }, text: 'You keep your block between turns.' },
   { name: 'Blood Shield', needs: { ward: 2, arcane: 2 }, text: 'You can pay health costs with block.' },
-  { name: 'Stargazer', needs: { arcane: 4 }, text: 'Start with a Supernova instead of a Fireball. Every Arcane card you play makes Supernova cost 1 less, until the end of the fight.' },
+  { name: 'Stargazer', needs: { arcane: 4 }, text: 'Start with a Supernova instead of a Fireball. Every Arcane card you play makes Supernova cost 1 less, until the end of the fight.', amount: 1, start: { card: 'supernova', insteadOf: 'fireball' } },
   { name: 'Burning Blood', needs: { fire: 2, arcane: 2 }, text: 'Health you pay also becomes Burn on the enemy.' },
-  { name: 'Smoke Screen', needs: { fire: 2, ward: 2 }, text: 'When Burn deals damage, you gain half of it as block.' },
+  { name: 'Smoke Screen', needs: { fire: 2, ward: 2 }, text: 'When Burn deals damage, you gain half of it as block.', amount: 0.5 },
 ]
 
 const inBranch = (chosen: Mastery[], school: School) => chosen.filter((mastery) => MASTERIES[school].includes(mastery))
@@ -89,3 +103,36 @@ export const missing = (points: Points, { needs }: BigMastery) =>
   (Object.entries(needs) as [School, number][]).map(([school, need]) => ({ school, count: need - points[school] })).filter(({ count }) => count > 0)
 
 export const bigMasteryOf = (points: Points) => BIG_MASTERIES.find((big) => !missing(points, big).length)
+
+const ALL = [...Object.values(MASTERIES).flat(), ...BIG_MASTERIES]
+export const masteryOf = (name: MasteryName) => ALL.find((mastery) => mastery.name === name)!
+export const amountOf = (name: MasteryName) => masteryOf(name).amount ?? 0
+
+const STORE = 'masteries'
+
+/** The small ones you chose on the mastery screen. */
+export function savedMasteries(): Mastery[] {
+  try {
+    const names: string[] = JSON.parse(localStorage.getItem(STORE)!)
+    const known = Object.values(MASTERIES).flat().filter(({ name }) => names.includes(name))
+    return known.reduce<Mastery[]>((chosen, mastery) => (canTake(chosen, mastery) ? [...chosen, mastery] : chosen), [])
+  } catch {
+    return []
+  }
+}
+
+export const saveMasteries = (chosen: Mastery[]) => localStorage.setItem(STORE, JSON.stringify(chosen.map(({ name }) => name)))
+
+/** Everything that works in your next run: the big one, if you have it, and then the small ones. */
+export function masteriesToPlay(): MasteryName[] {
+  const chosen = savedMasteries()
+  const big = bigMasteryOf(pointsOf(chosen))
+  return [...(big ? [big] : []), ...chosen].map(({ name }) => name)
+}
+
+export function startingDeck(masteries: MasteryName[]): SpellId[] {
+  return masteries.reduce((deck, name) => {
+    const { start } = masteryOf(name)
+    return start ? deck.with(deck.indexOf(start.insteadOf), start.card) : deck
+  }, STARTER_DECK)
+}
