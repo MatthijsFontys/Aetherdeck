@@ -1,6 +1,7 @@
+import { sfx } from '../../sfx'
 import type { BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
-import { BUBBLES, float, jump, loop, type Look } from './look'
+import { BUBBLES, float, jump, loop, rest, type Look } from './look'
 
 function jelly(s: BattleScene, foe: Character) {
   float(s, foe, 12, 1700)
@@ -37,6 +38,42 @@ function queen(s: BattleScene, foe: Character) {
   loop(s, foe, 'sparkR', { scale: 0.7, alpha: 0.6, duration: 1900, delay: 700 })
 }
 
-export const jellyfish: Look = { rig: 'jellyfish', scale: 0.238, height: 236, width: 150, middle: 144, remains: BUBBLES, live: jelly, attack: jump(24) }
+/** A small cloud drifts in and squeezes itself together, until the jelly bounces out of it and opens like an umbrella. */
+async function burstOutOfCloud(s: BattleScene, foe: Character, delay: number) {
+  const { act, shadow, center } = foe
+  const cloud = s.add.image(foe.x + 560, center.y, 'scenery.cloud2').setDisplaySize(250, 124).setTint(0xf0e8ff).setDepth(49)
+  s.events.once('sleep', () => cloud.destroy())
+  const { scaleX, scaleY } = cloud
+  act.setScale(0)
+  shadow.setAlpha(0)
+  await rest(s, delay)
+
+  s.tweens.add({ targets: shadow, alpha: 1, duration: 420 })
+  s.tweens.add({ targets: cloud, x: foe.x, duration: 430, ease: 'Back.out', easeParams: [1.1] })
+  await rest(s, 450)
+  s.tweens.add({ targets: cloud, scaleX: scaleX * 0.78, scaleY: scaleY * 0.86, duration: 130, ease: 'Quad.out' })
+  await rest(s, 140)
+
+  sfx('pop')
+  s.burst('glow', center, 20, { tint: [0xffffff, 0xf0e8ff], x: { min: -60, max: 60 }, speed: { min: 60, max: 420 }, scale: { start: 1.9, end: 0.3 }, alpha: { start: 1, end: 0 }, lifespan: 420 })
+  cloud.destroy()
+  act.setPosition(0, 20).setScale(0.45, 0.6)
+  s.tweens.chain({
+    targets: act,
+    tweens: [
+      { y: -85, scaleX: 0.84, scaleY: 1.16, duration: 170, ease: 'Quad.out' },
+      { y: 10, scaleX: 1.15, scaleY: 0.87, duration: 220, ease: 'Sine.in' },
+      { y: 0, scaleX: 1, scaleY: 1, duration: 280, ease: 'Back.out' },
+    ],
+  })
+  await rest(s, 390)
+  // That shakes the last rain off.
+  for (const [side, angle] of [[-1, { min: 190, max: 235 }], [1, { min: 305, max: 350 }]] as const) {
+    s.burst('drop', { x: foe.x + side * 62, y: center.y }, 6, { tint: 0x9fd8ff, angle, speed: { min: 130, max: 300 }, gravityY: 750, scale: { start: 0.36, end: 0.16 }, lifespan: 560 })
+  }
+  await rest(s, 160)
+}
+
+export const jellyfish: Look = { rig: 'jellyfish', scale: 0.238, height: 236, width: 150, middle: 144, remains: BUBBLES, enter: burstOutOfCloud, live: jelly, attack: jump(24) }
 export const smallJelly: Look = { rig: 'jellyfish', scale: 0.13, height: 129, width: 90, middle: 79, remains: BUBBLES, live: jelly, attack: jump(24) }
 export const queenJelly: Look = { rig: 'queen', scale: 0.223, height: 314, width: 236, middle: 165, remains: BUBBLES, live: queen, attack: jump(30, 'wind') }
