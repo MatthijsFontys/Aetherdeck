@@ -82,7 +82,7 @@ export function Hud(props: HudProps) {
         <Vitals
           unit={combat.hero}
           keepsBlock={combat.has('Unbreakable')}
-          style={phase === 'won' && !combat.escaped ? { ...HERO_SPOT, opacity: 0 } : HERO_SPOT} // he leaps away from here
+          style={phase === 'won' && !combat.escaped ? { ...HERO_SPOT, opacity: 0 } : HERO_SPOT} // he walks away from here
           side="hero"
           statuses={
             <>

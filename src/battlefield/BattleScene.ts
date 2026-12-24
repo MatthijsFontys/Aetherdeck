@@ -7,6 +7,7 @@ import { Character } from './Character'
 import { LOOKS } from './foes'
 import type { Look } from './foes/look'
 import { bringMageToLife } from './mage'
+import { letTheWindBlow, mageWins } from './mage-wins'
 import { SPELLS, zap } from './spells'
 
 export const STAGE_W = 1280
@@ -15,8 +16,8 @@ export const STAGE_H = 720
 export const PIXELS = 1.5
 
 export const GROUND = 484
-/** Where the mage lands after a win: left of the panel with the rewards, so you can still see him. */
-const VICTORY_X = 155
+/** Where the mage stands after a win: left of the panel with the rewards, so you can still see him. */
+const VICTORY_X = 148
 export type Point = { x: number; y: number }
 type TweenConfig = Phaser.Types.Tweens.TweenBuilderConfig
 
@@ -26,10 +27,10 @@ export class BattleScene extends Phaser.Scene implements Stage {
   hero!: Character
   /** The beaten mage on one knee. Takes the place of the hero when he loses. */
   private kneeling!: Character
-  /** The proud mage. Takes the place of the hero when he wins. */
-  private victory!: Character
-  /** The magic circles and rising sparks around the proud mage. */
-  private aura!: { floor: Phaser.GameObjects.Container; back: Phaser.GameObjects.Image; motes: Phaser.GameObjects.Particles.ParticleEmitter }
+  /** The mage after a win. Takes the place of the hero. */
+  victory!: Character
+  /** The magic circle under the victorious mage, and the sparks that rise from it. */
+  private aura!: { circle: Phaser.GameObjects.Container; motes: Phaser.GameObjects.Particles.ParticleEmitter }
   /** The enemies in this fight, by id. */
   private foes = new Map<string, { character: Character; look: Look }>()
   /** Every character that was ever needed, so the next fight can use it again. */
@@ -56,6 +57,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: this.aimRing, alpha: 0.75, duration: 800, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     this.hero = this.buildHero()
     this.kneeling = this.buildKneelingHero()
+    this.aura = this.buildAura()
     this.victory = this.buildVictoriousHero()
     this.showVictory(false)
     this.flashScreen = this.add.rectangle(STAGE_W / 2, STAGE_H / 2, STAGE_W + 100, STAGE_H + 100, 0xffffff).setAlpha(0).setDepth(90)
@@ -63,8 +65,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   update() {
-    // Shadows follow a foe that walks or jumps up to the mage.
-    for (const { character } of this.foes.values()) character.shadow.x = character.x + character.act.x
+    // Shadows follow whoever walks, jumps or glides.
+    for (const character of [this.hero, this.victory, ...[...this.foes.values()].map((foe) => foe.character)]) character.shadow.x = character.x + character.act.x
   }
 
   // ---------------------------------------------------------------- building
@@ -117,26 +119,11 @@ export class BattleScene extends Phaser.Scene implements Stage {
     return mage
   }
 
-  private buildVictoriousHero() {
+  private buildAura() {
     const [x, y] = [VICTORY_X, GROUND]
-    const back = this.add.image(x, y - 165, 'sigil').setScale(0.58)
-    const circle = this.add.image(0, 0, 'sigil').setScale(0.6)
-    const floor = this.add.container(x, y, [circle])
-    this.tweens.add({ targets: circle, rotation: Math.PI * 2, duration: 14000, repeat: -1 })
-    this.tweens.add({ targets: back, rotation: -Math.PI * 2, duration: 22000, repeat: -1 })
-
-    const mage = new Character(this, 'mageVictory', x, y, 0.276, 140)
-    mage.shadow.setDisplaySize(230, 34)
-    // A strong wind keeps pulling at everything that is loose.
-    mage.sway('cape', -0.045, 0.05, 430)
-    mage.sway('capeFar', -0.02, 0.035, 520, 120)
-    mage.sway('skirt', -0.05, 0.06, 380, 60)
-    mage.sway('hair', -0.12, 0.14, 340)
-    mage.sway('hatTip', -0.07, 0.09, 460, 90)
-    this.tweens.add({ targets: mage.joints.cape, scaleX: 1.06, scaleY: 0.93, duration: 610, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.tweens.add({ targets: mage.joints.orb, scale: 1.1, duration: 500, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    mage.blink()
-
+    const sigil = this.add.image(0, 0, 'sigil').setScale(0.6)
+    const circle = this.add.container(x, y, [sigil])
+    this.tweens.add({ targets: sigil, rotation: Math.PI * 2, duration: 14000, repeat: -1 })
     const motes = this.add
       .particles(x, y, 'spark', {
         x: { min: -120, max: 120 },
@@ -150,16 +137,22 @@ export class BattleScene extends Phaser.Scene implements Stage {
         emitting: false,
       })
       .setDepth(51)
-    this.aura = { floor, back, motes }
+    return { circle, motes }
+  }
+
+  private buildVictoriousHero() {
+    const mage = new Character(this, 'mageVictory', VICTORY_X, GROUND, 0.276, 140)
+    letTheWindBlow(this, mage)
     return mage
   }
 
-  private showVictory(visible: boolean) {
-    const { floor, back, motes } = this.aura
-    this.tweens.killTweensOf(floor)
-    floor.setVisible(visible)
-    back.setVisible(visible)
-    if (!visible) motes.stop(true)
+  /** Swaps the hero for the victorious mage. The circle stays closed until `openCircle`. */
+  showVictory(visible: boolean) {
+    const { circle, motes } = this.aura
+    this.tweens.killTweensOf(circle)
+    circle.setVisible(false)
+    motes.stop(true)
+    this.hero.show(!visible)
     this.victory.reset()
     this.victory.show(visible)
   }
@@ -430,124 +423,27 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.pause(650)
   }
 
-  /**
-   * The mage leaps up, whirls his staff around, slams down on the left and snaps into a proud pose.
-   * He keeps it until the next fight. Both drawings are swapped in the flash at the top of the leap.
-   */
+  /** The way he wins is his own; the wait afterwards leaves a moment to look at it before the panel comes. */
   async celebrate() {
-    const { hero, victory, aura } = this
-    const leap = hero.x - victory.x
+    const { hero } = this
     this.tweens.killTweensOf([hero.act, hero.joints.staffArm])
     hero.act.setPosition(0, 0).setRotation(0).setScale(1)
     hero.joints.staffArm.setRotation(0)
-
-    // Down on his knees, with the staff drawn back.
-    hero.pose({ staffArm: 0.5, head: 0.07, cape: -0.05 }, 150, 'Quad.out')
-    await this.tween({ targets: hero.act, x: 10, scaleX: 1.07, scaleY: 0.86, duration: 150, ease: 'Quad.out' })
-    await this.pause(90)
-
-    // Up, while the staff makes a full turn.
-    sfx('wind')
-    this.dust(hero.x, 8)
-    this.trail(() => (hero.root.visible ? hero : victory).jointPosition('orb'), 800)
-    hero.pose({ staffArm: 0.5 - Math.PI * 2, cape: { rotation: -0.3, scaleX: 0.85 }, armBack: 0.7, legL: 0.35, legR: -0.25 }, 270, 'Sine.in')
-    this.tweens.add({ targets: hero.shadow, alpha: 0, duration: 200 })
-    this.tweens.add({ targets: hero.act, y: -115, scaleX: 0.95, scaleY: 1.08, duration: 270, ease: 'Quad.out' })
-    await this.tween({ targets: hero.act, x: -leap * 0.62, rotation: -0.16, duration: 270, ease: 'Quad.in' })
-
-    sfx('castArcane')
-    this.flare({ x: hero.root.x + hero.act.x, y: GROUND + hero.act.y - 130 }, 6.5, 240)
-    hero.show(false)
-    this.showVictory(true)
-    victory.flash()
-    victory.act.setPosition(leap * 0.38, -115).setRotation(-0.12)
-    const folded = { staffArm: 1.5, armFront: 1.1, head: 0.2, legL: -0.3, legR: -0.25, cape: 0.35 }
-    for (const [name, angle] of Object.entries(folded)) victory.limbs[name].setRotation(angle)
-    victory.shadow.setAlpha(0)
-    aura.floor.setAlpha(0)
-    aura.back.setAlpha(0)
-    await this.pause(60)
-
-    // Down like a hammer.
-    this.tweens.add({ targets: victory.shadow, alpha: 1, duration: 130 })
-    victory.pose({ legL: 0, legR: 0 }, 130)
-    await this.tween({ targets: victory.act, x: 0, y: 0, rotation: 0, duration: 130, ease: 'Quad.in' })
-    sfx('boom')
-    this.cameras.main.shake(260, 0.007)
-    this.dust(victory.x, 16)
-    this.tweens.add({ targets: aura.floor.setAlpha(1).setScale(0.2, 0.05), scaleX: 1, scaleY: 0.27, duration: 260, ease: 'Back.out' })
-    victory.act.setScale(1.08, 0.84)
-    victory.pose({ head: 0.26 }, 60)
-    await this.pause(110)
-
-    // And the pose, in one snap.
-    sfx('hitArcane')
-    this.flashColor(0xe6d2ff, 0.3)
-    this.tweens.add({ targets: victory.act, scaleX: 1, scaleY: 1, duration: 300, ease: 'Back.out' })
-    victory.pose({ staffArm: 0, armFront: 0, head: 0 }, 170, 'Back.out')
-    victory.pose({ cape: 0 }, 420, 'Back.out')
-    this.tweens.add({ targets: aura.back.setScale(0.15), scale: 0.58, alpha: 0.6, duration: 340, ease: 'Back.out' })
-    this.ring(victory.center, 0xd9b3ff, 3.4, 520)
-    await this.pause(150)
-    const orb = victory.jointPosition('orb')
-    this.glint(orb, 1.9)
-    this.burst('spark', orb, 22, { tint: [0xffffff, 0xd6a8ff, 0x9fd0ff, 0xffe39a], speed: { min: 160, max: 460 }, scale: { start: 0.55, end: 0 }, lifespan: 800 })
-    aura.motes.start()
-    await this.pause(700)
+    await mageWins(this)
+    await this.pause(600)
   }
 
-  /** Dust and blown grass on both sides of the feet. */
-  private dust(x: number, count: number) {
-    for (const angle of [{ min: 170, max: 205 }, { min: -25, max: 10 }]) {
-      this.burst('glow', { x, y: GROUND - 4 }, count, { angle, tint: 0xf1ead2, speed: { min: 40, max: 260 }, scale: { start: 0.4, end: 1 }, alpha: { start: 0.55, end: 0 }, lifespan: 650 })
-      this.burst('petal', { x, y: GROUND - 6 }, count, { angle, tint: [0x86ff62, 0xc8ff80, 0x5fd64a], speed: { min: 160, max: 520 }, gravityY: 420, rotate: { start: 0, end: 540 }, scale: { start: 0.5, end: 0.25 }, lifespan: 900 })
+  /** The magic circle opens under the victorious mage. The wind of it blows through the grass, and sparks start to rise. */
+  openCircle() {
+    const { circle, motes } = this.aura
+    this.cameras.main.shake(90, 0.0016)
+    this.tweens.add({ targets: circle.setVisible(true).setScale(0.15, 0.04), scaleX: 1, scaleY: 0.27, duration: 380, ease: 'Cubic.out' })
+    const wind = this.add.image(VICTORY_X, GROUND, 'ring').setTint(0xf4ffe0).setAlpha(0.7).setScale(0.3, 0.08)
+    this.tweens.add({ targets: wind, scaleX: 3.2, scaleY: 0.72, alpha: 0, duration: 650, ease: 'Cubic.out', onComplete: () => wind.destroy() })
+    for (const angle of [{ min: 172, max: 200 }, { min: -20, max: 8 }]) {
+      this.burst('petal', { x: VICTORY_X, y: GROUND - 4 }, 12, { angle, tint: [0x86ff62, 0xc8ff80, 0x5fd64a], speed: { min: 140, max: 480 }, gravityY: 300, rotate: { start: 0, end: 540 }, scale: { start: 0.5, end: 0.25 }, lifespan: 900 })
     }
-  }
-
-  /** A burst of light that is gone in a moment. */
-  private flare(at: Point, size: number, duration: number) {
-    for (const [tint, scale] of [[0xb06bff, size], [0xffffff, size * 0.6]]) {
-      const light = this.add.image(at.x, at.y, 'glow').setTint(tint).setScale(scale).setDepth(52)
-      this.tweens.add({ targets: light, scale: scale * 1.35, alpha: 0, duration, ease: 'Quad.in', onComplete: () => light.destroy() })
-    }
-  }
-
-  /** A star of light, like the sun on polished steel. */
-  private glint(at: Point, size: number) {
-    const star = this.add.image(at.x, at.y, 'spark').setScale(0.2).setDepth(52)
-    this.tweens.chain({
-      targets: star,
-      tweens: [
-        { scale: size, rotation: 0.5, duration: 130, ease: 'Quad.out' },
-        { scale: 0, rotation: 1.1, duration: 260, ease: 'Quad.in' },
-      ],
-      onComplete: () => star.destroy(),
-    })
-  }
-
-  /** A ribbon of light that follows something fast. */
-  private trail(at: () => Point, duration: number) {
-    const ribbon = this.add.graphics().setDepth(49)
-    let path: (Point & { time: number })[] = []
-    const draw = () => {
-      const { now } = this.time
-      path = [...path, { ...at(), time: now }].filter(({ time }) => time > now - 150)
-      ribbon.clear()
-      if (path.length < 3) return
-      const points = new Phaser.Curves.Spline(path.map(({ x, y }) => new Phaser.Math.Vector2(x, y))).getPoints(48)
-      for (const [color, width] of [[0x9a5cff, 34], [0xb9dcff, 20], [0xffffff, 9]]) {
-        for (let i = 1; i < points.length; i++) {
-          const t = i / points.length
-          ribbon.lineStyle(width * t, color, t * 0.8).lineBetween(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y)
-        }
-        ribbon.fillStyle(color, 0.8).fillCircle(path.at(-1)!.x, path.at(-1)!.y, width / 2)
-      }
-    }
-    this.events.on('postupdate', draw) // after the tweens, so it does not lag behind
-    this.time.delayedCall(duration, () => {
-      this.events.off('postupdate', draw)
-      ribbon.destroy()
-    })
+    motes.start()
   }
 
   // ---------------------------------------------------------------- also used by spells.ts
