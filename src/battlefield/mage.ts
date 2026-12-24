@@ -33,9 +33,9 @@ function bringGirlToLife(scene: Phaser.Scene, mage: Character) {
   mage.sway('armBack', -0.02, 0.035, BEAT * 2)
   mage.blink()
 
-  /** Now and then a wink and a little hop, but never in the middle of something else. */
+  /** Once in a while a wink and a little hop, but never in the middle of something else. */
   const cheer = () => {
-    scene.time.delayedCall(Phaser.Math.Between(4000, 8000), cheer)
+    scene.time.delayedCall(Phaser.Math.Between(25000, 45000), cheer)
     const busy = !joints.mouth.visible || scene.tweens.isTweening(mage.act)
     if (busy || !mage.root.visible) return
     mage.flashFace('wink', 750)
@@ -44,10 +44,10 @@ function bringGirlToLife(scene: Phaser.Scene, mage: Character) {
     swish(mage, -0.12, 150)
     scene.time.delayedCall(600, () => mage.pose({ head: 0, armBack: 0 }, 260))
   }
-  scene.time.delayedCall(2200, cheer)
+  scene.time.delayedCall(Phaser.Math.Between(12000, 25000), cheer)
 }
 
-/** After a win she stays light on her feet, in a softer breeze than his, with a wink for the player now and then. */
+/** After a win she stays light on her feet, in a softer breeze than his. */
 export function bringWinningGirlToLife(scene: Phaser.Scene, mage: Character) {
   const { idle, joints } = mage
   scene.tweens.add({ targets: idle, scaleY: 1.018, scaleX: 0.995, duration: 640, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
@@ -62,12 +62,6 @@ export function bringWinningGirlToLife(scene: Phaser.Scene, mage: Character) {
   mage.sway('lock', -0.03, 0.04, 640, 160)
   mage.sway('hatTip', -0.07, 0.09, 520, 90)
   mage.blink()
-
-  const wink = () => {
-    scene.time.delayedCall(Phaser.Math.Between(5000, 9000), wink)
-    if (mage.root.visible) mage.flashFace('wink', 700)
-  }
-  scene.time.delayedCall(6000, wink)
 }
 
 /** The `idle` layer jumps, so an attack or a hit can go on at the same time. */

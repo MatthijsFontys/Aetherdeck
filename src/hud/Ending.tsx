@@ -16,7 +16,7 @@ const CHAPTERS = {
   1: {
     picture: 'act-1-end',
     title: 'Act I complete',
-    story: 'The Sunny Meadow lies behind you. Ahead, the grass grows wilder, and somewhere in it the Queen is waiting.',
+    story: 'The Sunny Meadow lies behind you. Ahead, the grass grows wilder, and in her crystal palace the Queen is waiting.',
   },
   2: {
     picture: 'act-2-end',
@@ -53,7 +53,7 @@ export function Ending({ run, onMap, onNewRun, onTitle }: { run: Run; onMap: () 
         </dl>
         <div className="final-deck">
           {deck.map((def, i) => (
-            <div key={i} style={{ animationDelay: `${0.7 + i * 0.05}s` }}>
+            <div key={i} style={{ animationDelay: `${2.5 + i * 0.05}s` }}>
               <CardFace def={def} />
             </div>
           ))}
