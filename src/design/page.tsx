@@ -167,7 +167,7 @@ function Page() {
         <div className="rows">
           {ENEMY_NOTES.filter((enemy) => !enemy.drawn).map((enemy) => (
             <article key={enemy.name} className={enemy.status}>
-              {enemy.pictures.length ? enemy.pictures.map((look) => <img key={look} src={enemyPictures[look]} alt="" />) : <i aria-hidden="true">?</i>}
+              {enemy.pictures.length ? enemy.pictures.map((look, i) => <img key={i} src={enemyPictures[look]} alt="" />) : <i aria-hidden="true">?</i>}
               <div>
                 <h3>{enemy.name}</h3>
                 <Tag status={enemy.status} />
