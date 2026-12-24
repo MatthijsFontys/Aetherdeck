@@ -73,7 +73,7 @@ export const BIG_MASTERIES: BigMastery[] = [
   { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'The first Arcane card you pay mana for each turn costs 1 less for every Storm card before it.', amount: 1 },
   { name: 'Static Shield', needs: { storm: 2, ward: 2 }, text: 'Every third card in a turn deals your block as damage to ALL enemies.' },
   { name: 'Unbreakable', needs: { ward: 4 }, text: 'You keep your block between turns.' },
-  { name: 'Blood Shield', needs: { ward: 2, arcane: 2 }, text: 'Health you pay also becomes block.' },
+  { name: 'Blood Shield', needs: { ward: 2, arcane: 2 }, text: 'Start with a Radiance instead of a Fireball. Health you pay counts as healing.', start: { card: 'radiance', insteadOf: 'fireball' } },
   { name: 'Stargazer', needs: { arcane: 4 }, text: 'Start with a Supernova instead of a Fireball. Every other Arcane card makes it cost 1 less, until you play it.', amount: 1, start: { card: 'supernova', insteadOf: 'fireball' } },
   { name: 'Burning Blood', needs: { fire: 2, arcane: 2 }, text: 'Health you pay also becomes Burn on the enemy.' },
   { name: 'Smoke Screen', needs: { fire: 2, ward: 2 }, text: 'When you apply Burn, gain half of it as block. Damage you block becomes Burn on the attacker.', amount: 0.5 },

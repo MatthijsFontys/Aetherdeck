@@ -136,7 +136,7 @@ export const MASTERY_NOTES: Record<string, { why: string; open?: string }> = {
   'Burning Blood': { why: 'A cost that becomes a weapon.' },
   'Static Shield': { why: 'Block first, then quick cards: the shield itself is your weapon.' },
   'Overcharge': { why: 'Cheap cards pay for the big one.' },
-  'Blood Shield': { why: 'The more reckless you play, the bigger your shield and your Shatter.', open: 'Blood Ruby gives 3 block on top.' },
+  'Blood Shield': { why: 'You pay with your own health, and Radiance pays it back to the enemy.', open: 'Dark Bargain and Shadow Pact are 11 healing: three Radiances then deal 11, 22 and 33. The Pearl Harp doubles that.' },
 }
 
 /** Also picked, but not in the suggestion. */

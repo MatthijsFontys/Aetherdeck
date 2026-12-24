@@ -749,8 +749,9 @@ export class Combat {
       this.stage.hurt('hero', { dealt, blocked: 0, by: 'self' })
       if (!hero.hp) return dealt
       if (this.has('Blood Shield')) {
-        hero.block += dealt
+        this.healed += this.healingFrom(dealt)
         this.use('Blood Shield')
+        if (this.has('pearlHarp')) this.use('pearlHarp')
       }
       if (this.has('bloodRuby')) {
         hero.block += RELICS.bloodRuby.amount

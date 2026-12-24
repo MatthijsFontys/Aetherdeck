@@ -17,7 +17,7 @@ export interface Situation {
   block: number
   /** Health you lost this fight, in any way. */
   lost: number
-  /** Health you healed this turn. Also counts when you were already at full health. */
+  /** Health you healed this turn. Also counts when you were already at full health. With Blood Shield, health you paid counts too. */
   healed: number
   /** How often Radiance already shone this turn. */
   radiances: number
@@ -83,7 +83,7 @@ export const CARDS: Record<SpellId, CardDef> = {
   shatter: { id: 'shatter', school: 'ward', name: 'Shatter', cost: 2, target: 'enemy', damage: ({ block }) => 2 * block, uses: 'block', text: 'Deal {2×} your {block}. Then lose half of it.' },
   healingRain: { id: 'healingRain', school: 'ward', name: 'Healing Rain', cost: 1, target: 'self', heal: 7, text: 'Heal {7} health.' },
   moonwell: { id: 'moonwell', school: 'ward', name: 'Moonwell', cost: 2, target: 'self', block: 8, heal: 5, text: 'Gain {8} block. Heal {5} health.' },
-  radiance: { id: 'radiance', school: 'ward', name: 'Radiance', cost: 1, target: 'enemy', damage: ({ healed, radiances }) => healed * (radiances + 1), text: 'Deal what you {healed} this turn. The next one does it {once more}.' },
+  radiance: { id: 'radiance', school: 'ward', name: 'Radiance', cost: 1, target: 'enemy', damage: ({ healed, radiances }) => healed * (radiances + 1), text: 'Deal your {healing} this turn as damage. The next one deals {2×}, then {3×}.' },
 
   arcane: { id: 'arcane', school: 'arcane', name: 'Arcane Blast', cost: 2, target: 'enemy', damage: 12, draw: 1, text: 'Deal {12} damage. Draw {1} card.' },
   focus: { id: 'focus', school: 'arcane', name: 'Focus', cost: 1, target: 'self', nextMana: 2, text: 'Next turn, gain {2} extra mana.' },
