@@ -2,11 +2,12 @@ import Phaser from 'phaser'
 import { scenery } from '../art/scenery'
 import type { SpellId } from '../combat/cards'
 import type { Enemy, Hit, Stage } from '../combat/combat'
+import { getHero, HERO_IDS, HEROES, type HeroId } from '../heroes'
 import { sfx } from '../sfx'
 import { Character } from './Character'
 import { LOOKS } from './foes'
 import type { Look } from './foes/look'
-import { bringMageToLife } from './mage'
+import { bringMageToLife, flair, swish } from './mage'
 import { SPELLS, zap } from './spells'
 
 export const STAGE_W = 1280
@@ -21,9 +22,11 @@ type TweenConfig = Phaser.Types.Tweens.TweenBuilderConfig
 export class BattleScene extends Phaser.Scene implements Stage {
   readonly ready: Promise<void>
   private markReady!: () => void
+  /** The mage you play as, see `dressHero`. */
   hero!: Character
-  /** The beaten mage on one knee. Takes the place of the hero when he loses. */
+  /** The beaten mage on one knee. Takes the place of the hero after a defeat. */
   private kneeling!: Character
+  private mages!: Record<HeroId, { hero: Character; kneeling: Character }>
   private staffHeight = 0
   /** The enemies in this fight, by id. */
   private foes = new Map<string, { character: Character; look: Look }>()
@@ -49,8 +52,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.hoverRing = this.add.ellipse(0, GROUND, 100, 20, 0xffffff, 0.35).setStrokeStyle(4, 0xffffff).setVisible(false)
     this.aimRing = this.add.ellipse(0, GROUND, 100, 20, 0xfff3a8, 0.5).setStrokeStyle(5, 0xffa826).setVisible(false)
     this.tweens.add({ targets: this.aimRing, alpha: 0.75, duration: 800, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.hero = this.buildHero()
-    this.kneeling = this.buildKneelingHero()
+    this.mages = Object.fromEntries(HERO_IDS.map((id) => [id, { hero: this.buildHero(id), kneeling: this.buildKneelingHero(id) }])) as typeof this.mages
+    this.dressHero()
     this.staffHeight = this.hero.joints.staffArm.y
     this.flashScreen = this.add.rectangle(STAGE_W / 2, STAGE_H / 2, STAGE_W + 100, STAGE_H + 100, 0xffffff).setAlpha(0).setDepth(90)
     this.markReady()
@@ -96,18 +99,27 @@ export class BattleScene extends Phaser.Scene implements Stage {
       .setDepth(55)
   }
 
-  private buildHero() {
-    const hero = new Character(this, 'mage', 380, GROUND, 0.276, 140)
+  /** The player may have chosen the other mage on the title screen. */
+  private dressHero() {
+    for (const { hero, kneeling } of Object.values(this.mages)) {
+      hero.show(false)
+      kneeling.show(false)
+    }
+    Object.assign(this, this.mages[getHero()])
+  }
+
+  private buildHero(id: HeroId) {
+    const hero = new Character(this, HEROES[id].standing, 380, GROUND, 0.276, 140)
     bringMageToLife(this, hero)
     return hero
   }
 
-  private buildKneelingHero() {
-    const mage = new Character(this, 'mageKneeling', 380, GROUND, 0.276, 90)
+  private buildKneelingHero(id: HeroId) {
+    const mage = new Character(this, HEROES[id].kneeling, 380, GROUND, 0.276, 90)
     this.tweens.add({ targets: mage.idle, scaleY: 1.014, duration: 1500, ease: 'Sine.inOut', yoyo: true, repeat: -1 }) // heavy breathing
     mage.sway('cape', -0.008, 0.012, 2600)
     mage.sway('hatTip', -0.03, 0.04, 2300)
-    mage.show(false)
+    if (mage.joints.hair) mage.sway('hair', -0.012, 0.02, 2100)
     return mage
   }
 
@@ -138,7 +150,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   // ---------------------------------------------------------------- called by the combat rules
 
   async start(enemies: Enemy[]) {
-    this.kneeling.show(false)
+    this.dressHero()
     this.hero.reset()
     this.tweens.killTweensOf(this.hero.joints.staffArm)
     this.hero.joints.staffArm.setRotation(0).setY(this.staffHeight) // still raised after a win
@@ -282,7 +294,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
       return
     }
     if (isHero) sfx('hurt')
-    if (by === 'self' || by === 'stink') return // nobody hits him
+    if (by === 'self' || by === 'stink') return // nobody hits the mage
     const force = Math.min(dealt, 40)
     this.cameras.main.shake(140 + force * 8, 0.0025 + force * 0.0004)
     const push = isHero ? -1 : 1
@@ -348,7 +360,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await look.beaten?.(this, foe, foe.state)
   }
 
-  /** The staff goes down, the crystal goes out and the mage bows his head. */
+  /** The staff goes down, the crystal goes out and the mage bows. */
   private async fallToOneKnee() {
     const { hero, kneeling } = this
     this.tweens.killTweensOf([hero.act, hero.joints.staffArm])
@@ -365,7 +377,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: kneeling.act, x: 0, y: 0, duration: 130, ease: 'Quad.in' })
     await this.pause(120)
     this.cameras.main.shake(120, 0.002)
-    // Dust on both sides of his knee.
+    // Dust on both sides of the knee.
     for (const angle of [{ min: 172, max: 195 }, { min: -15, max: 8 }]) {
       this.burst('glow', { x: kneeling.x - 10, y: GROUND - 4 }, 7, { angle, tint: 0xf1ead2, speed: { min: 25, max: 120 }, scale: { start: 0.35, end: 0.8 }, alpha: { start: 0.5, end: 0 }, lifespan: 700 })
     }
@@ -416,6 +428,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
   // ---------------------------------------------------------------- also used by spells.ts
 
   windUp(duration: number) {
+    swish(this.hero, -0.07, duration)
     this.tweens.killTweensOf([this.hero.act, this.hero.joints.staffArm])
     this.tweens.add({ targets: this.hero.joints.staffArm, rotation: -0.36, duration, ease: 'Quad.out' })
     return this.tween({ targets: this.hero.act, x: -9, y: 0, rotation: -0.045, scaleX: 1.02, scaleY: 0.975, duration, ease: 'Quad.out' })
@@ -423,6 +436,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
   thrust(swing = 0.3) {
     const { act, joints } = this.hero
+    flair(this.hero)
     this.tweens.chain({
       targets: joints.staffArm,
       tweens: [

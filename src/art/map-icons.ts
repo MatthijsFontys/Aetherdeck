@@ -319,14 +319,16 @@ const BODY = mirrored(40, '0,54 8,54.4! 8.4,64 10.2,73 13.4,82 15.8,88.4! 9,91 0
 const HAT = outline('24,38! 27.4,27 32,16.6 38.4,8 47,4 56,6.8 62.4,16.4! 55.6,15 51.4,17 52,24 54.6,31.6 57.6,38.4! 40,44')
 const BRIM = outline('7.4,43.4 10.4,40.2 18,36.6 28,34 42,33.4 57,34.4 67,36 73,37.8 74,40.8 66,46.6 54,50.4 40,51.6 25,50.6 13,47.6')
 
-const pawn = drawing('pawn', [80, 112], 3, [
+const PAWN_DEFS = [
   softFilter(2),
   '<linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2459bd"/><stop offset=".45" stop-color="#3f97ec"/><stop offset=".8" stop-color="#8fdcff"/><stop offset="1" stop-color="#4ea4ee"/></linearGradient>',
   gradient('top', [[0, '#3f8ae0'], [1, '#a8e8ff']], 'h'),
   lit('hat', [[0, '#a9e9ff'], [0.4, '#4aa9f4'], [1, '#2358c0']]),
   radial('ball', [[0, '#d9f7ff'], [0.45, '#59b4f6'], [1, '#2459bd']], 'cx=".66" cy=".4" r=".7"'),
   gradient('gold', [[0, '#e09a34'], [0.7, '#ffdf83'], [1, '#ffc954']], 'h'),
-].join(''), `
+].join('')
+
+const STAND = `
   <ellipse cx="38.6" cy="102.6" rx="28" ry="6" fill="#3a2a4c" opacity=".42" filter="url(#soft)"/>
   ${tier(95, 24, 7, 2)}${tier(89.6, 20, 5.8, 3)}
   ${shaded(BODY, 'url(#side)', ICE_INK, `
@@ -334,16 +336,30 @@ const pawn = drawing('pawn', [80, 112], 3, [
     ${patch('M36.4 58 L33 74 L29.4 94 H42 L41 72Z', '#6cc3fa', 0.4)}
     ${patch('M42.6 62 L45.6 62 L47.6 74 L51.6 92 H45 L42.8 76Z', '#eefcff', 0.85)}
     ${patch('M22 86 Q40 92 58 86 V98 H22Z', '#a6f6ff', 0.75, true)}`, 1.9)}
-  ${shaded(round(40, 52, 12.2, 10), 'url(#ball)', ICE_INK, '', 1.9)}
-  ${shaded('M28.6 58.6 Q40 63 51.4 58.6 Q53 61 51.4 63 Q40 67.6 28.6 63 Q27 61 28.6 58.6Z', 'url(#gold)', GOLD_INK, '', 1.6)}
+  ${shaded(round(40, 52, 12.2, 10), 'url(#ball)', ICE_INK, '', 1.9)}`
+const COLLAR = shaded('M28.6 58.6 Q40 63 51.4 58.6 Q53 61 51.4 63 Q40 67.6 28.6 63 Q27 61 28.6 58.6Z', 'url(#gold)', GOLD_INK, '', 1.6)
+const hat = (shape: string) => `
   ${shaded(BRIM, 'url(#hat)', ICE_INK, `
     ${patch('M6 43 C24 48.6 54 48 76 39 L70 56 H8Z', '#1f4fb4', 0.6)}${nib([12, 43.8], [40, 50.4], [71, 40.4], 0.8, '#d6f7ff', 0.9)}`, 2)}
-  ${shaded(HAT, 'url(#hat)', ICE_INK, `
+  ${shaded(shape, 'url(#hat)', ICE_INK, `
     ${patch('M20 42 L30 16 L41 4 L35.6 22 L34.6 46Z', '#1f4aa8', 0.5)}
     ${sparkle(37.4, 25, 3.4, '#fff')}${patch('M46 6 L50.6 14.6 L49.4 24 L52.6 42 H46.6 L43 24Z', '#d9f8ff', 0.6)}
-    ${nib([51.4, 17], [48.6, 12.4], [50, 8.6], 0.9, ICE_INK, 0.55)}`, 2)}
-  ${shaded('M25.4 33.6 Q40 39 55.4 33.4 L57.8 39 Q40 45.4 23.4 39.2Z', 'url(#gold)', GOLD_INK, '', 1.6)}
+    ${nib([51.4, 17], [48.6, 12.4], [50, 8.6], 0.9, ICE_INK, 0.55)}`, 2)}`
+const BAND = shaded('M25.4 33.6 Q40 39 55.4 33.4 L57.8 39 Q40 45.4 23.4 39.2Z', 'url(#gold)', GOLD_INK, '', 1.6)
+
+const pawn = drawing('pawn', [80, 112], 3, PAWN_DEFS, `${STAND}${COLLAR}${hat(HAT)}${BAND}
   ${star(43.4, 38.2, 6.4, `fill="#ffe684" stroke="${GOLD_INK}" stroke-width="1.6" stroke-linejoin="round"`)}`)
+
+// The same pawn in plum glass, with the hat, the hair and the moon of the girl mage.
+const HAIR_INK = '#6a2118'
+const HER_HAT = outline('24,38! 28,29 30,21 27,14.6 20,13.6 14,17 9,24.4! 8.6,13 16,5.4 27,4 38,3.4 46,7 52,16 55.4,27 57.6,38.4! 40,44')
+const HER_HAIR = outline('24,46! 19,54 21,62 17,70 8,74.4! 16,79 26,76 31,68! 31,73 28,78! 37,73 38,62 40,54 45,56 52,62 58,70! 62,60 59,52 56,46!')
+const pawnGirl = drawing('pawnGirl', [80, 112], 3, `${PAWN_DEFS}<filter id="plum" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="82"/><feComponentTransfer><feFuncR type="linear" slope=".84"/><feFuncG type="linear" slope=".8"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>${lit('hair', [[0, '#ffa75c'], [0.5, '#e8703a'], [1, '#b8472a']])}`, `
+  <g filter="url(#plum)">${STAND}</g>
+  ${shaded(HER_HAIR, 'url(#hair)', HAIR_INK, `${nib([24, 50], [27, 62], [20, 73], 1.4, '#ffd09a', 0.8)}${nib([54, 50], [56, 58], [57, 64], 1.2, '#ffd09a', 0.8)}`, 1.9)}
+  <path d="${round(40, 51, 8.6, 9)}" fill="#ffdcbc"/>
+  ${COLLAR}<g filter="url(#plum)">${hat(HER_HAT)}</g>${BAND}
+  <path d="M46.6 31.6 A7 7 0 1 0 46.6 44 A5.4 5.4 0 1 1 46.6 31.6Z" fill="#ffe684" stroke="${GOLD_INK}" stroke-width="1.6" stroke-linejoin="round"/>`)
 
 // ---------------------------------------------------------------- visited
 
@@ -393,5 +409,5 @@ const crown = drawing('crown', [120, 84], 3, [
   ${shaded('M60 56.6 L67.6 65 L60 73.4 L52.4 65Z', 'url(#pink)', RUBY_INK, '', 2.4)}
   ${shaded(round(35, 64.6, 4), 'url(#blue)', '#285a9c', '', 2.2)}${shaded(round(85, 64.6, 4), 'url(#blue)', '#285a9c', '', 2.2)}`)
 
-/** Stops on the run map, the pawn that walks between them and the crown of the boss. */
-export const mapIcons = { battle, elite, rest, treasure, shop, mystery, relic, boss, pawn, done, crown }
+/** Stops on the run map, the pawns that walk between them and the crown of the boss. */
+export const mapIcons = { battle, elite, rest, treasure, shop, mystery, relic, boss, pawn, pawnGirl, done, crown }

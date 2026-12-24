@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { version } from '../../package.json'
 import { icons } from '../art/hud'
 import { uri } from '../art/icon'
 import { titleArt } from '../art/title'
 import { CARDS, type CardDef } from '../combat/cards'
+import { chooseHero, getHero, HERO_IDS, HEROES, onHeroChange, type HeroId } from '../heroes'
 import { masteriesToPlay, startingDeck } from '../masteries'
 import { sfx } from '../sfx'
 import { Masteries } from './Masteries'
@@ -51,6 +52,7 @@ export function Title({ onPlay, onContinue, onTest }: { onPlay: () => void; /** 
           Settings
         </MenuButton>
       </nav>
+      <HeroChoice />
       {onTest && (
         <MenuButton art={STONE} className="test" onClick={onTest}>
           Test fight
@@ -60,6 +62,25 @@ export function Title({ onPlay, onContinue, onTest }: { onPlay: () => void; /** 
       {open === 'cards' && <Compendium onClose={close} />}
       {open === 'settings' && <Settings onClose={close} />}
       {open === 'masteries' && <Masteries onClose={close} />}
+    </div>
+  )
+}
+
+/** Two portraits at the feet of the mage. The one you click takes the place on the ledge. */
+function HeroChoice() {
+  const chosen = useSyncExternalStore(onHeroChange, getHero)
+  const choose = (id: HeroId) => {
+    if (id === chosen) return
+    sfx('relic')
+    chooseHero(id)
+  }
+  return (
+    <div className="hero-choice" role="group" aria-label="Play as">
+      {HERO_IDS.map((id) => (
+        <button key={id} aria-pressed={id === chosen} aria-label={HEROES[id].name} data-tip={HEROES[id].name} onClick={() => choose(id)}>
+          <img src={HEROES[id].portrait} alt="" />
+        </button>
+      ))}
     </div>
   )
 }
