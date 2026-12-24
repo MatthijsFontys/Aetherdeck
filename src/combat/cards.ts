@@ -1,5 +1,7 @@
+import type { MasteryName } from '../masteries'
+
 export type SpellId =
-  | 'fireball' | 'kindle' | 'combust' | 'stoke' | 'flameWave'
+  | 'fireball' | 'kindle' | 'combust' | 'stoke' | 'flameWave' | 'cinder'
   | 'lightning' | 'spark' | 'thunderstorm' | 'tailwind' | 'staticCharge'
   | 'shield' | 'shatter' | 'healingRain' | 'moonwell' | 'radiance'
   | 'arcane' | 'focus' | 'darkBargain' | 'shadowPact' | 'supernova' | 'soulDrain' | 'vengeance'
@@ -51,6 +53,10 @@ export interface CardDef {
   draw?: number
   /** Comes back to your hand after you play it, and costs 1 more until your next turn. */
   returns?: boolean
+  /** Counts as this many cards, for everything that counts cards. */
+  counts?: number
+  /** Only in the game with this mastery. */
+  onlyWith?: MasteryName
   /** Only in the way. */
   unplayable?: boolean
   /** Stays in your hand at the end of your turn. */
@@ -65,6 +71,7 @@ export const CARDS: Record<SpellId, CardDef> = {
   combust: { id: 'combust', school: 'fire', name: 'Combust', cost: 2, target: 'enemy', damage: ({ burn }) => 3 * burn, uses: 'burn', text: 'Use up all {Burn}. Deal {3×} that much damage.' },
   stoke: { id: 'stoke', school: 'fire', name: 'Stoke', cost: 2, target: 'enemy', doubleBurn: true, text: '{Double} the enemy’s {Burn}.' },
   flameWave: { id: 'flameWave', school: 'fire', name: 'Flame Wave', cost: 2, target: 'all', damage: 5, burn: 4, text: 'Deal {5} damage and apply {4 Burn} to ALL enemies.' },
+  cinder: { id: 'cinder', school: 'fire', name: 'Cinder', cost: 0, target: 'enemy', burn: 2, counts: 2, onlyWith: 'Firestorm', text: 'Apply {2 Burn}. Counts as {2 cards}.' },
 
   lightning: { id: 'lightning', school: 'storm', name: 'Lightning Bolt', cost: 1, target: 'all', damage: 5, text: 'Deal {5} damage to ALL enemies.' },
   spark: { id: 'spark', school: 'storm', name: 'Spark', cost: 0, target: 'enemy', damage: 3, returns: true, text: 'Deal {3} damage. {Returns to your hand} and costs {1} more this turn.' },

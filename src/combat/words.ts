@@ -18,7 +18,7 @@ const WORDS: { find: RegExp; word: string; text: (has: Has) => string }[] = [
   },
   { find: /\bblock\b/, word: 'Block', text: (has) => `Absorbs damage${has('Unbreakable') ? ', and stays.' : ' until your next turn.'}` },
   { find: /\bmana\b/, word: 'Mana', text: () => 'Pays for your cards. You get 3 every turn.' },
-  { find: /Lose \d+ health|pays? health|health costs/i, word: 'Paying health', text: (has) => (has('Blood Shield') ? 'Your block pays first.' : 'Ignores block.') },
+  { find: /Lose \d+ health|pays? health|health you pay/i, word: 'Paying health', text: () => 'Your block does not stop it.' },
   { find: /health you lost this fight/, word: 'Health you lost', text: () => 'Damage you took and health you paid.' },
   { find: /what you healed/, word: 'Healed', text: () => 'Also counts at full health.' },
   { find: /does it once more/, word: 'Once more', text: () => 'The second Radiance deals it 2×, the third 3×.' },

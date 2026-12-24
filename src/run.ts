@@ -4,15 +4,15 @@ import { ENCOUNTERS, tougher, type Encounter } from './combat/enemies'
 import { RELICS, type RelicDef, type RelicId } from './combat/relics'
 import { possibleDeals, type Deal } from './deals'
 import { createMap, LAST_ROW, type RunMap, type Stop } from './map'
-import { amountOf, masteriesToPlay, masteryOf, startingDeck, type MasteryName } from './masteries'
+import { amountOf, cardFor, masteriesToPlay, masteryOf, startingDeck, type MasteryName } from './masteries'
 
 /** Cards you can win. You already start with the others. */
-const PRIZES = Object.values(CARDS).filter((def) => !STARTER_DECK.includes(def.id))
+const PRIZES = Object.values(CARDS).filter((def) => !STARTER_DECK.includes(def.id) && !def.onlyWith)
 /** In a treasure, on top of the relic. */
 export const TREASURE_COINS = 25
 /** What the merchant asks. Stronger things cost more, so what he sells early on is simpler, not cheaper. */
 export const PRICES: Partial<Record<SpellId | RelicId, number>> = {
-  kindle: 20, spark: 20, tailwind: 20, healingRain: 20, radiance: 20, focus: 20, darkBargain: 20,
+  kindle: 20, cinder: 20, spark: 20, tailwind: 20, healingRain: 20, radiance: 20, focus: 20, darkBargain: 20,
   stoke: 25, flameWave: 25, staticCharge: 25, shatter: 25, moonwell: 25, shadowPact: 25, vengeance: 25,
   combust: 30, thunderstorm: 30, soulDrain: 30, supernova: 30,
   bottledEmber: 50, turtleCharm: 50, bloodRuby: 55, bubbleWand: 55, stormBell: 60, crackedHourglass: 60,
@@ -110,7 +110,7 @@ export class Run {
       this.wound = 0
       this.stolen = 0
       this.busy = false
-      if (!this.isBoss) this.offer = this.collect(rollOffer())
+      if (!this.isBoss) this.offer = this.collect(this.rollOffer())
       if (this.here.kind === 'elite') this.relicOffer = this.rollBigRelics()
     }
     this.changed()
@@ -222,12 +222,28 @@ export class Run {
     this.earned += coins
   }
 
-  /** One card more from each Collector. */
+  /** The cards of one kind of magic that you can win. With Firestorm, Fire has only one. */
+  private prizes(school: School): SpellId[] {
+    return [...new Set(PRIZES.filter((def) => def.school === school).map(({ id }) => cardFor(id, this.masteries)))]
+  }
+
+  /** Three cards, each from another kind of magic, so there is usually one that fits your deck. */
+  private rollOffer(allowed: (id: SpellId) => boolean = () => true): SpellId[] {
+    return shuffle(SCHOOLS)
+      .map((school) => shuffle(this.prizes(school).filter(allowed))[0])
+      .filter(Boolean)
+      .slice(0, 3)
+  }
+
+  /** One card more from each Collector. If you can already choose its only card, you get one of the magic that is missing. */
   private collect(offer: SpellId[]): SpellId[] {
     for (const collector of this.masteries.filter((name) => masteryOf(name).collects)) {
       this.combat.use(collector)
-      const [extra] = shuffle(PRIZES.filter((def) => def.school === masteryOf(collector).collects && !offer.includes(def.id)))
-      offer = [...offer, extra.id]
+      const fresh = (school: School) => this.prizes(school).filter((id) => !offer.includes(id))
+      const own = fresh(masteryOf(collector).collects!)
+      const missing = SCHOOLS.filter((school) => !offer.some((id) => CARDS[id].school === school)).flatMap(fresh)
+      const [extra] = shuffle(own.length ? own : missing)
+      if (extra) offer = [...offer, extra]
     }
     return offer
   }
@@ -271,7 +287,7 @@ export class Run {
     const price = (id: SpellId | RelicId) => (PRICES[id] ?? Infinity) - this.discount(id)
     const inReach = (id: SpellId | RelicId) => price(id) <= this.earned
     const ware = <Id extends SpellId | RelicId>(id: Id): Ware<Id> => ({ id, price: price(id), sold: false })
-    return { cards: rollOffer(inReach).map(ware), relics: this.rollRelics('small', Infinity).filter(inReach).slice(0, 3).map(ware) }
+    return { cards: this.rollOffer(inReach).map(ware), relics: this.rollRelics('small', Infinity).filter(inReach).slice(0, 3).map(ware) }
   }
 
   /** Every Collector makes the cards of its magic cheaper. */
@@ -359,12 +375,4 @@ export class Run {
     const options = { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries, coins: this.coins }
     void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { ...options, onEnd: (won) => this.endFight(won), onStolen: (coins) => this.loseCoins(coins) })
   }
-}
-
-/** Three cards, each from another kind of magic, so there is usually one that fits your deck. */
-function rollOffer(allowed: (id: SpellId) => boolean = () => true): SpellId[] {
-  return shuffle(SCHOOLS)
-    .map((school) => shuffle(PRIZES.filter((def) => def.school === school && allowed(def.id)))[0]?.id)
-    .filter(Boolean)
-    .slice(0, 3)
 }

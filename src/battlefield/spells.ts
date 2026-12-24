@@ -47,6 +47,19 @@ export const SPELLS: Record<SpellId, Cast> = {
     sfx('burn')
   },
 
+  /** One ember of a Kindle, and quicker, because you play a lot of them. */
+  async cinder(s, [target]) {
+    await s.windUp(70)
+    sfx('castFire')
+    s.thrust()
+    await s.pause(50)
+    const { x, y } = target.center
+    const spot = { x: x + Phaser.Math.Between(-40, 40), y: y + Phaser.Math.Between(5, 40) }
+    await missile(s, 'glow', orb(s), spot, { scale: 0.4, bend: Phaser.Math.Between(-150, -60), ms: 240, tint: FIRE, trail: 0.4 })
+    flare(s, spot, 8)
+    sfx('burn')
+  },
+
   async combust(s, [target], damage) {
     await s.windUp(220)
     sfx('castFire')

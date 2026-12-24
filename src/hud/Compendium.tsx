@@ -5,7 +5,7 @@ import { relicArt } from '../art/pictures'
 import { CARDS, type CardDef } from '../combat/cards'
 import { coinText, ENCOUNTERS, STANCES, tougher, type EnemyDef, type Intent } from '../combat/enemies'
 import { RELICS } from '../combat/relics'
-import { masteriesToPlay, startingDeck } from '../masteries'
+import { cardFor, masteriesToPlay, startingDeck } from '../masteries'
 import { sfx } from '../sfx'
 import { CardGrid } from './PileView'
 
@@ -59,10 +59,13 @@ export function Compendium({ onClose }: { onClose: () => void }) {
 }
 
 function Cards() {
-  const deck = startingDeck(masteriesToPlay())
-  const caption = ({ id }: CardDef) => {
+  const masteries = masteriesToPlay()
+  const deck = startingDeck(masteries)
+  const caption = ({ id, onlyWith }: CardDef) => {
+    const instead = cardFor(id, masteries)
+    if (instead !== id) return `Becomes ${CARDS[instead].name}`
     const copies = deck.filter((other) => other === id).length
-    return copies ? `${copies}× at the start` : 'Win it in a fight'
+    return copies ? `${copies}× at the start` : onlyWith ? `With ${onlyWith}` : 'Win it in a fight'
   }
   return <CardGrid cards={Object.values(CARDS)} caption={caption} />
 }

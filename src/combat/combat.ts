@@ -1,4 +1,4 @@
-import { amountOf, type MasteryName } from '../masteries'
+import { amountOf, cardFor, type MasteryName } from '../masteries'
 import { CARDS, SPORE, type CardDef, type School, type Situation, type SpellId } from './cards'
 import { colorOf, DROPS_AT, stanceOf, STANCES, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
 import { RELICS, type RelicId } from './relics'
@@ -89,10 +89,10 @@ const HAND_SIZE = 5
 const MAX_HAND = 9
 /** The slowest enemy is back in its place this long after its blow. */
 const WAY_BACK = 740
-/** The Storm Bell rings at every so many cards. */
-const BELL_CARDS = 4
-/** Firestorm, Static Shield and Thunderbloom work at every so many cards. */
-const COMBO_CARDS = 3
+/** These work at every so many cards in a turn. */
+const EVERY: Partial<Record<RelicId | MasteryName, number>> = { 'Static Shield': 3, thunderbloom: 3, stormBell: 4 }
+/** How many cards this one counts for. */
+const countsFor = ({ counts = 1 }: CardDef) => counts
 /** With Boiling Point, an enemy with this much Burn explodes. */
 const BOILING = 15
 /** How long one card flies from the graveyard to the draw pile, and the time between two cards. */
@@ -221,7 +221,7 @@ export class Combat {
     this.places = places
     this.enemies = enemies.map((def, place) => this.meet(def, place))
     this.aim = ''
-    this.cards = deck.map((id, uid) => ({ uid, def: CARDS[id], raised: 0 }))
+    this.cards = deck.map((id, uid) => ({ uid, def: CARDS[cardFor(id, masteries)], raised: 0 }))
     this.drawPile = shuffle(this.cards)
     this.hand = []
     this.playing = []
@@ -283,6 +283,11 @@ export class Combat {
     return school === 'fire' && this.has('Hot Start') && !this.uses['Hot Start']
   }
 
+  /** Hot Start gives a card that is already free twice as much Burn. */
+  private heated(def: CardDef): CardDef {
+    return def.burn && !def.cost && this.isHotStart(def) ? { ...def, burn: def.burn * 2 } : def
+  }
+
   /** What the Storm cards of this turn take off your first Arcane card. Cards that are always free do not use it up. */
   private overcharge({ school, cost }: CardDef) {
     return school === 'arcane' && cost && this.has('Overcharge') && !this.paidArcane ? (this.playedOf.storm ?? 0) * amountOf('Overcharge') : 0
@@ -299,10 +304,16 @@ export class Combat {
 
   /** What a relic or mastery is counting, if it counts something. */
   countOf(what: RelicId | MasteryName) {
-    if (what === 'stormBell') return this.played % BELL_CARDS
-    if (what === 'Firestorm' || what === 'Static Shield' || what === 'thunderbloom') return this.played % COMBO_CARDS
+    const every = EVERY[what]
+    if (every) return this.played % every
     if (what === 'voodooDoll') return this.grudge * RELICS.voodooDoll.amount
     return what === 'Stargazer' ? this.stars : 0
+  }
+
+  /** You have it, and the card you just played was the third, the sixth and so on. `before` is how many you had played. */
+  private isReady(what: RelicId | MasteryName, before: number) {
+    const every = EVERY[what]!
+    return this.has(what) && Math.floor(this.played / every) > Math.floor(before / every)
   }
 
   /** The icon lights up. */
@@ -333,9 +344,10 @@ export class Combat {
     const cost = this.costOf(card)
     this.mana -= cost
     if (this.isPure(card.def)) this.use('pureCrystal')
+    const def = this.heated(card.def)
     if (this.isHotStart(card.def)) this.use('Hot Start')
     if (this.overcharge(card.def)) this.use('Overcharge')
-    this.playedOf[card.def.school] = (this.playedOf[card.def.school] ?? 0) + 1
+    this.playedOf[card.def.school] = (this.playedOf[card.def.school] ?? 0) + countsFor(card.def)
     if (card.def.school === 'arcane') {
       if (card.def.cost) this.paidArcane = true
       if (card.def.id === 'supernova') this.stars = 0
@@ -349,7 +361,7 @@ export class Combat {
     if (card === this.marked) this.foil()
     this.changed()
     const { target } = this // so a card still hits the enemy you chose when you clicked it
-    void this.enqueue(() => this.resolve(card, cost, target))
+    void this.enqueue(() => this.resolve(card, def, cost, target))
     return true
   }
 
@@ -434,7 +446,7 @@ export class Combat {
     const isEcho = this.has('Thunder Echo') && !this.played && !this.playing.length // the first time blows away the dust, the second time hits
     if (target.dusty && !isEcho) return 0
     if (!def.damage) return null
-    const full = this.damageOf(def, this.costOf(card), target, this.played + this.playing.length + 1)
+    const full = this.damageOf(def, this.costOf(card), target, this.played + [...this.playing, card].reduce((sum, { def }) => sum + countsFor(def), 0))
     const amount = this.received(target, full, def.id)
     if (typeof def.damage !== 'function' && amount === full) return null
     return this.isDoubleStrike(def) ? amount * 2 : amount
@@ -443,13 +455,14 @@ export class Combat {
   /** The text of a card in your hand, with what your masteries make of its numbers. */
   textNow(card: Card): string {
     const { def } = card
-    const change = (text: string, printed: number, now: number | string) => text.replace(`{${printed}}`, `{${now}}`)
+    const change = (text: string, printed: number | string, now: number | string) => text.replace(`{${printed}}`, `{${now}}`)
     let { text } = def
     if (typeof def.damage === 'number') {
       const damage = def.damage + this.extraDamage(def, this.costOf(card))
       text = change(text, def.damage, this.isDoubleStrike(def) ? `${damage}×2` : damage)
     }
     if (def.block) text = change(text, def.block, this.blockFrom(def))
+    if (def.burn) text = change(text, `${def.burn} Burn`, `${this.heated(def).burn} Burn`)
     if (def.heal) text = change(text, def.heal, this.healingFrom(def.heal))
     if (def.nextMana) text = change(text, def.nextMana, this.nextManaFrom(def))
     return text
@@ -618,13 +631,14 @@ export class Combat {
     await wait(120)
   }
 
-  private async resolve(card: Card, cost: number, aimed?: Enemy) {
-    const { def } = card
+  /** `def` is the card as it was when you played it. */
+  private async resolve(card: Card, def: CardDef, cost: number, aimed?: Enemy) {
     let draws = def.draw ?? 0
     if (!this.isOver()) {
-      this.played++
+      const before = this.played
+      this.played += countsFor(def)
       await this.perform(def, cost, aimed)
-      if (this.has('Thunder Echo') && this.played === 1 && this.hero.hp > 0 && !this.allBeaten()) {
+      if (this.has('Thunder Echo') && !before && this.hero.hp > 0 && !this.allBeaten()) {
         await this.checkEnd() // who is beaten now leaves first, so the echo hits another enemy
         this.use('Thunder Echo')
         await this.perform(def, cost, aimed, true)
@@ -638,16 +652,13 @@ export class Combat {
             this.use('Worth the Pain')
           }
         }
-        if (this.has('Static Shield') && this.countOf('Static Shield') === 0) {
-          this.hero.block += amountOf('Static Shield')
-          this.use('Static Shield')
-        }
-        if (this.has('thunderbloom') && this.countOf('thunderbloom') === 0) {
+        if (this.isReady('Static Shield', before) && this.hero.block) await this.strike('Static Shield', this.hero.block, this.livingEnemies())
+        if (this.isReady('thunderbloom', before)) {
           this.mana += RELICS.thunderbloom.amount
           this.use('thunderbloom')
         }
         if (this.has('prism') && this.lastSchool && this.lastSchool !== def.school) await this.strike('prism', RELICS.prism.amount, this.livingEnemies())
-        if (this.has('stormBell') && this.countOf('stormBell') === 0) await this.strike('stormBell', RELICS.stormBell.amount, this.livingEnemies())
+        if (this.isReady('stormBell', before)) await this.strike('stormBell', RELICS.stormBell.amount, this.livingEnemies())
       }
       this.lastSchool = def.school
     }
@@ -682,16 +693,25 @@ export class Combat {
     const paid = this.affectHero(def, echo)
     if (!this.hero.hp) return
     const reached = targets.filter((target) => !target.dusty)
-    targets.forEach((target, i) => reached.includes(target) && this.affectEnemy(def, target, amounts[i]))
+    const burn = targets.reduce((sum, target, i) => sum + (reached.includes(target) ? this.affectEnemy(def, target, amounts[i]) : 0), 0)
+    const smoke = this.has('Smoke Screen') ? Math.floor(burn * amountOf('Smoke Screen')) : 0
+    if (smoke) {
+      this.hero.block += smoke
+      this.use('Smoke Screen')
+    }
     if (twice && targets[0].hp > 0) {
       this.changed()
       await this.stage.cast(def.id, [targets[0].id], this.received(targets[0], amounts[0], def.id))
       this.damage(targets[0], amounts[0], def.id)
       this.use('Double Strike')
     }
-    const next = single()
-    if (charge && next?.dusty) dusty.push(next)
-    else if (charge && next) {
+    for (let i = 0; charge && i < countsFor(def); i++) {
+      const next = single()
+      if (!next) break
+      if (next.dusty) {
+        next.dusty = false
+        continue
+      }
       this.changed()
       await wait(140)
       this.damage(next, charge, 'charge')
@@ -707,13 +727,6 @@ export class Combat {
       burned.add(bleeding)
       this.use('Burning Blood')
     }
-    if (this.has('Firestorm') && this.countOf('Firestorm') === 0 && !this.allBeaten() && this.target) {
-      for (const enemy of this.reachable()) {
-        this.ignite(enemy, amountOf('Firestorm'))
-        burned.add(enemy)
-      }
-      this.use('Firestorm')
-    }
     const burning = [...burned].filter((enemy) => enemy.hp > 0)
     if (this.has('phoenixFeather') && burning.length) {
       this.changed()
@@ -728,16 +741,17 @@ export class Combat {
     const { hero } = this
     let dealt = 0
     if (def.pay && !echo) {
-      const blocked = this.has('Blood Shield') ? Math.min(hero.block, def.pay) : 0
-      dealt = Math.min(hero.hp, def.pay - blocked)
-      hero.block -= blocked
+      dealt = Math.min(hero.hp, def.pay)
       hero.hp -= dealt
       this.lost += dealt
       this.wounds += dealt
       if (this.has('voodooDoll')) this.grudge += dealt
-      this.stage.hurt('hero', { dealt, blocked, by: 'self' })
-      if (blocked) this.use('Blood Shield')
+      this.stage.hurt('hero', { dealt, blocked: 0, by: 'self' })
       if (!hero.hp) return dealt
+      if (this.has('Blood Shield')) {
+        hero.block += dealt
+        this.use('Blood Shield')
+      }
       if (this.has('bloodRuby')) {
         hero.block += RELICS.bloodRuby.amount
         this.use('bloodRuby')
@@ -773,17 +787,20 @@ export class Combat {
     return (def.burn ?? 0) + ember
   }
 
+  /** Returns the Burn it applied. */
   private affectEnemy(def: CardDef, target: Enemy, amount: number) {
     if (def.uses === 'burn') target.burn = 0
     if (amount) {
       const dealt = this.damage(target, amount, def.id)
       if (def.drain && dealt) this.heal(dealt)
     }
+    const { burn } = target
     if (target.hp > 0) {
       target.burn += this.burnFrom(def)
       if (def.doubleBurn) target.burn *= 2
     }
     this.stage.setBurning(target.id, target.burn > 0 && target.hp > 0)
+    return target.burn - burn
   }
 
   /** Burn that does not come from the card itself. */
@@ -856,6 +873,11 @@ export class Combat {
           if (intent.cleanses) this.cleanse(enemy)
           const hadBlock = this.hero.block > 0
           const through = this.damage(this.hero, intent.damage, 'enemy')
+          const blocked = intent.damage - through
+          if (this.has('Smoke Screen') && blocked && enemy.hp > 0) {
+            this.ignite(enemy, blocked) // not from a card, so it gives no block
+            this.use('Smoke Screen')
+          }
           if (intent.steals) this.steal(enemy, intent.steals)
           this.changed()
           if (this.has('bubbleWand') && hadBlock && through && this.hero.hp > 0) await this.strike('bubbleWand', RELICS.bubbleWand.amount, [enemy], WAY_BACK)
@@ -997,11 +1019,6 @@ export class Combat {
     this.stage.hurt(unit.id, { dealt: amount - blocked, blocked, by })
     const enemy = this.enemies.find((e) => e === unit)
     if (enemy?.acorns && amount - blocked >= DROPS_AT) enemy.acorns--
-    const smoke = by === 'burn' && this.has('Smoke Screen') ? Math.floor(amount * amountOf('Smoke Screen')) : 0
-    if (smoke) {
-      this.hero.block += smoke
-      this.use('Smoke Screen')
-    }
     return amount - blocked
   }
 

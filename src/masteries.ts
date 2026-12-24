@@ -1,4 +1,4 @@
-import { STARTER_DECK, type School, type SpellId } from './combat/cards'
+import { CARDS, STARTER_DECK, type School, type SpellId } from './combat/cards'
 
 export type MasteryName =
   | 'First Flame' | 'Fire Collector' | 'Warm Welcome' | 'Jumping Flames' | 'Hot Start'
@@ -23,6 +23,8 @@ export interface Mastery {
 /** Unlocks by itself, as soon as you have enough small masteries in its branches. */
 export interface BigMastery extends Mastery {
   needs: Partial<Record<School, number>>
+  /** All your cards of one kind of magic become another card, also the ones you find later. */
+  turns?: { school: School; into: SpellId }
 }
 
 export type Points = Record<School, number>
@@ -38,7 +40,7 @@ export const MASTERIES: Record<School, Mastery[]> = {
     { name: 'Fire Collector', text: 'After a fight you can choose from one card more, and it is always Fire. Fire cards also cost 10 coins less at the merchant.', amount: 10, collects: 'fire' },
     { name: 'Warm Welcome', text: 'Every enemy starts the fight with 2 Burn.', amount: 2 },
     { name: 'Jumping Flames', text: 'When an enemy with Burn is beaten, its Burn jumps to another enemy.' },
-    { name: 'Hot Start', text: 'Your first Fire card in every fight is free.' },
+    { name: 'Hot Start', text: 'Your first Fire card in every fight is free. If it already was, it applies double Burn.' },
   ],
   storm: [
     { name: 'First Spark', text: 'Start with a Spark instead of a Mystic Bubble.', start: { card: 'spark', insteadOf: 'shield' } },
@@ -66,15 +68,15 @@ export const MASTERIES: Record<School, Mastery[]> = {
 /** In the order in which they stand around the crystal, clockwise from the lower left. */
 export const BIG_MASTERIES: BigMastery[] = [
   { name: 'Boiling Point', needs: { fire: 4 }, text: 'When an enemy reaches 15 Burn, it explodes. 45 damage to ALL enemies, and its Burn is gone.', amount: 45 },
-  { name: 'Firestorm', needs: { fire: 2, storm: 2 }, text: 'Every third card in a turn applies 2 Burn to ALL enemies.', amount: 2 },
+  { name: 'Firestorm', needs: { fire: 2, storm: 2 }, text: 'All your Fire cards become Cinders.', turns: { school: 'fire', into: 'cinder' } },
   { name: 'Thunder Echo', needs: { storm: 4 }, text: 'The first card you play each turn is played twice.' },
   { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'The first Arcane card you pay mana for each turn costs 1 less for every Storm card before it.', amount: 1 },
-  { name: 'Static Shield', needs: { storm: 2, ward: 2 }, text: 'Every third card in a turn gives 4 block.', amount: 4 },
+  { name: 'Static Shield', needs: { storm: 2, ward: 2 }, text: 'Every third card in a turn deals your block as damage to ALL enemies.' },
   { name: 'Unbreakable', needs: { ward: 4 }, text: 'You keep your block between turns.' },
-  { name: 'Blood Shield', needs: { ward: 2, arcane: 2 }, text: 'You can pay health costs with block.' },
+  { name: 'Blood Shield', needs: { ward: 2, arcane: 2 }, text: 'Health you pay also becomes block.' },
   { name: 'Stargazer', needs: { arcane: 4 }, text: 'Start with a Supernova instead of a Fireball. Every other Arcane card makes it cost 1 less, until you play it.', amount: 1, start: { card: 'supernova', insteadOf: 'fireball' } },
   { name: 'Burning Blood', needs: { fire: 2, arcane: 2 }, text: 'Health you pay also becomes Burn on the enemy.' },
-  { name: 'Smoke Screen', needs: { fire: 2, ward: 2 }, text: 'When Burn deals damage, you gain half of it as block.', amount: 0.5 },
+  { name: 'Smoke Screen', needs: { fire: 2, ward: 2 }, text: 'When you apply Burn, gain half of it as block. Damage you block becomes Burn on the attacker.', amount: 0.5 },
 ]
 
 const inBranch = (chosen: Mastery[], school: School) => chosen.filter((mastery) => MASTERIES[school].includes(mastery))
@@ -128,9 +130,16 @@ export function masteriesToPlay(): MasteryName[] {
   return [...(big ? [big] : []), ...chosen].map(({ name }) => name)
 }
 
+/** The card that you really get, because Firestorm changes some. */
+export function cardFor(id: SpellId, masteries: MasteryName[]): SpellId {
+  const turns = BIG_MASTERIES.find(({ name }) => masteries.includes(name))?.turns
+  return turns?.school === CARDS[id].school ? turns.into : id
+}
+
 export function startingDeck(masteries: MasteryName[]): SpellId[] {
-  return masteries.reduce((deck, name) => {
+  const deck = masteries.reduce((deck, name) => {
     const { start } = masteryOf(name)
     return start ? deck.with(deck.indexOf(start.insteadOf), start.card) : deck
   }, STARTER_DECK)
+  return deck.map((id) => cardFor(id, masteries))
 }
