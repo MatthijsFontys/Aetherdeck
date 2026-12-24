@@ -1,5 +1,5 @@
 import { CARDS, STARTER_DECK, type School, type SpellId } from './combat/cards'
-import { shuffle, type Combat } from './combat/combat'
+import { shuffle, type Combat, type Hit } from './combat/combat'
 import { ENCOUNTERS, tougher, type Encounter } from './combat/enemies'
 import { RELICS, type RelicDef, type RelicId } from './combat/relics'
 import { possibleDeals, type Deal } from './deals'
@@ -22,8 +22,11 @@ const STORE = 'run'
 /** Everything about a run that has to survive a refresh. */
 const SAVED = [
   'act', 'map', 'trail', 'busy', 'encounter', 'met', 'coins', 'earned', 'stolen', 'deck', 'masteries', 'collected', 'relics', 'reward', 'offer', 'relicOffer',
-  'opened', 'shop', 'deals', 'taken', 'bossHealth', 'wound', 'lostHealth',
+  'opened', 'shop', 'deals', 'taken', 'bossHealth', 'wound', 'lostHealth', 'stats',
 ] as const
+
+/** For the ending screens. */
+const NO_STATS = { fights: 0, turns: 0, hit: 0, hitBy: '' as Hit['by'] | '' }
 
 const SCHOOLS: School[] = ['fire', 'storm', 'ward', 'arcane']
 
@@ -75,6 +78,8 @@ export class Run {
   bossHealth = 0
   private wound = 0
   private lostHealth = 0
+  /** What you did in this run. */
+  stats = NO_STATS
   /** Stops you have been to, in order. The last one is where you are. */
   trail: number[] = []
   /** You are not done at this stop: a fight to win, or a room you are in. */
@@ -97,6 +102,10 @@ export class Run {
 
   private endFight(won: boolean) {
     this.over = !won || this.isBoss
+    const { turn, best, escaped } = this.combat
+    const { fights, turns, hit, hitBy } = this.stats
+    const isBest = best.hit > hit
+    this.stats = { fights: fights + (won && !escaped ? 1 : 0), turns: turns + turn, hit: isBest ? best.hit : hit, hitBy: isBest ? best.by : hitBy }
     if (won) {
       this.reward = this.combat.enemies.reduce((sum, { def, fled }) => sum + (fled ? 0 : def.coins), 0)
       this.earn(this.reward)
@@ -139,7 +148,8 @@ export class Run {
   /** False when there is no saved run, or one from an older version of the game that misses something. */
   private load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE)!.replaceAll('overflowingChalice', 'turtleCharm')) // its old name
+      // A run from before the ending screens has no numbers yet, and the old name of a relic.
+      const saved = { stats: NO_STATS, ...JSON.parse(localStorage.getItem(STORE)!.replaceAll('overflowingChalice', 'turtleCharm')) }
       if (!SAVED.every((key) => key in saved)) return false
       for (const key of SAVED) Object.assign(this, { [key]: saved[key] })
       return true
@@ -163,6 +173,7 @@ export class Run {
     this.bossHealth = 0
     this.wound = 0
     this.lostHealth = 0
+    this.stats = NO_STATS
     this.met = []
     this.changed()
   }

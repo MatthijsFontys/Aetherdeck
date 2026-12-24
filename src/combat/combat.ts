@@ -167,6 +167,9 @@ export class Combat {
   /** An enemy took this many of your coins. Below zero when you get them back. */
   private onStolen?: (coins: number) => void
 
+  /** The hardest blow you dealt this fight, for the ending screen. */
+  best: { hit: number; by: Hit['by'] | '' } = { hit: 0, by: '' }
+
   /** Goes up on every change, so React knows when to render. */
   version = 0
   private listeners = new Set<() => void>()
@@ -205,6 +208,7 @@ export class Combat {
     this.charge = 0
     this.wounds = 0
     this.grudge = 0
+    this.best = { hit: 0, by: '' }
     this.relics = relics
     this.masteries = masteries
     this.uses = {}
@@ -976,6 +980,7 @@ export class Combat {
     unit.block -= blocked
     unit.hp -= dealt
     if (unit === this.hero) this.wounds += dealt
+    else if (amount - blocked > this.best.hit) this.best = { hit: amount - blocked, by }
     this.stage.hurt(unit.id, { dealt: amount - blocked, blocked, by })
     const enemy = this.enemies.find((e) => e === unit)
     if (enemy?.acorns && amount - blocked >= DROPS_AT) enemy.acorns--
