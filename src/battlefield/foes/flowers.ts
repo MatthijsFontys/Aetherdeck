@@ -6,35 +6,62 @@ import { loop, ownPace, type Look } from './look'
 
 const DEW = [0xc8ff8a, 0xfff3a0, 0xffffff]
 
-/** Shoots up out of the grass as a bud. */
-async function growBud(s: BattleScene, foe: Character, delay: number, ms: number) {
-  const { act, limbs, shadow } = foe
-  shadow.setAlpha(0)
-  act.setScale(0.5, 0)
-  limbs.head.setScale(0.42, 0.8)
-  limbs.petals.setRotation(0.9)
-  for (const name of ['skirt', 'skirtBack', 'armL', 'armR']) limbs[name].setScale(0.4, 0.9)
-  await s.pause(delay)
-  s.burst('clod', { x: foe.x, y: GROUND - 4 }, 7, { tint: [0xb87a4d, 0x8fcf5a], angle: { min: 215, max: 325 }, speed: { min: 70, max: 230 }, gravityY: 900, scale: { start: 0.2, end: 0.08 }, lifespan: 460 })
-  s.tweens.add({ targets: shadow, alpha: 1, duration: ms })
-  await s.tween({ targets: act, scaleX: 0.9, scaleY: 1.08, duration: ms, ease: 'Back.out' })
-}
+/** Rose stands on the left and Daisy on the right, this far from the spot where they dance. */
+const APART = 102
+/** Close enough to hold hands. */
+const CLOSE = 35
+/** Rose enters first in line, and Daisy this many ms later. They dance at the same time. */
+const TOGETHER = 150
+const PETALS = { angle: { min: 200, max: 340 }, speed: { min: 60, max: 240 }, gravityY: 260, rotate: { start: 0, end: 300 }, scale: { start: 0.5, end: 0.2 }, lifespan: 800 }
 
-function openUp(s: BattleScene, foe: Character, ms: number) {
-  s.tweens.add({ targets: foe.act, scaleX: 1, scaleY: 1, duration: ms, ease: 'Back.out' })
-  foe.relax(ms, 0, 'Back.out')
+/**
+ * They are married, so they come in with a waltz: around each other and into the meadow, and then a dip.
+ * `side` is -1 for Rose, who leads, and 1 for Daisy. Both do their own half, at the same time.
+ */
+async function waltz(s: BattleScene, foe: Character, side: 1 | -1, delay: number, tint: number[]) {
+  const { act, root } = foe
+  const start = 500
+  act.x = start - side * APART
+  await s.pause(delay)
+  let step = 0
+  await s.tween({
+    targets: act, y: 0, duration: 900,
+    onUpdate: ({ progress }: { progress: number }) => {
+      const way = 1 - (1 - progress) ** 1.6
+      const turn = (1 - way) * Math.PI * 3
+      const place = side * Math.cos(turn) // -1 is left of the other, 1 is right
+      const facing = place < 0 ? -1 : 1 // they only have eyes for each other
+      act.x = start * (1 - way) - side * APART + place * CLOSE
+      act.y = -Math.abs(Math.sin(turn * 1.5)) * 13 + side * Math.sin(turn) * 7
+      act.setScale(facing * Math.max(0.55, Math.min(1, Math.abs(place) * 1.5)), 1).setRotation(Math.sin(turn * 1.5) * 0.07)
+      root.setDepth(side * Math.sin(turn) > 0 ? 1 : 0)
+      if (progress * 8 > step) {
+        step++
+        s.burst('petal', { x: foe.center.x, y: GROUND - 24 }, 3, { ...PETALS, tint })
+      }
+    },
+  })
+  root.setDepth(0)
 }
 
 // ---------------------------------------------------------------- Daisy
 
-/** Opens her petals, and then her light. */
-async function daisyBlooms(s: BattleScene, foe: Character, delay: number) {
-  for (const name of ['glow', 'face', 'eyes', 'mouth']) foe.limbs[name].setScale(0) // the bud is still closed
-  await growBud(s, foe, delay, 260)
+/** Leans back in the dip, and spins out to her own place. */
+async function daisyDances(s: BattleScene, foe: Character, delay: number) {
+  const { act, limbs } = foe
+  limbs.glow.setScale(0)
+  await waltz(s, foe, 1, delay - TOGETHER, [0xffffff, 0xfff0b0])
   sfx('relic')
-  openUp(s, foe, 380)
-  s.burst('glow', foe.jointPosition('glow'), 7, { tint: DEW, angle: { min: 200, max: 340 }, speed: { min: 30, max: 130 }, scale: { start: 0.3, end: 0 }, lifespan: 800 })
-  await s.pause(380)
+  foe.pose({ head: 0.22, body: 0.1, skirt: -0.12 }, 170, 'Quad.out')
+  await s.tween({ targets: act, rotation: 0.5, y: 6, duration: 190, ease: 'Back.out', hold: 190 })
+
+  foe.pose({ head: 0, body: 0, skirt: { scaleX: 1.25 }, skirtBack: { scaleX: 1.25 } }, 120)
+  s.tweens.add({ targets: act, rotation: 0, y: 0, duration: 160, ease: 'Quad.out' })
+  s.tweens.add({ targets: act, scaleX: -1, duration: 85, ease: 'Sine.inOut', yoyo: true, repeat: 1 })
+  s.burst('petal', foe.center, 12, { ...PETALS, tint: [0xffffff, 0xfff0b0] })
+  await s.tween({ targets: act, x: 0, duration: 340, ease: 'Quad.out' })
+  foe.relax(280, 0, 'Back.out') // and there is her light
+  await s.pause(120)
 }
 
 function daisyLives(s: BattleScene, foe: Character) {
@@ -80,7 +107,7 @@ async function toss(s: BattleScene, foe: Character) {
 export const daisy: Look = {
   rig: 'daisy', scale: 0.243, height: 135, width: 75, middle: 66,
   remains: { texture: 'petal', tint: [0xffffff, 0xfff0b0] },
-  enter: daisyBlooms,
+  enter: daisyDances,
   live: daisyLives,
   attack: toss,
   tend,
@@ -88,21 +115,24 @@ export const daisy: Look = {
 
 // ---------------------------------------------------------------- Rose
 
-/** Opens fast, and draws her thorn with a flick. */
-async function roseBlooms(s: BattleScene, foe: Character, delay: number) {
-  const { rapier } = foe.limbs
-  rapier.setScale(0)
-  await growBud(s, foe, delay, 220)
-  openUp(s, foe, 200)
-  foe.pose({ armL: { rotation: 0.5, scaleX: 1, scaleY: 1 }, rapier: 1.35 }, 180, 'Quad.out')
-  await s.pause(250)
+/** Leads the dance, lets Daisy go with a spin, and draws her thorn with a flick. */
+async function roseDances(s: BattleScene, foe: Character, delay: number) {
+  const { act, limbs } = foe
+  limbs.rapier.setScale(0)
+  await waltz(s, foe, -1, delay, [0xff5a6e, 0xc4203c])
+  foe.pose({ body: -0.1, head: -0.1, armL: 0.2 }, 170, 'Quad.out') // she is turned around, so this is towards Daisy
+  await s.tween({ targets: act, rotation: 0.2, x: '+=14', duration: 190, ease: 'Back.out', hold: 190 })
+
+  foe.pose({ body: 0, head: 0, armL: 0.5, rapier: 1.35 }, 150, 'Quad.out')
+  s.tweens.add({ targets: act, rotation: 0, scaleX: { from: 0.5, to: 1 }, duration: 130, ease: 'Quad.out' })
+  await s.tween({ targets: act, x: 0, duration: 260, ease: 'Quad.out' })
   sfx('slash')
-  rapier.setScale(1) // it comes out from behind her head
+  limbs.rapier.setScale(1) // it comes out from behind her head
   foe.pose({ armL: -0.12, rapier: -0.25 }, 90, 'Quad.in')
-  s.burst('petal', foe.jointPosition('rapier'), 8, { tint: [0xff5a6e, 0xc4203c], angle: { min: 150, max: 230 }, speed: { min: 90, max: 330 }, gravityY: 240, rotate: { start: 0, end: 300 }, scale: { start: 0.5, end: 0.2 }, lifespan: 620 })
+  s.burst('petal', foe.jointPosition('rapier'), 8, { ...PETALS, tint: [0xff5a6e, 0xc4203c], angle: { min: 150, max: 230 } })
   await s.pause(100)
-  foe.relax(260, 40, 'Back.out')
-  await s.pause(300)
+  foe.relax(240, 40, 'Back.out')
+  await s.pause(140)
 }
 
 function roseLives(s: BattleScene, foe: Character) {
@@ -136,7 +166,7 @@ async function lunge(s: BattleScene, foe: Character) {
 export const rose: Look = {
   rig: 'rose', scale: 0.243, height: 150, width: 90, middle: 73,
   remains: { texture: 'petal', tint: [0xff5a6e, 0xc4203c, 0x6fae4a] },
-  enter: roseBlooms,
+  enter: roseDances,
   live: roseLives,
   attack: lunge,
 }
