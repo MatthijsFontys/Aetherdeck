@@ -80,6 +80,11 @@ export class Run {
       if (this.here.kind === 'elite') this.relicOffer = this.rollBigRelics()
       this.changed()
     }
+    combat.onStolen = (coins) => {
+      if (!this.busy) return // a test fight
+      this.earn(-coins)
+      this.changed()
+    }
     this.begin()
   }
 
@@ -139,9 +144,9 @@ export class Run {
     return ['shop', 'treasure', 'mystery', 'relic'].includes(this.here.kind)
   }
 
-  /** Coins for the fight you are in. */
+  /** Coins for the fight you are in, with what was stolen from you. Nothing for an enemy that flew away. */
   get reward() {
-    return this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
+    return this.combat.enemies.reduce((sum, { def, stolen, fled }) => sum + (fled ? 0 : def.coins + stolen), 0)
   }
 
   travel(id: number): boolean {
@@ -283,7 +288,7 @@ export class Run {
       if (this.isBoss) return { ...enemy, hp: enemy.hp + this.bossHealth }
       return this.act === 2 ? tougher(enemy) : enemy
     })
-    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries })
+    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries, coins: this.coins })
     this.wound = 0
   }
 }

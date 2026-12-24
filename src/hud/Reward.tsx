@@ -9,7 +9,7 @@ import { CardFace } from './Hand'
 import { RelicChoice } from './Relics'
 
 /** After a won fight: first a relic if it was an elite, then pick one of three cards, and the card in your deck that makes way for it. */
-export function Reward({ run, summary, onMap }: { run: Run; summary: string; onMap: () => void }) {
+export function Reward({ run, title, summary, onMap }: { run: Run; title: string; summary: string; onMap: () => void }) {
   // The run forgets the offer once you choose. This keeps it on screen until the map is there.
   const [offer] = useState(run.offer)
   const [deck] = useState(run.deck)
@@ -51,11 +51,13 @@ export function Reward({ run, summary, onMap }: { run: Run; summary: string; onM
   )
   return (
     <div className="panel offer">
-      <h1>Victory!</h1>
+      <h1>{title}</h1>
       <p>{summary}</p>
-      <p className="reward">
-        <img src={icons.coin} alt="Coins" />+{run.reward}
-      </p>
+      {run.reward > 0 && (
+        <p className="reward">
+          <img src={icons.coin} alt="Coins" />+{run.reward}
+        </p>
+      )}
       {relics.length > 0 ? <RelicChoice offer={relics} onChoose={takeRelic} /> : cards}
     </div>
   )

@@ -26,6 +26,10 @@ export interface Enemy extends Unit {
   acorns: number
   /** Underground: only Burn reaches it. */
   under: boolean
+  /** Coins it took from you. */
+  stolen: number
+  /** Flew away, so it is not beaten. */
+  fled: boolean
   /** Beaten, and no longer on the battlefield. */
   gone: boolean
 }
@@ -135,11 +139,16 @@ export class Combat {
   /** Arcane cards you played this fight, for Stargazer. Also counts from the click. */
   private stars = 0
 
+  /** What you have left for thieves. */
+  private coins = 0
+
   /** The last animation is done, so the result can be shown. */
   settled = false
 
   /** Called once when the last enemy is gone, before the result is shown. */
   onWon?: () => void
+  /** An enemy took this many of your coins. */
+  onStolen?: (coins: number) => void
 
   /** Goes up on every change, so React knows when to render. */
   version = 0
@@ -166,10 +175,11 @@ export class Combat {
     this.listeners.forEach((l) => l())
   }
 
-  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = [], { lostHealth = 0, wound = 0, masteries = [] as MasteryName[] } = {}) {
+  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = [], { lostHealth = 0, wound = 0, masteries = [] as MasteryName[], coins = Infinity } = {}) {
     const maxHp = HERO_HEALTH - lostHealth
     this.phase = 'intro'
     this.settled = false
+    this.coins = coins
     this.turn = 0
     this.mana = 0
     this.savedMana = 0
@@ -197,7 +207,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, under: false, gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, under: false, stolen: 0, fled: false, gone: false }
   }
 
   /** Warm Welcome, for every enemy that joins the fight. */
@@ -344,7 +354,7 @@ export class Combat {
     const intent = pattern[enemy.step % pattern.length]
     if (intent.kind !== 'attack') return intent
     const damage = intent.choir?.[left - 1] ?? intent.damage
-    return { ...intent, damage: this.hitOf(enemy, damage), hits: intent.throws ? enemy.acorns : intent.hits }
+    return { ...intent, damage: this.hitOf(enemy, damage), hits: intent.throws ? enemy.acorns : intent.hits, steals: intent.steals && Math.min(intent.steals, this.coins) }
   }
 
   /** What one blow of this enemy does now. */
@@ -421,6 +431,11 @@ export class Combat {
   /** Everyone your cards can hit. */
   reachable() {
     return this.livingEnemies().filter((e) => !e.under)
+  }
+
+  /** The enemy that got away, if there is one. */
+  get escaped() {
+    return this.enemies.find((e) => e.fled)
   }
 
   /** Your turn, and no card is being dealt or played. Only then is it safe to leave the fight. */
@@ -718,6 +733,7 @@ export class Combat {
           enemy.under = false // it came up to attack
           const hadBlock = this.hero.block > 0
           const through = this.damage(this.hero, intent.damage, 'enemy')
+          if (intent.steals) this.steal(enemy, intent.steals)
           this.changed()
           if (this.has('bubbleWand') && hadBlock && through && this.hero.hp > 0) await this.strike('bubbleWand', RELICS.bubbleWand.amount, [enemy], WAY_BACK)
         }
@@ -745,6 +761,13 @@ export class Combat {
         await this.stage.special(enemy.id)
         enemy.under = true
         return
+      case 'flee':
+        // Not alive and not beaten, so nothing that waits for either happens.
+        enemy.fled = enemy.gone = true
+        enemy.hp = 0
+        this.stage.setBurning(enemy.id, false)
+        this.changed()
+        return this.stage.special(enemy.id)
       case 'eat':
         await this.stage.special(enemy.id)
         if (enemy.def.becomes && enemy.step === enemy.def.pattern.length - 1) await this.become(enemy, [{ ...this.meet(enemy.def.becomes, enemy.place), burn: enemy.burn }])
@@ -756,6 +779,12 @@ export class Combat {
       case 'summon':
         return this.summon(intent.helper, intent.count)
     }
+  }
+
+  private steal(enemy: Enemy, coins: number) {
+    this.coins -= coins
+    enemy.stolen += coins
+    this.onStolen?.(coins)
   }
 
   /** Helpers fill the empty places. With no place left, nobody comes. */
@@ -867,8 +896,10 @@ export class Combat {
     if (!won && fallen.length) await this.checkEnd() // the Burn that jumped can make the next one explode
     if (won) {
       await wait(500)
-      this.sound('win')
-      await this.stage.celebrate()
+      if (!this.escaped) {
+        this.sound('win')
+        await this.stage.celebrate()
+      }
       this.onWon?.()
       this.settled = true
       this.changed()

@@ -21,10 +21,11 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       )
     }
     return (
-      <div className="intent" data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}`)}>
+      <div className="intent" data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${intent.steals} coins` : ''}`)}>
         <img src={icons.sword} alt="Attack" />
         <span>{amount}</span>
         {intent.block && <img src={icons.shield} alt="Block" />}
+        {!!intent.steals && <img src={icons.coin} alt="Steal coins" />}
       </div>
     )
   }
@@ -68,6 +69,13 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'flee') {
+    return (
+      <div className="intent" data-tip={tip('Will fly away')}>
+        <img src={icons.flee} alt="Fly away" />
+      </div>
+    )
+  }
   if (intent.kind === 'dig') {
     return (
       <div className="intent" data-tip={tip('Will dig in')}>
@@ -98,6 +106,7 @@ export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy 
       <ColorBadge enemy={enemy} />
       {enemy.dusty && <Status icon={icons.dust} tip="Dusty: the next card that hits it only blows away the dust" />}
       {enemy.under && <Status icon={icons.dig} tip="Underground: your cards and relics cannot hit it now. Burn can" />}
+      {enemy.stolen > 0 && <Status icon={icons.coin} amount={enemy.stolen} tip={`Stole ${enemy.stolen} of your coins. Beat it to get them back`} />}
       {enemy.acorns > 0 && <AcornStatus combat={combat} enemy={enemy} />}
       {!!regrowth && <Status icon={icons.heal} amount={`+${regrowth}`} tip={`Grows back: heals ${regrowth} at the end of your turn`} />}
     </>

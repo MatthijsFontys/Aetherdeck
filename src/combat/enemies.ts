@@ -2,8 +2,8 @@ import type { LookName } from '../battlefield/foes'
 import type { School } from './cards'
 
 export type Intent =
-  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. */
-  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean }
+  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. `steals` is a number of coins. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean; steals?: number }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
   /** Heals itself and everyone who fights with it. */
@@ -12,6 +12,8 @@ export type Intent =
   | { kind: 'eat' }
   /** Goes underground, until its next attack. */
   | { kind: 'dig' }
+  /** Leaves the fight, with everything it stole. */
+  | { kind: 'flee' }
   /** Finds acorns to throw later. */
   | { kind: 'gather'; acorns: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
@@ -250,6 +252,14 @@ export const ENEMIES = {
     rule: 'Hides underground every other turn. Your cards and relics cannot hit it there, so you can only play cards that help yourself. Burn still works.',
     pattern: [{ kind: 'attack', damage: 12, hits: 1 }, { kind: 'dig' }],
   },
+  magpie: {
+    look: 'magpie',
+    name: 'Greedy Magpie',
+    hp: 58,
+    coins: 20,
+    rule: 'Steals your coins, and flies away with them on its third turn. Beat it before that to get them back, and some of its own.',
+    pattern: [{ kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'flee' }],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -315,6 +325,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'squirrel', stop: 'battle', name: 'Acorn Squirrel', enemies: [ENEMIES.squirrel], places: [890] },
   { id: 'caterpillar', stop: 'battle', name: 'Hungry Caterpillar', enemies: [ENEMIES.caterpillar], places: [890] },
   { id: 'mole', stop: 'battle', name: 'Mole', enemies: [ENEMIES.mole], places: [890] },
+  { id: 'magpie', stop: 'battle', name: 'Greedy Magpie', enemies: [ENEMIES.magpie], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
