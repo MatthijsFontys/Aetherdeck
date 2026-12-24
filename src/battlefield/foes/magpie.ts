@@ -1,3 +1,4 @@
+import { coinText } from '../../combat/enemies'
 import { sfx } from '../../sfx'
 import { GROUND, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
@@ -63,7 +64,7 @@ function loot(s: BattleScene, foe: Character, now: string, before?: string) {
   foe.joints.coin.setVisible(true)
   sfx('coin')
   const { x, y } = s.hero.center
-  s.floatText({ x: x + 78, y: y - 70 }, `-${taken} coins`, '#ffdf9a', 30)
+  s.floatText({ x: x + 78, y: y - 70 }, `-${coinText(taken)}`, '#ffdf9a', 30)
   for (let i = 0; i < 3; i++) {
     const coin = s.add.image(x + 30, y + 30, 'magpie.coin').setScale(SCALE / 0.5).setDepth(50)
     s.tweens.add({ targets: coin, x: x + 60 + i * 34, duration: 460, delay: i * 40 })

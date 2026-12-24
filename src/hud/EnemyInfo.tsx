@@ -2,7 +2,7 @@ import { enemyPictures } from '../art/enemy-pictures'
 import { icons } from '../art/hud'
 import { crystals } from '../art/status'
 import type { Combat, Enemy } from '../combat/combat'
-import { colorOf, DROPS_AT, WEAK } from '../combat/enemies'
+import { coinText, colorOf, DROPS_AT, WEAK } from '../combat/enemies'
 import { Status } from './Status'
 
 /** What an enemy is going to do, above its health bar. */
@@ -21,7 +21,7 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       )
     }
     return (
-      <div className="intent" data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${intent.steals} coins` : ''}`)}>
+      <div className="intent" data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}${intent.steals ? ` and steal ${coinText(intent.steals)}` : ''}`)}>
         <img src={icons.sword} alt="Attack" />
         <span>{amount}</span>
         {intent.block && <img src={icons.shield} alt="Block" />}

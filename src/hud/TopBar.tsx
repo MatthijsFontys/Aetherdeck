@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { icons } from '../art/hud'
 import { portrait } from '../art/portrait'
 import type { Combat } from '../combat/combat'
+import { coinText } from '../combat/enemies'
 import type { Run } from '../run'
 import { MasteryBar, RelicBar } from './Relics'
 
@@ -26,7 +27,7 @@ export function TopBar({ run, combat, onMap, onCards, onSettings }: TopBarProps)
         </div>
       )}
       {onMap && <Progress run={run} onMap={onMap} />}
-      <div className="coins" data-tip="Coins: earned by winning fights" aria-label={`${run.coins} coins`}>
+      <div className="coins" data-tip="Coins: earned by winning fights" aria-label={coinText(run.coins)}>
         <img src={icons.coin} alt="" />
         <span key={run.coins}>{run.coins}</span>
       </div>

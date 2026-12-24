@@ -201,7 +201,7 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
   const title = !won ? 'Defeated' : escaped ? 'It got away!' : 'Victory!'
   const stolen = combat.enemies.reduce((sum, enemy) => sum + enemy.stolen, 0)
   const flight = `The ${combat.foe} flew away ${stolen ? `with ${stolen} of your coins` : 'without any of your coins'}`
-  const back = stolen ? ` You got the ${stolen} stolen coins back.` : ''
+  const back = stolen ? ` You got ${stolen} stolen ${stolen === 1 ? 'coin' : 'coins'} back.` : ''
   if (!run) {
     return (
       <div className="end-screen">

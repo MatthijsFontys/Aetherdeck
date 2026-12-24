@@ -59,6 +59,8 @@ export const WEAK = 0.25
 /** A squirrel drops an acorn when one hit does this much damage. */
 export const DROPS_AT = 10
 
+export const coinText = (coins: number) => `${coins} ${coins === 1 ? 'coin' : 'coins'}`
+
 /** The colour an enemy has now, or `later` turns from now. */
 export const colorOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): School | undefined => def.colors?.[(step + later) % def.colors.length]
 
@@ -218,8 +220,8 @@ export const ENEMIES = {
     rule: 'After its dust bath, the first card that hits it each turn only blows away the dust.',
     pattern: [
       { kind: 'bathe' },
-      { kind: 'attack', damage: 7, hits: 2 },
-      { kind: 'attack', damage: 12, hits: 1 },
+      { kind: 'attack', damage: 6, hits: 2 },
+      { kind: 'attack', damage: 11, hits: 1 },
     ],
   },
   squirrel: {
