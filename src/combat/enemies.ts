@@ -9,6 +9,7 @@ export type Intent =
   /** Heals itself and everyone who fights with it. */
   | { kind: 'heal'; amount: number }
   | { kind: 'bathe' }
+  | { kind: 'eat' }
   /** Finds acorns to throw later. */
   | { kind: 'gather'; acorns: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
@@ -32,6 +33,8 @@ export interface EnemyDef {
   acorns?: number
   /** At half health it splits into two of these. */
   splits?: EnemyDef
+  /** Turns into this after its last step. */
+  becomes?: EnemyDef
   /** Leaves when the others are beaten. */
   isHelper?: boolean
   /** Its special rule, for when you point at it. */
@@ -62,6 +65,14 @@ const smallJelly: EnemyDef = {
   coins: 0,
   pattern: [{ kind: 'attack', damage: 4, hits: 1 }],
   isHelper: true,
+}
+
+const butterfly: EnemyDef = {
+  look: 'butterfly',
+  name: 'Butterfly',
+  hp: 45,
+  coins: 25,
+  pattern: [{ kind: 'attack', damage: 5, hits: 3 }],
 }
 
 const smallSlime: EnemyDef = {
@@ -203,8 +214,8 @@ export const ENEMIES = {
     rule: 'After its dust bath, the first card that hits it each turn only blows away the dust.',
     pattern: [
       { kind: 'bathe' },
-      { kind: 'attack', damage: 8, hits: 2 },
-      { kind: 'attack', damage: 13, hits: 1 },
+      { kind: 'attack', damage: 7, hits: 2 },
+      { kind: 'attack', damage: 12, hits: 1 },
     ],
   },
   squirrel: {
@@ -219,6 +230,15 @@ export const ENEMIES = {
       { kind: 'attack', damage: 6, hits: 0, throws: true },
       { kind: 'gather', acorns: 2 },
     ],
+  },
+  caterpillar: {
+    look: 'caterpillar',
+    name: 'Hungry Caterpillar',
+    hp: 74,
+    coins: 25,
+    becomes: butterfly,
+    rule: 'After three meals it becomes a butterfly, with new health and three hits every turn. Its Burn stays.',
+    pattern: [{ kind: 'eat' }, { kind: 'eat' }, { kind: 'eat' }],
   },
   golem: {
     look: 'golem',
@@ -259,7 +279,7 @@ export const ENEMIES = {
 } satisfies Record<string, EnemyDef>
 
 /** The same enemy on the second map, and also what comes out of it. */
-export const tougher = (def: EnemyDef): EnemyDef => ({ ...def, hp: Math.round(def.hp * 1.3), power: 1.25, splits: def.splits && tougher(def.splits) })
+export const tougher = (def: EnemyDef): EnemyDef => ({ ...def, hp: Math.round(def.hp * 1.3), power: 1.25, splits: def.splits && tougher(def.splits), becomes: def.becomes && tougher(def.becomes) })
 
 /** Who you meet in one fight. */
 export interface Encounter {
@@ -283,6 +303,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'slime', stop: 'battle', name: 'Meadow Slime', enemies: [ENEMIES.slime], places: [890, 790, 990] },
   { id: 'chinchilla', stop: 'battle', name: 'Dusty Chinchilla', enemies: [ENEMIES.chinchilla], places: [890] },
   { id: 'squirrel', stop: 'battle', name: 'Acorn Squirrel', enemies: [ENEMIES.squirrel], places: [890] },
+  { id: 'caterpillar', stop: 'battle', name: 'Hungry Caterpillar', enemies: [ENEMIES.caterpillar], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

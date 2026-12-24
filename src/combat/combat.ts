@@ -49,7 +49,7 @@ export interface Stage {
   start(enemies: Enemy[]): Promise<void>
   /** A helper joins the fight. */
   arrive(enemy: Enemy): Promise<void>
-  /** An enemy turns into something else, such as two smaller ones. Ends when they are in their place. */
+  /** An enemy turns into something else, such as two smaller ones. Ends when you can see them. */
   become(enemyId: string, next: Enemy[]): Promise<void>
   /** `damage` is what each target is about to get, so big hits can look big. */
   cast(spell: SpellId, targetIds: string[], damage: number): Promise<void>
@@ -730,6 +730,10 @@ export class Combat {
       }
       case 'bathe':
         return this.stage.special(enemy.id)
+      case 'eat':
+        await this.stage.special(enemy.id)
+        if (enemy.def.becomes && enemy.step === enemy.def.pattern.length - 1) await this.become(enemy, [{ ...this.meet(enemy.def.becomes, enemy.place), burn: enemy.burn }])
+        return
       case 'gather':
         await this.stage.special(enemy.id)
         enemy.acorns += intent.acorns

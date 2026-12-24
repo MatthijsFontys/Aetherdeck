@@ -2,7 +2,6 @@ import { still } from '../art/enemy-pictures'
 import { magpieArt } from '../art/magpie'
 import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomPurpleArt } from '../art/mushroom'
-import { butterflyArt, caterpillarArt } from '../art/caterpillar'
 import { oakArt } from '../art/oak'
 import { knightArt } from '../art/knight'
 import { otterArt } from '../art/otter'
@@ -16,8 +15,6 @@ const DRAWN = {
   moleMound: { art: moleMoundArt, scale: 0.262 },
   magpie: { art: magpieArt, scale: 0.25 },
   mushroomPurple: { art: mushroomPurpleArt, scale: 0.26 },
-  caterpillar: { art: caterpillarArt, scale: 0.225 },
-  butterfly: { art: butterflyArt, scale: 0.23 },
   oak: { art: oakArt, scale: 0.285 },
   knight: { art: knightArt, scale: 0.28 },
   otter: { art: otterArt, scale: 0.247 },

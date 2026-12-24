@@ -12,6 +12,7 @@ export const icons = {
   ...vitalIcons,
   ...statusIcons,
   heal: icon(`<path d="M18 5 H30 V18 H43 V30 H30 V43 H18 V30 H5 V18 H18Z" fill="#4fcf6d" ${O}/><path d="M27 7 V21 H41 V24 H24 V7Z" fill="#b8f7a8"/>`),
+  leaf: icon(`<path d="M6 38 C2 18 16 6 42 6 C44 30 32 42 14 39Z" fill="#7ccf45" ${O}/><path d="M40 8 C42 28 31 38 15 37Z" fill="#4fa83a"/><path d="M4 44 L33 15" fill="none" stroke="#3d2747" stroke-width="3" stroke-linecap="round"/>`),
   acorn: icon(`<path d="M10 20 C10 34 16 40 24 45 C32 40 38 34 38 20Z" fill="#e39a45" ${O}/><path d="M15 24 C16 32 19 36 23 39" fill="none" stroke="#ffd79a" stroke-width="4" stroke-linecap="round"/><path d="M24 9 L27 3" fill="none" stroke="#3d2747" stroke-width="6" stroke-linecap="round"/><path d="M6 21 C6 11 14 7 24 7 C34 7 42 11 42 21 Q24 26 6 21Z" fill="#8a5530" ${O}/>`),
   dust: icon(`<path d="M12 40 C3 40 2 29 10 27 C8 17 20 12 25 19 C32 12 43 19 39 27 C47 29 46 40 37 40Z" fill="#f2dcaa" ${O}/><path d="M19 35 A5.500 5.500 0 1 1 20 25 M33 36 A5 5 0 1 0 27 30" fill="none" stroke="#b98f4c" stroke-width="3" stroke-linecap="round"/><path d="M20 9 V3 M31 9 L34 4 M10 13 L6 9" stroke="#f2dcaa" stroke-width="4" stroke-linecap="round"/>`),
   charge: icon(`<path d="M29 3 L8 27 H20 L15 45 L40 19 H27Z" fill="#ffd84a" ${O}/><path d="M26 9 L15 23 H25 L21 35 L33 22 H22Z" fill="#fff6c0"/>`),

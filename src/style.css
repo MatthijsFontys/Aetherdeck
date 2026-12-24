@@ -132,7 +132,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .status span { position: absolute; right: -4px; bottom: -5px; font: 15px var(--display); text-shadow: var(--outline); }
 .intent { position: absolute !important; bottom: calc(100% + 4px); display: flex; align-items: center; gap: 2px; animation: bob 1.6s ease-in-out infinite alternate; }
 .intent img { width: 38px; }
-.intent span { font: 25px var(--display); text-shadow: var(--outline); }
+.intent span { font: 25px var(--display); text-shadow: var(--outline); white-space: nowrap; }
 
 .colors { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 10px 0 3px; border-radius: 14px; background: #2b2140d9; font: 16px/1 var(--display); white-space: nowrap; }
 .colors span { display: flex; align-items: center; gap: 4px; animation: pop 0.45s; }

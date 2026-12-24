@@ -38,12 +38,12 @@ async function split(s: BattleScene, foe: Character, appear: () => Character[]) 
   await s.tween({ targets: foe.act, scaleX: 1.4, scaleY: 0.68, duration: 170, ease: 'Quad.in' })
   sfx('pop')
   s.burst('drop', foe.center, 16, { tint: JELLY, speed: { min: 100, max: 340 }, gravityY: 700, scale: { start: 0.42, end: 0.1 }, lifespan: 700 })
-  const halves = appear().map((half) => {
+  for (const half of appear()) {
     half.act.setPosition(foe.x - half.x, 0).setScale(1.25, 0.8)
     s.tweens.add({ targets: half.act, y: -95, duration: 190, ease: 'Quad.out', yoyo: true })
-    return s.tween({ targets: half.act, x: 0, scaleX: 1, scaleY: 1, duration: 380, ease: 'Sine.out' })
-  })
-  await Promise.all(halves)
+    s.tweens.add({ targets: half.act, x: 0, scaleX: 1, scaleY: 1, duration: 380, ease: 'Sine.out' })
+  }
+  await s.pause(200)
   sfx('boing')
 }
 

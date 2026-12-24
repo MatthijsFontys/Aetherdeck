@@ -217,7 +217,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const { character, look } = this.foes.get(enemyId)!
     // In a combo, the next jab starts while the foe is still flying back.
     this.tweens.killTweensOf(character.act)
-    await look.attack(this, character, blow)
+    await look.attack!(this, character, blow)
   }
 
   async guard(enemyId: string) {

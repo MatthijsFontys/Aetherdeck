@@ -59,6 +59,15 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'eat') {
+    const meals = enemy.def.pattern.length - enemy.step
+    return (
+      <div className="intent" data-tip={tip(meals > 1 ? `Will eat. ${meals} meals left` : 'Will eat its last meal')}>
+        <img src={icons.leaf} alt="Eat" />
+        <span>{meals} left</span>
+      </div>
+    )
+  }
   if (intent.kind === 'guard') {
     return (
       <div className="intent" data-tip={tip(`Will gain ${intent.block} block`)}>

@@ -16,8 +16,8 @@ export interface Look {
   remains: { texture: string; tint?: number[] }
   /** Starts the movements that never stop. */
   live: (s: BattleScene, foe: Character) => void
-  /** Ends when the blow lands. `blow` counts the hits of a combo, from 0. */
-  attack: (s: BattleScene, foe: Character, blow: number) => Promise<void>
+  /** Ends when the blow lands. `blow` counts the hits of a combo, from 0. The caterpillar never attacks. */
+  attack?: (s: BattleScene, foe: Character, blow: number) => Promise<void>
   /** Its own way to hide behind block, or to get stronger. */
   guard?: (s: BattleScene, foe: Character) => Promise<void>
   puff?: (s: BattleScene, foe: Character) => Promise<void>
@@ -25,7 +25,7 @@ export interface Look {
   tend?: (s: BattleScene, foe: Character, friends: Character[]) => Promise<void>
   /** What only this enemy does in its turn, such as a dust bath. */
   special?: (s: BattleScene, foe: Character) => Promise<void>
-  /** How it turns into something else. The others are there, and it is gone, as soon as it calls `appear`. */
+  /** How it turns into something else. The others are there, and it is gone, as soon as it calls `appear`. Ends when their health bars may show. */
   become?: (s: BattleScene, foe: Character, appear: () => Character[]) => Promise<void>
   /** What else you see when it gets health back. */
   healed?: (s: BattleScene, foe: Character) => void
