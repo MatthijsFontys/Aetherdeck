@@ -27,10 +27,9 @@ export interface BigMastery extends Mastery {
 
 export type Points = Record<School, number>
 
-/** Never enough for two big masteries at once. */
-export const MAX_POINTS = 5
-/** You can never take a whole branch. The last point always goes somewhere else. */
-export const MAX_IN_BRANCH = 4
+/** For the small masteries. Exactly what a big one needs, and the big one itself is your fifth point. */
+export const SMALL_POINTS = 4
+export const MAX_POINTS = SMALL_POINTS + 1
 
 /** Five in every branch. You take them in any order. */
 export const MASTERIES: Record<School, Mastery[]> = {
@@ -79,23 +78,20 @@ export const BIG_MASTERIES: BigMastery[] = [
 ]
 
 const inBranch = (chosen: Mastery[], school: School) => chosen.filter((mastery) => MASTERIES[school].includes(mastery))
-const schoolOf = (mastery: Mastery) => (Object.keys(MASTERIES) as School[]).find((school) => MASTERIES[school].includes(mastery))!
 
 export const pointsOf = (chosen: Mastery[]): Points => {
   const count = (school: School) => inBranch(chosen, school).length
   return { fire: count('fire'), storm: count('storm'), ward: count('ward'), arcane: count('arcane') }
 }
 
-export const canTake = (chosen: Mastery[], mastery: Mastery) => chosen.length < MAX_POINTS && inBranch(chosen, schoolOf(mastery)).length < MAX_IN_BRANCH
+export const canTakeMore = (chosen: Mastery[]) => chosen.length < SMALL_POINTS
 
 /** Gets you a big mastery, and keeps as much as possible of what you already chose. */
 export function chooseFor({ needs }: BigMastery, chosen: Mastery[]) {
-  const next = (Object.entries(needs) as [School, number][]).flatMap(([school, need]) => {
+  return (Object.entries(needs) as [School, number][]).flatMap(([school, need]) => {
     const own = inBranch(chosen, school)
     return [...own, ...MASTERIES[school].filter((mastery) => !own.includes(mastery))].slice(0, need)
   })
-  for (const mastery of chosen) if (!next.includes(mastery) && canTake(next, mastery)) next.push(mastery)
-  return next
 }
 
 /** What each branch still needs for a big mastery. Empty when you have it. */
@@ -115,7 +111,9 @@ export function savedMasteries(): Mastery[] {
   try {
     const names: string[] = JSON.parse(localStorage.getItem(STORE)!)
     const known = Object.values(MASTERIES).flat().filter(({ name }) => names.includes(name))
-    return known.reduce<Mastery[]>((chosen, mastery) => (canTake(chosen, mastery) ? [...chosen, mastery] : chosen), [])
+    // It used to be five small ones. The big one that you had stays.
+    const big = bigMasteryOf(pointsOf(known))
+    return big ? chooseFor(big, known) : known.slice(0, SMALL_POINTS)
   } catch {
     return []
   }

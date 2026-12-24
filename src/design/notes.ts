@@ -175,7 +175,7 @@ export const DECIDED = [
   'No card upgrades, so no campfire.',
   'Masteries change your starting deck, but also the rest of the run, such as better odds for certain relics and a coin discount on one kind of magic.',
   'All masteries are available from the first run.',
-  'You have 5 points for masteries and spend them in any order. Any 4 in one branch, or any 2 in both of two branches, give you one big mastery.',
+  'You have 4 points for small masteries and spend them in any order. Any 4 in one branch, or any 2 in both of two branches, give you one big mastery. That is your fifth point.',
   'To try out: 5 small masteries in every branch, and you can take at most 4 of them.',
   'To try out: your deck always has 12 cards. A new card replaces an old one, or you skip it.',
   'A run is two maps, both in the meadow. The first ends with a choice of three big relics, the second with the meadow boss.',
