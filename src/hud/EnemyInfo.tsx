@@ -81,16 +81,17 @@ export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy 
     <>
       <ColorBadge enemy={enemy} />
       {enemy.dusty && <Status icon={icons.dust} tip="Dusty: the next card that hits it only blows away the dust" />}
-      {enemy.acorns > 0 && <AcornStatus enemy={enemy} />}
+      {enemy.acorns > 0 && <AcornStatus combat={combat} enemy={enemy} />}
       {!!regrowth && <Status icon={icons.heal} amount={`+${regrowth}`} tip={`Grows back: heals ${regrowth} at the end of your turn`} />}
     </>
   )
 }
 
 /** How many it has, and what they are going to do. */
-function AcornStatus({ enemy }: { enemy: Enemy }) {
-  const damage = enemy.def.pattern.reduce((sum, intent) => (intent.kind === 'attack' && intent.throws ? sum + intent.damage : sum), enemy.strength)
-  return <Status icon={icons.acorn} amount={enemy.acorns} tip={`Acorns: it will throw them for ${damage}×${enemy.acorns} damage. It drops one for every hit of ${DROPS_AT} damage or more`} />
+function AcornStatus({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
+  const attack = enemy.def.pattern.find((intent) => intent.kind === 'attack')!
+  const damage = `${combat.hitOf(enemy, attack.damage)}×${enemy.acorns}`
+  return <Status icon={icons.acorn} amount={damage} tip={`${enemy.acorns} acorns: it will throw them for ${damage} damage. It drops one for every hit of ${DROPS_AT} damage or more`} />
 }
 
 /** Which magic is weak against this enemy now, and which one next turn. */

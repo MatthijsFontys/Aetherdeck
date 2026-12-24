@@ -251,20 +251,16 @@ const antenna = (side: 1 | -1) => {
     ${shaded(round(x(28), 59.6, 4), '#f9a8e0', '#7a3f97', `<circle cx="${x(28) - 1.6}" cy="61.4" r="3.4" fill="#d272d0" opacity=".6"/><circle cx="${x(28) + 1.2}" cy="58" r="1.3" fill="#fff"/>`, 1.5)}`
 }
 
-const boss = drawing('boss', [200, 200], 2, [
+/** The ring of runes around the last stop of a map. */
+const EMBLEM_DEFS = [
   softFilter(3.4),
   '<filter id="near" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.2"/></filter>',
   lit('gold', [[0, '#fff2bd'], [0.35, '#f3c566'], [0.7, '#c98a3d'], [1, '#955c2e']]),
   lit('band', [[0, '#5fb2e6'], [0.45, '#3a74c4'], [1, '#40409a']]),
   lit('gem', [[0, '#b9f0ff'], [0.5, '#4fb4f2'], [1, '#2a68c8']]),
   radial('night', [[0, '#6a52c4'], [0.5, '#3c3392'], [1, '#1f1d58']], 'cx="0.52" cy="0.52" r="0.56"'),
-  gradient('glass', [[0, '#e4c4f4'], [0.3, '#a8d8f6'], [0.62, '#a9a4ee'], [1, '#f4b4e6']]),
-  gradient('frill', [[0, '#8a86d8'], [1, '#efdcf8']]),
-  gradient('pink', [[0, '#7f7fd4'], [0.45, '#d494e2'], [1, '#ff9fdc']]),
-  gradient('blue', [[0, '#5f86d8'], [0.5, '#7ccaf0'], [1, '#a9d4fb']]),
-  gradient('lilac', [[0, '#6a68c4'], [0.6, '#a08ce0'], [1, '#a4c8f2']]),
-  radial('eye', [[0, '#ffffff'], [0.5, '#f0ffff'], [1, '#7ce0fb']]),
-].join(''), `
+].join('')
+const EMBLEM = `
   ${shaded(round(100, 100, 85), 'url(#gold)', RING_INK, nib([104, 16.6], [160, 18], [182.6, 84], 2.2, '#fffbe2', 0.9), 2.4)}
   ${shaded(round(100, 100, 80), 'url(#band)', RING_INK, `<path fill-rule="evenodd" d="${round(100, 100, 84)}${round(97.6, 102.4, 79)}" fill="#1d2468" opacity=".45"/>`, 1.8)}
   <g fill="none" stroke="#c2f0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9">${runes}</g>
@@ -276,6 +272,17 @@ const boss = drawing('boss', [200, 200], 2, [
     ${[[60, 76, 1], [136, 60, 0.9], [150, 92, 1.1], [52, 106, 1], [146, 126, 1], [128, 150, 0.9], [78, 151, 1], [118, 47, 0.9], [84, 46, 1.1]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e8e4ff"/>`).join('')}
     ${sparkle(56, 90, 5.6)}${sparkle(147, 108, 6.4)}${sparkle(146, 79, 4.6, '#d8eaff')}${sparkle(59, 127, 4.4, '#ffd0f4')}`, 2)}
   ${[45, 135, 225, 315].map((a) => point(a, 75, 16.6, 7.6)).join('')}${[0, 90, 180, 270].map((a) => point(a, 76.4, 17, 11)).join('')}
+`
+
+const boss = drawing('boss', [200, 200], 2, EMBLEM_DEFS + [
+  gradient('glass', [[0, '#e4c4f4'], [0.3, '#a8d8f6'], [0.62, '#a9a4ee'], [1, '#f4b4e6']]),
+  gradient('frill', [[0, '#8a86d8'], [1, '#efdcf8']]),
+  gradient('pink', [[0, '#7f7fd4'], [0.45, '#d494e2'], [1, '#ff9fdc']]),
+  gradient('blue', [[0, '#5f86d8'], [0.5, '#7ccaf0'], [1, '#a9d4fb']]),
+  gradient('lilac', [[0, '#6a68c4'], [0.6, '#a08ce0'], [1, '#a4c8f2']]),
+  radial('eye', [[0, '#ffffff'], [0.5, '#f0ffff'], [1, '#7ce0fb']]),
+].join(''), `
+  ${EMBLEM}
   <path d="${BELL}" fill="#b9a4ff" stroke="#b9a4ff" stroke-width="5" opacity=".6" filter="url(#soft)"/>
   ${arm('pink', [[82, 108, 2.4], [80, 118, 2.4], [71, 125, 2.5], [67.4, 134, 2.2], [71, 141, 1.3]])}
   ${arm('pink', [[118, 108, 2.4], [120, 118, 2.4], [129, 125, 2.5], [132.6, 134, 2.2], [129, 141, 1.3]])}
@@ -346,6 +353,23 @@ const done = drawing('done', [96, 96], 2, lit('leaf', [[0, '#8fdc7a'], [0.5, '#4
   <circle cx="48" cy="48" r="22.4" fill="url(#leaf)"/>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${CHECK}" stroke="#1d5a3c" stroke-width="12"/><path d="${CHECK}" stroke="#fffdf0" stroke-width="7.4"/></g>`)
 
+// ---------------------------------------------------------------- relic
+
+const CRYSTAL = 'M100 40 L122 66 L117 128 L100 152 L83 128 L78 66Z'
+const SHARD = 'M66 84 L78 98 L77 130 L68 142 L59 129 L56 99Z'
+
+const relic = drawing('relic', [200, 200], 2, EMBLEM_DEFS + gradient('crystal', [[0, '#f2feff'], [0.35, '#8fe2ff'], [0.75, '#4f9cf0'], [1, '#6a5fd8']]), `
+  ${EMBLEM}
+  <path d="${CRYSTAL}" fill="#8fe2ff" stroke="#8fe2ff" stroke-width="12" stroke-linejoin="round" opacity=".6" filter="url(#soft)"/>
+  ${['', 'translate(200 0) scale(-1 1)'].map((t) => `<g transform="${t}">${shaded(SHARD, 'url(#crystal)', '#1d2f72', '<path d="M66 84 L67 101 L56 99Z" fill="#fff" opacity=".75"/><path d="M67 101 L78 98 L77 130 L68 142Z" fill="#3d55b8" opacity=".45"/>', 1.8)}</g>`).join('')}
+  ${shaded(CRYSTAL, 'url(#crystal)', '#1d2f72', `
+    <path d="M100 40 L94 72 L78 66Z" fill="#fff" opacity=".85"/><path d="M100 40 L122 66 L94 72Z" fill="#fff" opacity=".5"/>
+    <path d="M94 72 L122 66 L117 128 L98 132Z" fill="#fff" opacity=".16"/>
+    <path d="M78 66 L94 72 L98 132 L83 128Z" fill="#3563c4" opacity=".3"/>
+    <path d="M83 128 L98 132 L100 152Z" fill="#2c2f8c" opacity=".55"/><path d="M98 132 L117 128 L100 152Z" fill="#2c2f8c" opacity=".3"/>
+    ${nib([112, 74], [113, 96], [110, 118], 1.6, '#fff', 0.8)}`, 2.4)}
+  ${sparkle(122, 54, 9, '#fff')}${sparkle(72, 62, 6)}${sparkle(134, 80, 5, '#d8eaff')}`)
+
 // ---------------------------------------------------------------- crown
 
 const RUBY_INK = '#7a2a6a'
@@ -370,4 +394,4 @@ const crown = drawing('crown', [120, 84], 3, [
   ${shaded(round(35, 64.6, 4), 'url(#blue)', '#285a9c', '', 2.2)}${shaded(round(85, 64.6, 4), 'url(#blue)', '#285a9c', '', 2.2)}`)
 
 /** Stops on the run map, the pawn that walks between them and the crown of the boss. */
-export const mapIcons = { battle, elite, rest, treasure, shop, mystery, boss, pawn, done, crown }
+export const mapIcons = { battle, elite, rest, treasure, shop, mystery, relic, boss, pawn, done, crown }
