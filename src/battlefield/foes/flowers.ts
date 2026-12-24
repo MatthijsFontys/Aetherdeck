@@ -1,12 +1,41 @@
 import { sfx } from '../../sfx'
-import type { BattleScene } from '../BattleScene'
+import { GROUND, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
 import { missile } from '../spells'
 import { loop, ownPace, type Look } from './look'
 
 const DEW = [0xc8ff8a, 0xfff3a0, 0xffffff]
 
+/** Shoots up out of the grass as a bud. */
+async function growBud(s: BattleScene, foe: Character, delay: number, ms: number) {
+  const { act, limbs, shadow } = foe
+  shadow.setAlpha(0)
+  act.setScale(0.5, 0)
+  limbs.head.setScale(0.42, 0.8)
+  limbs.petals.setRotation(0.9)
+  for (const name of ['skirt', 'skirtBack', 'armL', 'armR']) limbs[name].setScale(0.4, 0.9)
+  await s.pause(delay)
+  s.burst('clod', { x: foe.x, y: GROUND - 4 }, 7, { tint: [0xb87a4d, 0x8fcf5a], angle: { min: 215, max: 325 }, speed: { min: 70, max: 230 }, gravityY: 900, scale: { start: 0.2, end: 0.08 }, lifespan: 460 })
+  s.tweens.add({ targets: shadow, alpha: 1, duration: ms })
+  await s.tween({ targets: act, scaleX: 0.9, scaleY: 1.08, duration: ms, ease: 'Back.out' })
+}
+
+function openUp(s: BattleScene, foe: Character, ms: number) {
+  s.tweens.add({ targets: foe.act, scaleX: 1, scaleY: 1, duration: ms, ease: 'Back.out' })
+  foe.relax(ms, 0, 'Back.out')
+}
+
 // ---------------------------------------------------------------- Daisy
+
+/** Opens her petals, and then her light. */
+async function daisyBlooms(s: BattleScene, foe: Character, delay: number) {
+  for (const name of ['glow', 'face', 'eyes', 'mouth']) foe.limbs[name].setScale(0) // the bud is still closed
+  await growBud(s, foe, delay, 260)
+  sfx('relic')
+  openUp(s, foe, 380)
+  s.burst('glow', foe.jointPosition('glow'), 7, { tint: DEW, angle: { min: 200, max: 340 }, speed: { min: 30, max: 130 }, scale: { start: 0.3, end: 0 }, lifespan: 800 })
+  await s.pause(380)
+}
 
 function daisyLives(s: BattleScene, foe: Character) {
   const pace = ownPace()
@@ -51,12 +80,30 @@ async function toss(s: BattleScene, foe: Character) {
 export const daisy: Look = {
   rig: 'daisy', scale: 0.243, height: 135, width: 75, middle: 66,
   remains: { texture: 'petal', tint: [0xffffff, 0xfff0b0] },
+  enter: daisyBlooms,
   live: daisyLives,
   attack: toss,
   tend,
 }
 
 // ---------------------------------------------------------------- Rose
+
+/** Opens fast, and draws her thorn with a flick. */
+async function roseBlooms(s: BattleScene, foe: Character, delay: number) {
+  const { rapier } = foe.limbs
+  rapier.setScale(0)
+  await growBud(s, foe, delay, 220)
+  openUp(s, foe, 200)
+  foe.pose({ armL: { rotation: 0.5, scaleX: 1, scaleY: 1 }, rapier: 1.35 }, 180, 'Quad.out')
+  await s.pause(250)
+  sfx('slash')
+  rapier.setScale(1) // it comes out from behind her head
+  foe.pose({ armL: -0.12, rapier: -0.25 }, 90, 'Quad.in')
+  s.burst('petal', foe.jointPosition('rapier'), 8, { tint: [0xff5a6e, 0xc4203c], angle: { min: 150, max: 230 }, speed: { min: 90, max: 330 }, gravityY: 240, rotate: { start: 0, end: 300 }, scale: { start: 0.5, end: 0.2 }, lifespan: 620 })
+  await s.pause(100)
+  foe.relax(260, 40, 'Back.out')
+  await s.pause(300)
+}
 
 function roseLives(s: BattleScene, foe: Character) {
   const pace = ownPace()
@@ -89,6 +136,7 @@ async function lunge(s: BattleScene, foe: Character) {
 export const rose: Look = {
   rig: 'rose', scale: 0.243, height: 150, width: 90, middle: 73,
   remains: { texture: 'petal', tint: [0xff5a6e, 0xc4203c, 0x6fae4a] },
+  enter: roseBlooms,
   live: roseLives,
   attack: lunge,
 }
