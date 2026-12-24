@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { masteryArt } from '../art/pictures'
 import type { School } from '../combat/cards'
-import { BIG_MASTERIES, bigMasteryOf, canTake, chooseFor, MASTERIES, MAX_IN_BRANCH, MAX_POINTS, missing, pointsOf, savedMasteries, saveMasteries, type BigMastery, type Mastery, type Points } from '../masteries'
+import { BIG_MASTERIES, bigMasteryOf, canTakeMore, chooseFor, MASTERIES, MAX_POINTS, missing, pointsOf, savedMasteries, saveMasteries, SMALL_POINTS, type BigMastery, type Mastery, type Points } from '../masteries'
 import { sfx } from '../sfx'
 import { GOLD, MenuButton } from './Title'
 
@@ -22,7 +22,7 @@ export function Masteries({ onClose }: { onClose: () => void }) {
   const [goal, setGoal] = useState<BigMastery | null>(null)
   const points = pointsOf(chosen)
   const used = chosen.length
-  const left = MAX_POINTS - used
+  const left = SMALL_POINTS - used
   const big = bigMasteryOf(points)
 
   const change = (next: Mastery[]) => {
@@ -34,7 +34,7 @@ export function Masteries({ onClose }: { onClose: () => void }) {
 
   const toggle = (mastery: Mastery) => {
     if (chosen.includes(mastery)) change(chosen.filter((other) => other !== mastery))
-    else if (canTake(chosen, mastery)) change([...chosen, mastery])
+    else if (canTakeMore(chosen)) change([...chosen, mastery])
     else sfx('nope')
   }
 
@@ -47,10 +47,11 @@ export function Masteries({ onClose }: { onClose: () => void }) {
       <header>
         <h2>Masteries</h2>
         <p className="points">
-          {Array.from({ length: MAX_POINTS }, (_, i) => (
+          {Array.from({ length: SMALL_POINTS }, (_, i) => (
             <i key={i} className={i < used ? 'full' : ''} />
           ))}
-          {used} of {MAX_POINTS} points used
+          <i className={`big ${big ? 'full' : ''}`} style={big && colorsOf(big)} />
+          {used + (big ? 1 : 0)} of {MAX_POINTS} points used
         </p>
       </header>
       {branch('fire')}
@@ -104,18 +105,16 @@ interface BranchProps {
 }
 
 function Branch({ school, chosen, beside, wanted, onToggle }: BranchProps) {
-  const full = pointsOf(chosen)[school] === MAX_IN_BRANCH
   return (
     <section className={`branch ${beside ? 'beside' : ''}`} style={{ '--a': COLORS[school] } as CSSProperties}>
       <h3>{NAMES[school]}</h3>
       <ol>
         {MASTERIES[school].map((mastery) => {
           const has = chosen.includes(mastery)
-          const state = has ? 'taken' : canTake(chosen, mastery) ? 'open' : 'closed'
-          const text = full && !has ? `${mastery.text} You already have ${MAX_IN_BRANCH} in ${NAMES[school]}, and that is the most.` : mastery.text
+          const state = has ? 'taken' : canTakeMore(chosen) ? 'open' : 'closed'
           return (
             <li key={mastery.name} className={`${state} ${wanted.includes(mastery) ? 'needed' : ''}`}>
-              <button aria-pressed={has} aria-label={`${mastery.name}: ${text}`} data-tip={text} onClick={() => onToggle(mastery)}>
+              <button aria-pressed={has} aria-label={`${mastery.name}: ${mastery.text}`} data-tip={mastery.text} onClick={() => onToggle(mastery)}>
                 <img src={masteryArt(mastery.name)} alt="" />
               </button>
               <span>{mastery.name}</span>
@@ -142,7 +141,7 @@ function Crystal({ big }: { big?: BigMastery }) {
 
 function Explanation({ points, left, big, goal }: { points: Points; left: number; big?: BigMastery; goal: BigMastery | null }) {
   const shown = goal ?? big
-  const none = left === MAX_POINTS
+  const none = left === SMALL_POINTS
   if (shown) {
     const recipe = schoolsOf(shown).map((school) => `any ${shown.needs[school]} in ${NAMES[school]}`)
     return (

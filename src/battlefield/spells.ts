@@ -368,7 +368,7 @@ export function zap(s: BattleScene, to: Point) {
 }
 
 /** Lightning from the sky, with a side branch. */
-function strike(s: BattleScene, at: Point) {
+export function strike(s: BattleScene, at: Point) {
   let mid: Point = at
   bolt(s, () => {
     const main = zigzag({ x: at.x + Phaser.Math.Between(-50, 50), y: -20 }, at, 9, 34)

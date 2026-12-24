@@ -1,5 +1,5 @@
 import { sfx } from '../../sfx'
-import type { BattleScene } from '../BattleScene'
+import { GROUND, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
 import { loop, ownPace, type Look } from './look'
 
@@ -14,6 +14,27 @@ function live(s: BattleScene, foe: Character) {
   loop(s, foe, 'coreSmall', { x: '-=6', y: '+=7', scale: 1.08, duration: 730 * pace })
   loop(s, foe, 'inside', { y: '-=5', rotation: 0.02, duration: 1100 * pace })
   foe.sway('top', -0.09, 0.09, 640 * pace)
+}
+
+/** A puddle slides in over the grass, and gathers itself into a slime. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  foe.act.setPosition(560, 0).setScale(1.45, 0.2)
+  await s.pause(delay)
+  const trail = s.time.addEvent({
+    delay: 45, loop: true,
+    callback: () => s.burst('drop', { x: foe.center.x + 90, y: GROUND - 8 }, 2, { tint: JELLY, angle: { min: 240, max: 320 }, speed: { min: 60, max: 190 }, gravityY: 700, scale: { start: 0.26, end: 0.08 }, lifespan: 420 }),
+  })
+  await s.tween({ targets: foe.act, x: 0, duration: 420, ease: 'Sine.out' })
+  trail.remove()
+  sfx('boing')
+  await s.tween({ targets: foe.act, y: -30, scaleX: 0.74, scaleY: 1.32, duration: 150, ease: 'Quad.out' })
+  s.tweens.add({ targets: foe.act, y: 0, duration: 80, ease: 'Quad.in' })
+  await s.tween({ targets: foe.act, scaleX: 1.2, scaleY: 0.76, duration: 110, ease: 'Quad.in' })
+  for (const [side, angle] of [[-85, { min: 190, max: 235 }], [85, { min: 305, max: 350 }]] as const) {
+    s.burst('drop', { x: foe.x + side, y: GROUND - 10 }, 6, { tint: JELLY, angle, speed: { min: 90, max: 270 }, gravityY: 700, scale: { start: 0.32, end: 0.08 }, lifespan: 480 })
+  }
+  s.tweens.add({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 420, ease: 'Elastic.out' })
+  await s.pause(300)
 }
 
 /** Slides flat over the grass, and shoots up right in front of the mage. */
@@ -50,6 +71,7 @@ async function split(s: BattleScene, foe: Character, appear: () => Character[]) 
 export const slime: Look = {
   rig: 'slime', scale: 0.28, height: 150, width: 174, middle: 61,
   remains: { texture: 'drop', tint: JELLY },
+  enter,
   live,
   attack: splat,
   become: split,

@@ -1,14 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { version } from '../../package.json'
-import { icons } from '../art/hud'
 import { uri } from '../art/icon'
 import { titleArt } from '../art/title'
-import { CARDS, type CardDef } from '../combat/cards'
 import { chooseHero, getHero, HERO_IDS, HEROES, onHeroChange, type HeroId } from '../heroes'
-import { masteriesToPlay, startingDeck } from '../masteries'
 import { sfx } from '../sfx'
+import { Compendium } from './Compendium'
 import { Masteries } from './Masteries'
-import { CardPanel } from './PileView'
 import { Settings } from './Settings'
 
 export const GOLD = uri(titleArt.buttonGold)
@@ -92,14 +89,4 @@ export function MenuButton({ art, className = '', onClick, children }: { art: st
       <span>{children}</span>
     </button>
   )
-}
-
-/** Every card in the game. */
-function Compendium({ onClose }: { onClose: () => void }) {
-  const deck = startingDeck(masteriesToPlay())
-  const caption = ({ id }: CardDef) => {
-    const copies = deck.filter((other) => other === id).length
-    return copies ? `${copies}× at the start` : 'Win it in a fight'
-  }
-  return <CardPanel title="Deck & Compendium" icon={icons.deck} note={`You start every run with ${deck.length} of them`} cards={Object.values(CARDS)} caption={caption} onClose={onClose} />
 }

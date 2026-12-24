@@ -1,11 +1,11 @@
 import { useState, type CSSProperties } from 'react'
 import { roomArt } from '../art/pictures'
 import { uri } from '../art/icon'
-import { partSvg, type RigArt } from '../art/rig'
+import { partSvg } from '../art/rig'
 import { RIGS } from '../battlefield/textures'
 import { CARDS } from '../combat/cards'
 import type { Hit } from '../combat/combat'
-import { getHero, HEROES } from '../heroes'
+import { getHero, HEROES, type HeroId } from '../heroes'
 import type { Run } from '../run'
 import { byCostAndName } from './PileView'
 import { CardFace } from './Hand'
@@ -41,7 +41,7 @@ export function Ending({ run, onMap, onNewRun, onTitle }: { run: Run; onMap: () 
     <div className={`ending act-${act}`}>
       <img className="backdrop" src={roomArt(picture)} alt="" />
       {act === 1 ? FIREFLIES.map((style, i) => <i key={i} className="firefly" style={style} />) : PETALS.map((style, i) => <i key={i} className="petal" style={style} />)}
-      <Hero rig={RIGS[HEROES[getHero()].victorious]} />
+      <Hero id={getHero()} />
       <main>
         <h1>{title}</h1>
         <p>{story}</p>
@@ -105,14 +105,17 @@ function nameOf(by: Hit['by']) {
 }
 
 /** The drawing from the battlefield, with every part as its own picture, so the wind can move the cape. */
-function Hero({ rig }: { rig: RigArt }) {
+function Hero({ id }: { id: HeroId }) {
+  const rig = RIGS[HEROES[id].victorious]
   const [parts] = useState(() => rig.parts.filter((part) => !part.hidden).map((part) => ({ ...part, src: uri(partSvg(rig, part, 0.8)) })))
   const [x, y] = rig.origin
   return (
     <div className="ending-hero" role="img" aria-label="Your mage, victorious">
-      {parts.map(({ name, box: [left, top, width, height], pivot, src }) => (
-        <img key={name} className={name} src={src} alt="" style={{ left: left - x, top: top - y, width, height, transformOrigin: `${pivot[0] - left}px ${pivot[1] - top}px` }} />
-      ))}
+      <div className={id}>
+        {parts.map(({ name, box: [left, top, width, height], pivot, src }) => (
+          <img key={name} className={name} src={src} alt="" style={{ left: left - x, top: top - y, width, height, transformOrigin: `${pivot[0] - left}px ${pivot[1] - top}px` }} />
+        ))}
+      </div>
     </div>
   )
 }

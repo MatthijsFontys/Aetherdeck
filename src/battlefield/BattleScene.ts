@@ -18,6 +18,10 @@ export const PIXELS = 1.5
 export const GROUND = 484
 /** Where the mage stands after a win: left of the panel with the rewards, so you can still see him. */
 const VICTORY_X = 155
+/** How high the wizard floats after a win. */
+const HOVER = 44
+/** His hat, before he tips it. Turning the forearm half as far keeps his hand on the brim. */
+const HAT_BACK = -0.21
 export type Point = { x: number; y: number }
 type TweenConfig = Phaser.Types.Tweens.TweenBuilderConfig
 
@@ -155,12 +159,14 @@ export class BattleScene extends Phaser.Scene implements Stage {
       bringWinningGirlToLife(this, mage)
       return mage
     }
-    // He stands still. Only the wind moves what is loose.
+    // The wind moves what is loose.
     mage.sway('cape', -0.04, 0.05, 480)
     mage.sway('capeFar', -0.015, 0.03, 560, 120)
     mage.sway('skirt', -0.03, 0.06, 420, 60)
     mage.sway('hair', -0.1, 0.12, 360)
     mage.sway('hatTip', -0.05, 0.07, 500, 90)
+    mage.sway('legL', -0.03, 0.03, 1100)
+    mage.sway('legR', -0.02, 0.05, 1100, 250)
     this.tweens.add({ targets: mage.joints.cape, scaleX: 1.05, scaleY: 0.95, duration: 670, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     this.tweens.add({ targets: mage.joints.orb, scale: 1.07, duration: 900, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     mage.blink()
@@ -447,66 +453,70 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
   /** Each mage has an own way to win, and keeps the last pose until the next fight. */
   celebrate() {
-    return getHero() === 'sorceress' ? this.celebrateWithAHop() : this.celebrateInSilence()
+    return getHero() === 'sorceress' ? this.celebrateWithAHop() : this.celebrateInTheAir()
   }
 
-  /** The wizard steps back, plants his staff once and looks up. He never doubted that he would win. */
-  private async celebrateInSilence() {
+  /** The wizard glides back and taps the ground with his staff. The wind lifts him up, and he tips his hat. */
+  private async celebrateInTheAir() {
     const { hero, victory, aura } = this
-    const { joints, limbs } = victory
-    const half = (hero.x - victory.x) / 2
-    this.tweens.killTweensOf([hero.act, hero.joints.staffArm])
+    const { limbs, shadow } = victory
+    const glide = victory.x - hero.x
+    this.tweens.killTweensOf([hero.act, hero.joints.staffArm, victory.idle, shadow])
     hero.act.setPosition(0, 0).setRotation(0).setScale(1)
     hero.joints.staffArm.setRotation(0)
 
-    // He straightens up and sets the staff upright.
-    hero.pose({ staffArm: -0.27, head: 0.12 }, 170, 'Cubic.out')
-    await this.pause(240)
-
-    // One low glide to the left. Both drawings are swapped halfway, where he is fastest.
+    // He sets the staff upright, and moves to the left in one low glide.
+    hero.pose({ staffArm: { rotation: -0.27, y: -40 } }, 150, 'Cubic.out')
+    await this.pause(120)
     sfx('wind')
-    hero.pose({ cape: { rotation: -0.22, scaleX: 0.9 } }, 120, 'Quad.in')
-    this.tweens.add({ targets: hero.shadow, x: hero.x - half, duration: 120, ease: 'Quad.in' })
-    await this.tween({ targets: hero.act, x: -half, rotation: 0.07, duration: 120, ease: 'Quad.in' })
+    hero.pose({ cape: { rotation: -0.2, scaleX: 0.9 } }, 130, 'Quad.out')
+    this.tweens.add({ targets: hero.shadow, x: victory.x, duration: 300, ease: 'Cubic.inOut' })
+    this.tweens.chain({ targets: hero.act, tweens: [{ rotation: 0.07, duration: 150 }, { rotation: 0, duration: 150 }] })
+    await this.tween({ targets: hero.act, x: glide, duration: 300, ease: 'Cubic.inOut' })
+    await this.pause(60)
+
+    // One tap with the staff opens the circle.
+    hero.pose({ staffArm: { y: 0 }, cape: { rotation: 0.1, scaleX: 1 } }, 65, 'Quad.in')
+    await this.pause(80)
+    sfx('thud')
+    this.cameras.main.shake(90, 0.0016)
     hero.show(false)
     hero.shadow.x = hero.x
     this.showVictory(true)
-    aura.floor.setAlpha(0)
     aura.back.setVisible(false) // only hers: he is stronger without it
-    joints.eyes.setVisible(false)
-    joints.eyesShut.setVisible(true)
-    limbs.head.setRotation(0.14)
-    limbs.staffArm.setY(-44)
-    limbs.cape.setRotation(-0.5).setScale(0.8, 0.95)
-    limbs.capeFar.setScale(0.85, 1)
-    victory.pose({ cape: { rotation: -0.3, scaleX: 0.88 } }, 300, 'Sine.out')
-    victory.act.setPosition(half, 0).setRotation(0.07)
-    victory.shadow.x = victory.x + half
-    this.tweens.add({ targets: victory.shadow, x: victory.x, duration: 210, ease: 'Cubic.out' })
-    await this.tween({ targets: victory.act, x: 0, rotation: 0, duration: 210, ease: 'Cubic.out' })
-    await this.pause(130)
-
-    // One tap with the staff. The magic does the rest.
-    await this.tween({ targets: limbs.staffArm, y: 0, duration: 65, ease: 'Quad.in' })
-    sfx('thud')
-    this.cameras.main.shake(90, 0.0016)
-    this.tweens.add({ targets: aura.floor.setAlpha(1).setScale(0.15, 0.04), scaleX: 1, scaleY: 0.27, duration: 380, ease: 'Cubic.out' })
+    this.tweens.add({ targets: aura.floor.setScale(0.15, 0.04), scaleX: 1, scaleY: 0.27, duration: 380, ease: 'Cubic.out' })
     const wind = this.add.image(victory.x, GROUND, 'ring').setTint(0xf4ffe0).setAlpha(0.7).setScale(0.3, 0.08)
     this.tweens.add({ targets: wind, scaleX: 3.2, scaleY: 0.72, alpha: 0, duration: 650, ease: 'Cubic.out', onComplete: () => wind.destroy() })
     this.dust(victory.x, 9)
     aura.motes.start()
-    victory.pose({ cape: { rotation: 0.24, scaleX: 1.06, scaleY: 1 }, capeFar: { scaleX: 1.05 } }, 190, 'Quad.out')
-    await this.pause(200)
-    victory.pose({ cape: { rotation: 0, scaleX: 1 }, capeFar: { scaleX: 1 } }, 600, 'Sine.inOut')
-    await this.pause(220)
 
-    // Only now he looks up.
-    joints.eyesShut.setVisible(false)
-    joints.eyes.setVisible(true)
-    limbs.eyes.setScale(1, 0.1)
-    victory.pose({ eyes: { scaleY: 1 } }, 100, 'Quad.out')
-    victory.pose({ head: 0 }, 220, 'Cubic.out')
-    await this.pause(600)
+    // The wind lifts him up. His feet leave the ground last.
+    victory.idle.y = 0
+    victory.act.y = 12
+    limbs.legL.setRotation(-0.05).setScale(1, 0.93)
+    limbs.legR.setRotation(-0.1)
+    limbs.armUp.setRotation(-0.9)
+    limbs.forearm.setPosition(-1, 116).setRotation(1.75)
+    limbs.hat.setRotation(HAT_BACK)
+    limbs.brim.setRotation(HAT_BACK)
+    limbs.cape.setRotation(-0.15)
+    victory.pose({ cape: { rotation: 0.24, scaleX: 1.06 }, capeFar: { scaleX: 1.05 } }, 260, 'Quad.out')
+    victory.pose({ legL: { rotation: 0, scaleY: 1 }, legR: 0 }, 420, 'Sine.out')
+    this.tweens.add({ targets: victory.act, y: -HOVER, duration: 520, ease: 'Back.out' })
+    shadow.setDisplaySize(190, 34)
+    const { scaleX, scaleY } = shadow
+    this.tweens.add({ targets: shadow, scaleX: scaleX * 0.66, scaleY: scaleY * 0.66, alpha: 0.6, duration: 420, ease: 'Sine.out' })
+    await this.pause(190)
+
+    // His hand goes to the brim, and hand and hat go down together.
+    victory.pose({ armUp: 0, forearm: { x: 0, y: 0, rotation: HAT_BACK / 2 } }, 230, 'Cubic.out')
+    await this.pause(100)
+    victory.pose({ cape: { rotation: 0, scaleX: 1 }, capeFar: { scaleX: 1 } }, 600, 'Sine.inOut')
+    await this.pause(230)
+    victory.pose({ hat: 0, brim: 0, forearm: 0 }, 150, 'Cubic.out')
+    this.tweens.add({ targets: victory.idle, y: 13, duration: 950, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    this.tweens.add({ targets: shadow, scaleX: scaleX * 0.76, scaleY: scaleY * 0.76, alpha: 0.75, duration: 950, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    await this.pause(550)
   }
 
   /** The sorceress makes one light hop to the left, turns around with a twirl of her staff, and lands with a smile and a wink. */

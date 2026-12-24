@@ -255,6 +255,50 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .pile-cards figcaption { margin-top: 9px; text-align: center; color: #7b6680; }
 .modal-panel .none { margin: 40px 0; text-align: center; font-size: 18px; }
 
+.compendium h3 { margin: 10px 0 6px; font: 22px var(--display); }
+.compendium h3 small { margin-left: 8px; font: 800 14px 'Nunito', sans-serif; color: #7b6680; }
+.tabs { display: flex; gap: 8px; margin-left: 18px; }
+.tabs button { padding: 7px 18px 8px; border-radius: 14px; background: #f3dfbb; border: 3px solid transparent; font: 20px var(--display); color: var(--ink); }
+.tabs button:hover { background: #fbe9c8; }
+.tabs button[aria-selected='true'] { background: #ffe2a0; border-color: #c98947; }
+.tabs small { margin-left: 2px; font-size: 16px; }
+.tab-panel { height: 546px; margin-top: 8px; overflow-y: auto; }
+.tab-panel .pile-cards { max-height: none; overflow: visible; }
+.all-relics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px 8px; margin: 0; padding: 0; list-style: none; }
+.all-relics li { display: flex; align-items: center; gap: 10px; height: 86px; padding: 0 12px 0 6px; border-radius: 14px; background: #f8e6c4; }
+.all-relics img { width: 78px; filter: drop-shadow(0 3px 4px #0004); }
+.all-relics p { margin: 0; font-size: 14px; line-height: 1.25; text-wrap: pretty; }
+.all-relics strong { display: block; margin-bottom: 3px; font: 18px/1 var(--display); }
+.bestiary { display: grid; grid-template-columns: 1fr 392px; gap: 20px; height: 100%; }
+.kinds { display: grid; grid-template-columns: 4fr 1fr; align-content: start; gap: 0 20px; }
+.kinds section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.kinds section:first-child { grid-column: 1 / -1; grid-template-columns: repeat(6, 1fr); }
+.kinds section:last-child { grid-template-columns: 1fr; }
+.kinds h3 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 19px; }
+.kinds button { display: grid; justify-items: center; gap: 2px; padding: 4px 0 6px; border-radius: 12px; background: #f3dfbb; border: 3px solid transparent; font: 12.5px var(--display); white-space: nowrap; color: var(--ink); }
+.kinds button:hover { background: #fbe9c8; }
+.kinds button[aria-pressed='true'] { background: #ffe2a0; border-color: #c98947; }
+.kinds img { height: 56px; max-width: 92px; object-fit: contain; }
+.about { overflow-y: auto; padding: 12px 18px 14px; border-radius: 18px; background: #f8e6c4; font-size: 15px; animation: fade-in 0.2s; }
+.about .picture { display: block; height: 158px; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.about h3 { margin: 6px 0 8px; text-align: center; font-size: 27px; }
+.facts { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.facts span, .later h4 span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.facts img, .later h4 span img { width: 22px; }
+.acts button { padding: 3px 9px; border-radius: 9px; background: #ecd3a6; border: 2px solid transparent; font: 14px var(--display); color: var(--ink); }
+.acts button[aria-pressed='true'] { background: #ffe2a0; border-color: #c98947; }
+.about .rule { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: #fff3dc; line-height: 1.3; text-wrap: pretty; }
+.about ol { counter-reset: turn; display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+.about li { display: flex; align-items: center; gap: 8px; line-height: 1.2; }
+.about li::before { counter-increment: turn; content: 'Turn ' counter(turn); flex: none; width: 50px; font: 15px var(--display); color: #a8642f; }
+.about .every li::before { content: 'Always'; }
+.about .alone li::before { content: 'Alone'; }
+.about li img { width: 26px; height: 26px; object-fit: contain; }
+.later { margin-top: 12px; padding-top: 8px; border-top: 2px solid #e3c793; }
+.later h4 { display: flex; align-items: center; gap: 8px; margin: 0; font: 17px var(--display); }
+.later h4 > img { width: 40px; }
+.later h4 span { margin-left: auto; font: 800 14px 'Nunito', sans-serif; }
+
 .settings { z-index: 95; }
 .settings .modal-panel { width: 520px; }
 .leave-run { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding: 20px 0 8px; border-top: 2px solid #e3c793; }
@@ -435,6 +479,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .ending-hero { position: absolute; left: 232px; top: 636px; transform: scale(0.42); }
 .ending-hero::before { content: ''; position: absolute; left: -330px; top: -50px; width: 680px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, #1a1420b0, #1a142000); }
 .ending-hero img { position: absolute; max-width: none; }
+.ending-hero .wizard { animation: hover 1.1s ease-in-out infinite alternate; }
 .ending-hero .cape { animation: wind 0.95s ease-in-out infinite alternate; }
 .ending-hero .capeFar { animation: wind 1.15s 0.2s ease-in-out infinite alternate; }
 .ending-hero .hair, .ending-hero .skirt { animation: wind 0.8s 0.1s ease-in-out infinite alternate; }
@@ -488,7 +533,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .points { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 9px 0 0; font: 19px var(--display); }
 .points i { width: 15px; height: 15px; border-radius: 3px; rotate: 45deg; background: #ffffff1f; box-shadow: inset 0 0 0 2px #ffffff50; transition: 0.2s; }
 .points i.full { background: linear-gradient(135deg, #fff6cf, #ffc02e); box-shadow: 0 0 9px #ffc93c; }
-.points i:last-of-type { margin-right: 6px; }
+.points .big { width: 21px; height: 21px; margin: 0 9px 0 6px; }
+.points .big.full { background: linear-gradient(90deg, var(--a), var(--b)); box-shadow: 0 0 0 2px #fff6cf, 0 0 14px var(--a); }
 
 .branch { position: absolute; top: 104px; width: 190px; transition: opacity 0.2s; }
 .branch:nth-of-type(1) { left: 32px; }
@@ -601,6 +647,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @keyframes sway { 0%, 34%, 100% { transform: none; } 43%, 70% { transform: rotate(1.6deg); } 80% { transform: rotate(-0.6deg); } 87% { transform: none; } }
 @keyframes hop { 25% { transform: scale(1.03, 0.95); } 55% { transform: translateY(-14px); } 85% { transform: scale(1.02, 0.97); } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(140px); } }
+@keyframes hover { from { transform: translateY(-85px); } to { transform: translateY(-40px); } }
 @keyframes wind { from { transform: rotate(-2.2deg) scaleX(0.98); } to { transform: rotate(2.6deg) scaleX(1.03); } }
 @keyframes petal-fall { 25% { transform: translate(90px, 190px) rotate(160deg); } 50% { transform: translate(130px, 380px) rotate(250deg) scaleY(0.4); } 75% { transform: translate(240px, 570px) rotate(420deg); } 100% { transform: translate(300px, 780px) rotate(560deg) scaleY(0.5); } }
 @keyframes rune { 0%, 55%, 100% { opacity: 0; } 18%, 30% { opacity: 1; } }

@@ -55,12 +55,30 @@ export function float(s: BattleScene, foe: Character, height: number, duration: 
   s.tweens.add({ targets: shadow, scaleX: shadow.scaleX * 0.86, scaleY: shadow.scaleY * 0.86, duration, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
 }
 
+/** A pause in an entrance. If the player leaves the fight it never ends, so the rest does not happen in the next fight. */
+export function rest(s: BattleScene, ms: number) {
+  return new Promise<void>((done) => {
+    const stop = () => timer.remove()
+    const timer = s.time.delayedCall(ms, () => {
+      s.events.off('sleep', stop)
+      done()
+    })
+    s.events.once('sleep', stop)
+  })
+}
+
 /** Comes flying in from the side. */
 export async function flyIn(s: BattleScene, foe: Character, delay: number) {
   foe.act.setPosition(620, -230).setRotation(-0.16)
   await s.pause(delay)
   s.tweens.add({ targets: foe.act, y: 0, duration: 850, ease: 'Sine.inOut' })
   await s.tween({ targets: foe.act, x: 0, rotation: 0, duration: 850, ease: 'Quad.out' })
+}
+
+/** Feet on the ground after a jump: flat for a moment, and then upright. */
+export async function touchDown(s: BattleScene, foe: Character) {
+  await s.tween({ targets: foe.act, y: 0, rotation: 0, scaleX: 1.16, scaleY: 0.8, duration: 60, ease: 'Quad.out' })
+  await s.tween({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 180, ease: 'Back.out' })
 }
 
 /** Something it owns flies in through the air, spins once, and ends exactly where that part belongs on its body. */
