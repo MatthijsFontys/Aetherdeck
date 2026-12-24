@@ -3,7 +3,8 @@ import { version } from '../../package.json'
 import { icons } from '../art/hud'
 import { uri } from '../art/icon'
 import { titleArt } from '../art/title'
-import { CARDS, STARTER_DECK, type CardDef } from '../combat/cards'
+import { CARDS, type CardDef } from '../combat/cards'
+import { masteriesToPlay, startingDeck } from '../masteries'
 import { sfx } from '../sfx'
 import { Masteries } from './Masteries'
 import { CardPanel } from './PileView'
@@ -35,6 +36,9 @@ export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => v
         <MenuButton art={GOLD} className="play" onClick={onPlay}>
           Play
         </MenuButton>
+        <MenuButton art={STONE} onClick={() => show('masteries')}>
+          Masteries
+        </MenuButton>
         <MenuButton art={STONE} onClick={() => show('cards')}>
           Deck & Compendium
         </MenuButton>
@@ -45,12 +49,6 @@ export function Title({ onPlay, onTest }: { onPlay: () => void; onTest?: () => v
       {onTest && (
         <MenuButton art={STONE} className="test" onClick={onTest}>
           Test fight
-        </MenuButton>
-      )}
-      {/* Not for players yet: the masteries do nothing in the game. */}
-      {import.meta.env.DEV && (
-        <MenuButton art={STONE} className="test try-masteries" onClick={() => show('masteries')}>
-          Masteries
         </MenuButton>
       )}
       <small>Version {version}</small>
@@ -72,9 +70,10 @@ export function MenuButton({ art, className = '', onClick, children }: { art: st
 
 /** Every card in the game. */
 function Compendium({ onClose }: { onClose: () => void }) {
+  const deck = startingDeck(masteriesToPlay())
   const caption = ({ id }: CardDef) => {
-    const copies = STARTER_DECK.filter((other) => other === id).length
+    const copies = deck.filter((other) => other === id).length
     return copies ? `${copies}× at the start` : 'Win it in a fight'
   }
-  return <CardPanel title="Deck & Compendium" icon={icons.deck} note={`You start every run with ${STARTER_DECK.length} of them`} cards={Object.values(CARDS)} caption={caption} onClose={onClose} />
+  return <CardPanel title="Deck & Compendium" icon={icons.deck} note={`You start every run with ${deck.length} of them`} cards={Object.values(CARDS)} caption={caption} onClose={onClose} />
 }

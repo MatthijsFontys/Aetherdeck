@@ -3,7 +3,7 @@ import { icons } from '../art/hud'
 import { portrait } from '../art/portrait'
 import type { Combat } from '../combat/combat'
 import type { Run } from '../run'
-import { RelicBar } from './Relics'
+import { MasteryBar, RelicBar } from './Relics'
 
 interface TopBarProps {
   run: Run
@@ -36,6 +36,7 @@ export function TopBar({ run, combat, onMap, onCards, onSettings }: TopBarProps)
           {run.deck.length} cards
         </button>
       )}
+      <MasteryBar masteries={run.masteries} combat={combat} />
       <RelicBar relics={run.relics} combat={combat} />
       <button className="gear" onClick={onSettings} aria-label="Settings">
         <img src={icons.gear} alt="" />

@@ -4,6 +4,7 @@ import { relicArt } from '../art/pictures'
 import { CARDS, STARTER_DECK, type SpellId } from '../combat/cards'
 import { ENCOUNTERS, type Encounter } from '../combat/enemies'
 import { RELICS, type RelicId } from '../combat/relics'
+import { masteriesToPlay, startingDeck } from '../masteries'
 import { sfx } from '../sfx'
 import { CardFace } from './Hand'
 
@@ -22,9 +23,9 @@ function lastTestFight(): TestFight {
   try {
     const { deck, relics = [], encounter } = JSON.parse(localStorage.getItem(STORE)!)
     const cards = (deck as SpellId[]).filter((id) => id in CARDS)
-    return { deck: cards.length ? cards : STARTER_DECK, relics: (relics as RelicId[]).filter((id) => id in RELICS), encounter: ENCOUNTERS.find((e) => e.id === encounter) ?? ENCOUNTERS[0] }
+    return { deck: cards.length ? cards : startingDeck(masteriesToPlay()), relics: (relics as RelicId[]).filter((id) => id in RELICS), encounter: ENCOUNTERS.find((e) => e.id === encounter) ?? ENCOUNTERS[0] }
   } catch {
-    return { deck: STARTER_DECK, relics: [], encounter: ENCOUNTERS[0] }
+    return { deck: startingDeck(masteriesToPlay()), relics: [], encounter: ENCOUNTERS[0] }
   }
 }
 
@@ -36,6 +37,7 @@ interface TestSetupProps {
 /** Build any deck and choose who to fight. */
 export function TestSetup({ onFight, onClose }: TestSetupProps) {
   const [{ deck, relics, encounter }, setFight] = useState(lastTestFight)
+  const masteries = masteriesToPlay()
 
   const change = (next: Partial<TestFight>) => {
     sfx('draw')
@@ -53,7 +55,11 @@ export function TestSetup({ onFight, onClose }: TestSetupProps) {
       <div className="modal-panel">
         <header>
           <h2>Test fight</h2>
-          <p>Click a card to add it. Right-click to take one out.</p>
+          <p>
+            Click a card to add it. Right-click to take one out.
+            <br />
+            {masteries.length ? `With your masteries: ${masteries.join(', ')}.` : 'You have no masteries now. Choose them on the title screen.'}
+          </p>
           <button className="close" onClick={onClose} aria-label="Close">
             ×
           </button>
@@ -96,7 +102,7 @@ export function TestSetup({ onFight, onClose }: TestSetupProps) {
               ))}
           </ul>
           <div className="presets">
-            <button onClick={() => change({ deck: STARTER_DECK })}>Starting deck</button>
+            <button onClick={() => change({ deck: startingDeck(masteries) })}>Starting deck</button>
             <button onClick={() => change({ deck: [] })}>Empty</button>
           </div>
           <h3>Relics</h3>

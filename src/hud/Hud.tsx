@@ -8,7 +8,7 @@ import { sfx } from '../sfx'
 import { Hand } from './Hand'
 import { MapPeek } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
-import { RelicBar } from './Relics'
+import { MasteryBar, RelicBar } from './Relics'
 import { Reward } from './Reward'
 import { Settings } from './Settings'
 import { TopBar } from './TopBar'
@@ -69,6 +69,7 @@ export function Hud(props: HudProps) {
       ) : (
         <header className="topbar test">
           <span>Test fight</span>
+          <MasteryBar masteries={combat.masteries} combat={combat} />
           <RelicBar relics={combat.relics} combat={combat} />
           <button disabled={!combat.idle} onClick={onSetup}>
             Change deck or enemy
@@ -79,6 +80,7 @@ export function Hud(props: HudProps) {
       {phase !== 'intro' && (
         <Vitals
           unit={combat.hero}
+          keepsBlock={combat.has('Unbreakable')}
           style={HERO_SPOT}
           side="hero"
           statuses={
@@ -123,7 +125,7 @@ export function Hud(props: HudProps) {
   )
 }
 
-function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
+function Vitals({ unit, style, side, keepsBlock, statuses, children }: { unit: Unit; style: CSSProperties; side: 'hero' | 'enemy'; keepsBlock?: boolean; statuses?: ReactNode; children?: ReactNode }) {
   // Starts at the edge of the heart, so the last few health points stay visible.
   const width = unit.hp > 0 ? `calc(9px + (100% - 11px) * ${unit.hp / unit.maxHp})` : '0%'
   return (
@@ -144,7 +146,7 @@ function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: 
           </span>
         </div>
         {unit.block > 0 && (
-          <div key={unit.block} className="block" data-tip="Block: absorbs damage until this side's next turn">
+          <div key={unit.block} className="block" data-tip={keepsBlock ? 'Block: absorbs damage. You keep it between turns' : "Block: absorbs damage until this side's next turn"}>
             <img src={icons.shield} alt="Block" />
             <span>{unit.block}</span>
           </div>

@@ -3,7 +3,7 @@ import { icons } from '../art/hud'
 import { relicArt, roomArt } from '../art/pictures'
 import { CARDS, type SpellId } from '../combat/cards'
 import { RELICS } from '../combat/relics'
-import type { Run, Ware } from '../run'
+import { PRICES, type Run, type Ware } from '../run'
 import { sfx } from '../sfx'
 import { CardSwap } from './CardSwap'
 import { CardFace } from './Hand'
@@ -50,7 +50,7 @@ export function Shop({ run, onMap }: { run: Run; onMap: () => void }) {
       </p>
       <div className="wares">
         {cards.map((ware) => (
-          <Offer key={ware.id} ware={ware} name={CARDS[ware.id].name} coins={run.coins} onClick={() => {
+          <Offer key={ware.id} ware={ware} fullPrice={PRICES[ware.id]} name={CARDS[ware.id].name} coins={run.coins} onClick={() => {
             if (!canPay(ware)) return
             sfx('draw')
             setPicked(ware.id)
@@ -86,7 +86,8 @@ export function Shop({ run, onMap }: { run: Run; onMap: () => void }) {
   )
 }
 
-function Offer({ ware, name, tip, coins, onClick, children }: { ware: Ware<unknown>; name: string; tip?: string; coins: number; onClick: () => void; children: ReactNode }) {
+/** `fullPrice` is what it costs without a Collector. */
+function Offer({ ware, fullPrice = ware.price, name, tip, coins, onClick, children }: { ware: Ware<unknown>; fullPrice?: number; name: string; tip?: string; coins: number; onClick: () => void; children: ReactNode }) {
   const [refused, setRefused] = useState(0)
   const tooDear = ware.price > coins
   if (ware.sold) return <span className="sold">Sold</span>
@@ -104,6 +105,7 @@ function Offer({ ware, name, tip, coins, onClick, children }: { ware: Ware<unkno
       {children}
       <span className="price">
         <img src={icons.coin} alt="" />
+        {fullPrice > ware.price && <s>{fullPrice}</s>}
         {ware.price}
       </span>
     </button>

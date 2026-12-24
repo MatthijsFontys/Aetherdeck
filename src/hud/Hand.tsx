@@ -74,6 +74,7 @@ export function Hand({ combat }: { combat: Combat }) {
     <div className="hand" ref={layer}>
       {combat.cards.map((card) => {
         const { style, zone } = place(card)
+        const inHand = zone === 'hand' || zone === 'drag'
         const playable = combat.canPlay(card)
         const armed = zone === 'drag' && playable && drag!.y < PLAY_LINE
         return (
@@ -106,7 +107,7 @@ export function Hand({ combat }: { combat: Combat }) {
             onPointerCancel={() => setDrag(null)}
           >
             {zone === 'to-deck' && <img className="back" src={cardBack} alt="" />}
-            <CardFace def={card.def} cost={combat.costOf(card)} now={zone === 'hand' || zone === 'drag' ? combat.damageNow(card) : null} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
+            <CardFace def={card.def} cost={combat.costOf(card)} now={inHand ? combat.damageNow(card) : null} text={inHand ? combat.textNow(card) : undefined} className={`${playable ? 'playable' : 'dim'} ${armed ? 'armed' : ''} ${refused === card.uid ? 'refused' : ''}`} />
           </div>
         )
       })}
@@ -124,10 +125,13 @@ interface CardFaceProps {
   now?: number | null
   /** What it costs now, if that is not the normal cost. */
   cost?: number
+  /** Its text with the numbers of this moment. The ones that changed are green. */
+  text?: string
 }
 
-export function CardFace({ def: look, className = '', fallbackArt, now = null, cost = look.cost }: CardFaceProps) {
+export function CardFace({ def: look, className = '', fallbackArt, now = null, cost = look.cost, text = look.text }: CardFaceProps) {
   const frame = cardFrames[look.school]
+  const printed = look.text.split(/[{}]/)
   return (
     <div className={`card ${look.school} ${className}`}>
       <img className="frame" src={frame.back} alt="" draggable={false} />
@@ -135,7 +139,7 @@ export function CardFace({ def: look, className = '', fallbackArt, now = null, c
       <img className="frame" src={frame.front} alt="" draggable={false} />
       <CardName name={look.name} />
       <div className={`cost ${cost < look.cost ? 'cheaper' : cost > look.cost ? 'dearer' : ''}`}>{cost}</div>
-      <p className={look.text.length > 64 ? 'long' : ''}>{look.text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</p>
+      <p className={look.text.length > 64 ? 'long' : ''}>{text.split(/[{}]/).map((part, i) => (i % 2 ? <b key={i} className={part === printed[i] ? '' : 'better'}>{part}</b> : part))}</p>
       {now !== null && (
         <span className="now" aria-label={`${now} damage now`}>
           {now}
