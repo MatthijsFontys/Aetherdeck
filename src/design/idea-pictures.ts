@@ -1,33 +1,19 @@
 import { still } from '../art/enemy-pictures'
-import { magpieArt } from '../art/magpie'
-import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomPurpleArt } from '../art/mushroom'
-import { slimeArt } from '../art/slime'
-import { butterflyArt, caterpillarArt } from '../art/caterpillar'
 import { oakArt } from '../art/oak'
 import { knightArt } from '../art/knight'
 import { otterArt } from '../art/otter'
-import { squirrelArt } from '../art/squirrel'
 import { falconArt } from '../art/falcon'
-import { chinchillaArt } from '../art/chinchilla'
 import { skunkArt } from '../art/skunk'
 import type { RigArt } from '../art/rig'
 
 /** Enemies that are drawn, but not in the game yet. The scale is the one they need on the stage. */
 const DRAWN = {
-  slime: { art: slimeArt, scale: 0.28 },
-  mole: { art: moleArt, scale: 0.262 },
-  moleMound: { art: moleMoundArt, scale: 0.262 },
-  magpie: { art: magpieArt, scale: 0.25 },
   mushroomPurple: { art: mushroomPurpleArt, scale: 0.26 },
-  caterpillar: { art: caterpillarArt, scale: 0.225 },
-  butterfly: { art: butterflyArt, scale: 0.23 },
   oak: { art: oakArt, scale: 0.285 },
   knight: { art: knightArt, scale: 0.28 },
   otter: { art: otterArt, scale: 0.247 },
-  squirrel: { art: squirrelArt, scale: 0.24 },
   falcon: { art: falconArt, scale: 0.232 },
-  chinchilla: { art: chinchillaArt, scale: 0.226 },
   skunk: { art: skunkArt, scale: 0.237 },
 } satisfies Record<string, { art: RigArt; scale: number }>
 

@@ -67,7 +67,7 @@ export function MapScreen({ run, onEnter }: { run: Run; /** You walked to the ne
       <TopBar run={run} onCards={() => show('cards')} onSettings={() => show('settings')} />
       {reward && (
         <div className="end-screen">
-          <Reward run={run} summary="You still have to choose your reward." onMap={() => setReward(false)} />
+          <Reward run={run} title="Welcome back!" summary="You still have to choose your reward." onMap={() => setReward(false)} />
         </div>
       )}
       {open === 'cards' && <DeckView deck={run.deck} onClose={() => setOpen(null)} />}

@@ -1,12 +1,18 @@
 import { axolotl } from './axolotl'
 import { bumblebee } from './bumblebee'
+import { butterfly, caterpillar } from './caterpillar'
+import { chinchilla } from './chinchilla'
 import { daisy, rose } from './flowers'
 import { frogBass, frogSoprano, frogTenor } from './frogs'
 import { golem } from './golem'
 import { jellyfish, queenJelly, smallJelly } from './jellyfish'
 import type { Look } from './look'
+import { magpie } from './magpie'
+import { mole } from './mole'
 import { mushrooms } from './mushroom'
+import { slime, smallSlime } from './slime'
 import { snail } from './snail'
+import { squirrel } from './squirrel'
 import { stag } from './stag'
 
 /** Every enemy, by the name that combat/enemies.ts uses. */
@@ -27,6 +33,14 @@ export const LOOKS = {
   axolotl,
   daisy,
   rose,
+  slime,
+  smallSlime,
+  chinchilla,
+  squirrel,
+  caterpillar,
+  butterfly,
+  mole,
+  magpie,
 } satisfies Record<string, Look>
 
 export type LookName = keyof typeof LOOKS

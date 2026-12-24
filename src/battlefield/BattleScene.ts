@@ -163,6 +163,17 @@ export class BattleScene extends Phaser.Scene implements Stage {
     await this.land(foe, Phaser.Math.Between(0, 160))
   }
 
+  async become(enemyId: string, next: Enemy[]) {
+    const { character, look } = this.foes.get(enemyId)!
+    const appear = () => {
+      this.setBurning(enemyId, false)
+      character.show(false)
+      this.foes.delete(enemyId)
+      return next.map((enemy) => this.enter(enemy))
+    }
+    await look.become!(this, character, appear)
+  }
+
   cast(spell: SpellId, targetIds: string[], damage: number) {
     return SPELLS[spell](this, targetIds.map((id) => this.foe(id)), damage)
   }
@@ -206,7 +217,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     const { character, look } = this.foes.get(enemyId)!
     // In a combo, the next jab starts while the foe is still flying back.
     this.tweens.killTweensOf(character.act)
-    await look.attack(this, character, blow)
+    await look.attack!(this, character, blow)
   }
 
   async guard(enemyId: string) {
@@ -239,6 +250,11 @@ export class BattleScene extends Phaser.Scene implements Stage {
   async tend(enemyId: string, friendIds: string[]) {
     const { character, look } = this.foes.get(enemyId)!
     await look.tend?.(this, character, friendIds.map((id) => this.foe(id)))
+  }
+
+  async special(enemyId: string) {
+    const { character, look } = this.foes.get(enemyId)!
+    await look.special!(this, character)
   }
 
   hurt(unitId: string, { dealt, blocked, by }: Hit) {

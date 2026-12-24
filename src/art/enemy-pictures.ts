@@ -1,15 +1,21 @@
 import type { LookName } from '../battlefield/foes'
 import { axolotlArt } from './axolotl'
 import { bumblebeeArt } from './bumblebee'
+import { butterflyArt, caterpillarArt } from './caterpillar'
+import { chinchillaArt } from './chinchilla'
 import { daisyArt, roseArt } from './flowers'
 import { frogBassArt, frogSopranoArt, frogTenorArt } from './frogs'
 import { golemArt } from './golem'
 import { uri } from './icon'
 import { jellyfishArt } from './jellyfish'
+import { magpieArt } from './magpie'
+import { moleArt } from './mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
+import { slimeArt } from './slime'
 import { snailArt } from './snail'
+import { squirrelArt } from './squirrel'
 import { stagArt } from './stag'
 
 /** A still picture of a character, for menus. `view` is the part of the drawing to show: x, y, width, height. */
@@ -17,6 +23,7 @@ export const still = (art: RigArt, view: [number, number, number, number]) =>
   uri(svg(view.join(' '), 240, (240 * view[3]) / view[2], art.defs, art.parts.filter((part) => !part.hidden).map((part) => part.svg).join('')))
 
 const jelly = still(jellyfishArt, [0, 0, 960, 992])
+const slime = still(slimeArt, [-40, -70, 760, 600])
 
 export const enemyPictures: Record<LookName, string> = {
   jellyfish: jelly,
@@ -34,5 +41,13 @@ export const enemyPictures: Record<LookName, string> = {
   axolotl: still(axolotlArt, [-30, -10, 800, 600]),
   daisy: still(daisyArt, [-40, -20, 560, 610]),
   rose: still(roseArt, [-120, -30, 600, 650]),
+  slime,
+  smallSlime: slime,
+  chinchilla: still(chinchillaArt, [-20, -20, 780, 680]),
+  squirrel: still(squirrelArt, [-20, -20, 680, 640]),
+  caterpillar: still(caterpillarArt, [0, -60, 780, 530]),
+  butterfly: still(butterflyArt, [-30, -70, 960, 880]),
+  mole: still(moleArt, [-70, 0, 760, 630]),
+  magpie: still(magpieArt, [30, 10, 830, 690]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

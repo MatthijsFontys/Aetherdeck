@@ -2,12 +2,20 @@ import type { LookName } from '../battlefield/foes'
 import type { School } from './cards'
 
 export type Intent =
-  /** `choir` is the damage while one, two or three of them are left. */
-  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[] }
+  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. `steals` is a number of coins. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean; steals?: number }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
   /** Heals itself and everyone who fights with it. */
   | { kind: 'heal'; amount: number }
+  | { kind: 'bathe' }
+  | { kind: 'eat' }
+  /** Goes underground, until its next attack. */
+  | { kind: 'dig' }
+  /** Leaves the fight, with everything it stole. */
+  | { kind: 'flee' }
+  /** Finds acorns to throw later. */
+  | { kind: 'gather'; acorns: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
 
 export interface EnemyDef {
@@ -23,6 +31,14 @@ export interface EnemyDef {
   pattern: Intent[]
   /** What it does instead when it is the last one left. */
   alone?: Intent[]
+  /** Dusty again after every turn, from its first dust bath on. The first card that hits it then only blows away the dust. */
+  dusty?: boolean
+  /** What it has when the fight starts. */
+  acorns?: number
+  /** At half health it splits into two of these. */
+  splits?: EnemyDef
+  /** Turns into this after its last step. */
+  becomes?: EnemyDef
   /** Leaves when the others are beaten. */
   isHelper?: boolean
   /** Its special rule, for when you point at it. */
@@ -40,6 +56,9 @@ export const STAG_COLORS: School[] = ['fire', 'storm', 'ward', 'arcane']
 /** What is left of the damage when it has the same colour. */
 export const WEAK = 0.25
 
+/** A squirrel drops an acorn when one hit does this much damage. */
+export const DROPS_AT = 10
+
 /** The colour an enemy has now, or `later` turns from now. */
 export const colorOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): School | undefined => def.colors?.[(step + later) % def.colors.length]
 
@@ -50,6 +69,25 @@ const smallJelly: EnemyDef = {
   coins: 0,
   pattern: [{ kind: 'attack', damage: 4, hits: 1 }],
   isHelper: true,
+}
+
+const butterfly: EnemyDef = {
+  look: 'butterfly',
+  name: 'Butterfly',
+  hp: 45,
+  coins: 25,
+  pattern: [{ kind: 'attack', damage: 5, hits: 3 }],
+}
+
+const smallSlime: EnemyDef = {
+  look: 'smallSlime',
+  name: 'Small Slime',
+  hp: 22, // but they share what the big one has left
+  coins: 13,
+  pattern: [
+    { kind: 'attack', damage: 5, hits: 1 },
+    { kind: 'attack', damage: 3, hits: 1, block: 4 },
+  ],
 }
 
 const frog = (look: LookName, name: string): EnemyDef => ({
@@ -159,6 +197,69 @@ export const ENEMIES = {
     pattern: [{ kind: 'heal', amount: 8 }],
     alone: [{ kind: 'attack', damage: 6, hits: 1 }],
   },
+  slime: {
+    look: 'slime',
+    name: 'Meadow Slime',
+    hp: 44,
+    coins: 26,
+    splits: smallSlime,
+    rule: 'At half health it splits into two small slimes, who share the health, block and Burn it has left.',
+    pattern: [
+      { kind: 'attack', damage: 9, hits: 1 },
+      { kind: 'guard', block: 10 },
+    ],
+  },
+  chinchilla: {
+    look: 'chinchilla',
+    name: 'Dusty Chinchilla',
+    hp: 42,
+    coins: 25,
+    dusty: true,
+    rule: 'After its dust bath, the first card that hits it each turn only blows away the dust.',
+    pattern: [
+      { kind: 'bathe' },
+      { kind: 'attack', damage: 7, hits: 2 },
+      { kind: 'attack', damage: 12, hits: 1 },
+    ],
+  },
+  squirrel: {
+    look: 'squirrel',
+    name: 'Acorn Squirrel',
+    hp: 46,
+    coins: 25,
+    acorns: 2,
+    rule: `Collects 4 acorns, and then throws them all. Every hit of ${DROPS_AT} damage or more makes it drop one.`,
+    pattern: [
+      { kind: 'gather', acorns: 2 },
+      { kind: 'attack', damage: 6, hits: 0, throws: true },
+      { kind: 'gather', acorns: 2 },
+    ],
+  },
+  caterpillar: {
+    look: 'caterpillar',
+    name: 'Hungry Caterpillar',
+    hp: 74,
+    coins: 25,
+    becomes: butterfly,
+    rule: 'After three meals it becomes a butterfly, with new health and three hits every turn. Its Burn stays.',
+    pattern: [{ kind: 'eat' }, { kind: 'eat' }, { kind: 'eat' }],
+  },
+  mole: {
+    look: 'mole',
+    name: 'Mole',
+    hp: 46,
+    coins: 25,
+    rule: 'Hides underground every other turn. Your cards and relics cannot hit it there, so you can only play cards that help yourself. Burn still works.',
+    pattern: [{ kind: 'attack', damage: 12, hits: 1 }, { kind: 'dig' }],
+  },
+  magpie: {
+    look: 'magpie',
+    name: 'Greedy Magpie',
+    hp: 58,
+    coins: 20,
+    rule: 'Steals your coins, and flies away with them on its third turn. Beat it before that to get them back, and some of its own.',
+    pattern: [{ kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'attack', damage: 7, hits: 1, steals: 5 }, { kind: 'flee' }],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -197,10 +298,10 @@ export const ENEMIES = {
   },
 } satisfies Record<string, EnemyDef>
 
-/** Who you meet in one fight. */
-/** The same enemy on the second map. */
-export const tougher = (def: EnemyDef): EnemyDef => ({ ...def, hp: Math.round(def.hp * 1.3), power: 1.25 })
+/** The same enemy on the second map, and also what comes out of it. */
+export const tougher = (def: EnemyDef): EnemyDef => ({ ...def, hp: Math.round(def.hp * 1.3), power: 1.25, splits: def.splits && tougher(def.splits), becomes: def.becomes && tougher(def.becomes) })
 
+/** Who you meet in one fight. */
 export interface Encounter {
   id: string
   /** The kind of stop on the map where you can meet them. */
@@ -219,6 +320,12 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'frogs', stop: 'battle', name: 'Frog Choir', enemies: [ENEMIES.frogBass, ENEMIES.frogTenor, ENEMIES.frogSoprano], places: [700, 885, 1070] },
   { id: 'axolotl', stop: 'battle', name: 'Axolotl', enemies: [ENEMIES.axolotl], places: [890] },
   { id: 'flowers', stop: 'battle', name: 'Daisy and Rose', enemies: [ENEMIES.rose, ENEMIES.daisy], places: [780, 985] },
+  { id: 'slime', stop: 'battle', name: 'Meadow Slime', enemies: [ENEMIES.slime], places: [890, 790, 990] },
+  { id: 'chinchilla', stop: 'battle', name: 'Dusty Chinchilla', enemies: [ENEMIES.chinchilla], places: [890] },
+  { id: 'squirrel', stop: 'battle', name: 'Acorn Squirrel', enemies: [ENEMIES.squirrel], places: [890] },
+  { id: 'caterpillar', stop: 'battle', name: 'Hungry Caterpillar', enemies: [ENEMIES.caterpillar], places: [890] },
+  { id: 'mole', stop: 'battle', name: 'Mole', enemies: [ENEMIES.mole], places: [890] },
+  { id: 'magpie', stop: 'battle', name: 'Greedy Magpie', enemies: [ENEMIES.magpie], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

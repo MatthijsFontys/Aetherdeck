@@ -21,7 +21,7 @@ export const PRICES: Partial<Record<SpellId | RelicId, number>> = {
 const STORE = 'run'
 /** Everything about a run that has to survive a refresh. */
 const SAVED = [
-  'act', 'map', 'trail', 'busy', 'encounter', 'met', 'coins', 'earned', 'deck', 'masteries', 'collected', 'relics', 'reward', 'offer', 'relicOffer',
+  'act', 'map', 'trail', 'busy', 'encounter', 'met', 'coins', 'earned', 'stolen', 'deck', 'masteries', 'collected', 'relics', 'reward', 'offer', 'relicOffer',
   'opened', 'shop', 'deals', 'taken', 'bossHealth', 'wound', 'lostHealth',
 ] as const
 
@@ -48,13 +48,15 @@ export class Run {
   coins = 0
   /** All coins you got in this run, also the ones you spent. */
   earned = 0
+  /** Taken in the fight you are in. When that fight starts again, you have it back. */
+  private stolen = 0
   /** Always the same number of cards: a new card replaces an old one. */
   deck: SpellId[] = []
   /** Chosen on the title screen. They stay the same for the whole run. */
   masteries: MasteryName[] = []
   /** Fights with an extra card from a Collector. */
   private collected = 0
-  /** Coins for the last fight you won. */
+  /** Coins for the last fight you won, with what was stolen from you. Nothing for an enemy that flew away. */
   reward = 0
   /** Cards to choose from after a won fight. */
   offer: SpellId[] = []
@@ -96,13 +98,20 @@ export class Run {
   private endFight(won: boolean) {
     this.over = !won || this.isBoss
     if (won) {
-      this.reward = this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
+      this.reward = this.combat.enemies.reduce((sum, { def, stolen, fled }) => sum + (fled ? 0 : def.coins + stolen), 0)
       this.earn(this.reward)
       this.wound = 0
+      this.stolen = 0
       this.busy = false
       if (!this.isBoss) this.offer = this.collect(rollOffer())
       if (this.here.kind === 'elite') this.relicOffer = this.rollBigRelics()
     }
+    this.changed()
+  }
+
+  private loseCoins(coins: number) {
+    this.earn(-coins)
+    this.stolen += coins
     this.changed()
   }
 
@@ -144,6 +153,7 @@ export class Run {
     this.enter(1)
     this.coins = 0
     this.earned = 0
+    this.stolen = 0
     this.masteries = masteriesToPlay()
     this.collected = 0
     this.deck = startingDeck(this.masteries)
@@ -331,12 +341,15 @@ export class Run {
 
   /** Also after a refresh in the middle of it: then the same fight starts again. */
   startFight() {
+    this.earn(this.stolen)
+    this.stolen = 0
     const encounter = ENCOUNTERS.find(({ id }) => id === this.encounter)!
     const enemies = encounter.enemies.map((enemy) => {
       if (this.isBoss) return { ...enemy, hp: enemy.hp + this.bossHealth }
       return this.act === 2 ? tougher(enemy) : enemy
     })
-    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries, onEnd: (won) => this.endFight(won) })
+    const options = { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries, coins: this.coins }
+    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { ...options, onEnd: (won) => this.endFight(won), onStolen: (coins) => this.loseCoins(coins) })
   }
 }
 

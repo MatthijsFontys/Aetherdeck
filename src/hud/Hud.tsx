@@ -165,7 +165,7 @@ function Vitals({ unit, burnDamage = unit.burn, keepsBlock, style, side, statuse
 /** Point at an enemy to read its special rule, and click one in a group to choose who your cards hit. */
 function Aim({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   const { width, height } = LOOKS[enemy.def.look]
-  const canChoose = combat.livingEnemies().length > 1
+  const canChoose = combat.reachable().length > 1 && !enemy.under
   useEffect(() => () => combat.hoverOver(null), [combat]) // beaten while the mouse was still on it
   const place = { className: `aim ${height > 200 ? 'tall' : ''}`, 'data-tip': enemy.def.rule, style: { left: enemy.x, top: GROUND - height, width, height } }
   if (!canChoose) return <div {...place} />
@@ -197,13 +197,18 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
   if (!combat.settled) return null
   const won = combat.phase === 'won'
   const turns = `${combat.turn} ${combat.turn === 1 ? 'turn' : 'turns'}`
+  const { escaped } = combat
+  const title = !won ? 'Defeated' : escaped ? 'It got away!' : 'Victory!'
+  const stolen = combat.enemies.reduce((sum, enemy) => sum + enemy.stolen, 0)
+  const flight = `The ${combat.foe} flew away ${stolen ? `with ${stolen} of your coins` : 'without any of your coins'}`
+  const back = stolen ? ` You got the ${stolen} stolen coins back.` : ''
   if (!run) {
     return (
       <div className="end-screen">
         <div className="panel">
-          <h1>{won ? 'Victory!' : 'Defeated'}</h1>
+          <h1>{title}</h1>
           <p>
-            {won ? `Won in ${turns}` : `Lost in turn ${combat.turn}`}, with {combat.hero.hp} health left.
+            {escaped ? `${flight}. You have` : `${won ? `Won in ${turns}` : `Lost in turn ${combat.turn}`}, with`} {combat.hero.hp} health left.{won && !escaped && back}
           </p>
           <button onClick={onAgain}>Fight again</button>
           <button className="quiet" onClick={onSetup}>
@@ -215,14 +220,14 @@ function EndScreen({ combat, run, onMap, onAgain, onTitle, onSetup }: HudProps) 
   }
   const cleared = won && run.isBoss
   const foe = run.isBoss ? combat.foe : `the ${combat.foe}`
-  const summary = won ? `You defeated ${foe} in ${turns}.` : `You were beaten by ${foe} in Act ${run.act === 1 ? 'I' : 'II'}, at stop ${run.here.row} of ${run.length}.`
+  const summary = escaped ? `${flight}.` : won ? `You defeated ${foe} in ${turns}.${back}` : `You were beaten by ${foe} in Act ${run.act === 1 ? 'I' : 'II'}, at stop ${run.here.row} of ${run.length}.`
   return (
     <div className="end-screen">
       {won && !cleared ? (
-        <Reward run={run} summary={summary} onMap={onMap} />
+        <Reward run={run} title={title} summary={summary} onMap={onMap} />
       ) : (
         <div className="panel">
-          <h1>{cleared ? 'Meadow cleared!' : 'Defeated'}</h1>
+          <h1>{cleared ? 'Meadow cleared!' : title}</h1>
           <p>{summary}</p>
           <button onClick={onAgain}>New run</button>
           <button className="quiet" onClick={onTitle}>
