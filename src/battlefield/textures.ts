@@ -7,6 +7,7 @@ import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from '../art/mushroo
 import { queenArt } from '../art/queen'
 import { partSvg, type RigArt } from '../art/rig'
 import { scenery } from '../art/scenery'
+import { stagArt } from '../art/stag'
 import { titleArt } from '../art/title'
 import titleBackground from '../images/title.webp'
 
@@ -19,6 +20,7 @@ export const RIGS: Record<string, RigArt> = {
   mushroomGold: mushroomGoldArt,
   golem: golemArt,
   queen: queenArt,
+  stag: stagArt,
 }
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */

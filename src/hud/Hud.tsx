@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
-import { enemyPictures } from '../art/enemy-pictures'
 import { icons } from '../art/hud'
 import { LOOKS } from '../battlefield/foes'
 import type { Combat, Enemy, Unit } from '../combat/combat'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
+import { ColorBadge, IntentBadge } from './EnemyInfo'
 import { Hand } from './Hand'
 import { MapPeek } from './MapScreen'
 import { PileView, type PileKind } from './PileView'
@@ -16,7 +16,7 @@ import { TopBar } from './TopBar'
 /** Where the bars float, in stage units. High enough to fit the status icons above the character. */
 const HERO_SPOT = { left: 385, top: 140 }
 const GROUND = 484
-const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - 42 })
+const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - (def.colors ? 68 : 42) })
 
 interface HudProps {
   combat: Combat
@@ -89,11 +89,11 @@ export function Hud(props: HudProps) {
           }
         />
       )}
-      {phase !== 'intro' && living.length > 1 && living.map((enemy) => <Aim key={enemy.id} combat={combat} enemy={enemy} />)}
+      {phase !== 'intro' && living.map((enemy) => (living.length > 1 || enemy.def.rule) && <Aim key={enemy.id} combat={combat} enemy={enemy} />)}
       {phase !== 'intro' &&
         combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
-            <Vitals key={enemy.id} unit={enemy} style={enemySpot(enemy)} side="enemy">
+            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.weakened(enemy, enemy.burn, 'burn')} style={enemySpot(enemy)} side="enemy" statuses={<ColorBadge enemy={enemy} />}>
               <IntentBadge combat={combat} enemy={enemy} />
             </Vitals>
           ) : null,
@@ -123,7 +123,7 @@ export function Hud(props: HudProps) {
   )
 }
 
-function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
+function Vitals({ unit, burnDamage = unit.burn, style, side, statuses, children }: { unit: Unit; burnDamage?: number; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
   // Starts at the edge of the heart, so the last few health points stay visible.
   const width = unit.hp > 0 ? `calc(9px + (100% - 11px) * ${unit.hp / unit.maxHp})` : '0%'
   return (
@@ -151,7 +151,7 @@ function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: 
         )}
       </div>
       <div className="statuses">
-        {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: takes ${unit.burn} damage at the start of its turn, then drops by 1`} />}
+        {unit.burn > 0 && <Status icon={icons.burn} amount={unit.burn} tip={`Burn: takes ${burnDamage} damage at the start of its turn, then drops by 1`} />}
         {unit.strength > 0 && <Status icon={icons.strength} amount={unit.strength} tip={`Strength: every hit deals ${unit.strength} more damage`} />}
         {statuses}
       </div>
@@ -159,14 +159,16 @@ function Vitals({ unit, style, side, statuses, children }: { unit: Unit; style: 
   )
 }
 
-/** Click an enemy in a group to choose who your cards hit. */
+/** Point at an enemy to read its special rule, and click one in a group to choose who your cards hit. */
 function Aim({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   const { width, height } = LOOKS[enemy.def.look]
+  const canChoose = combat.livingEnemies().length > 1
   useEffect(() => () => combat.hoverOver(null), [combat]) // beaten while the mouse was still on it
+  const place = { className: `aim ${height > 200 ? 'tall' : ''}`, 'data-tip': enemy.def.rule, style: { left: enemy.x, top: GROUND - height, width, height } }
+  if (!canChoose) return <div {...place} />
   return (
     <button
-      className="aim"
-      style={{ left: enemy.x, top: GROUND - height, width, height }}
+      {...place}
       aria-label={`Aim at ${enemy.name}`}
       aria-pressed={combat.target === enemy}
       onPointerEnter={() => combat.hoverOver(enemy)}
@@ -184,41 +186,6 @@ function Status({ icon, amount, tip }: { icon: string; amount: number; tip: stri
     <div className="status" key={amount} data-tip={tip}>
       <img src={icon} alt="" />
       <span>{amount}</span>
-    </div>
-  )
-}
-
-function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
-  const intent = combat.intentOf(enemy)
-  if (intent.kind === 'attack') {
-    const amount = intent.hits > 1 ? `${intent.damage}×${intent.hits}` : `${intent.damage}`
-    return (
-      <div className="intent" data-tip={`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}`}>
-        <img src={icons.sword} alt="Attack" />
-        <span>{amount}</span>
-        {intent.block && <img src={icons.shield} alt="Block" />}
-      </div>
-    )
-  }
-  if (intent.kind === 'summon') {
-    return (
-      <div className="intent" data-tip={`Will call ${intent.count} helpers, as long as there is room`}>
-        <img src={enemyPictures[intent.helper.look]} alt="Call helpers" />
-        <span>×{intent.count}</span>
-      </div>
-    )
-  }
-  if (intent.kind === 'guard') {
-    return (
-      <div className="intent" data-tip={`Will gain ${intent.block} block`}>
-        <img src={icons.shield} alt="Block" />
-      </div>
-    )
-  }
-  return (
-    <div className="intent" data-tip={`Will gain ${intent.block ? `${intent.block} block and ` : ''}${intent.strength} strength`}>
-      {intent.block > 0 && <img src={icons.shield} alt="Block" />}
-      <img src={icons.strength} alt="Strength" />
     </div>
   )
 }

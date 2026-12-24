@@ -14,13 +14,17 @@ export class Character {
   readonly act: Container
   readonly idle: Container
   readonly joints: Record<string, Container> = {}
+  /** A second layer inside every joint. Only for poses, so an attack never fights with the swaying. */
+  readonly limbs: Record<string, Container> = {}
+  /** What the player sees on it now, see `Look.state`. */
+  state?: string
   readonly shadow: Phaser.GameObjects.Image
   private images: Phaser.GameObjects.Image[] = []
   private hurtTimer?: Phaser.Time.TimerEvent
 
   constructor(
     private scene: Phaser.Scene,
-    rigName: string,
+    private rigName: string,
     public x: number,
     readonly y: number,
     scale: number,
@@ -43,10 +47,12 @@ export class Character {
         .image(part.box[0] - px, part.box[1] - py, `${rigName}.${part.name}`)
         .setOrigin(0)
         .setScale(1 / art.textureScale)
-      const joint = scene.add.container(px - ox, py - oy, [image]).setVisible(!part.hidden)
-      ;(part.parent ? this.joints[part.parent] : body).add(joint)
+      const limb = scene.add.container(0, 0, [image])
+      const joint = scene.add.container(px - ox, py - oy, [limb]).setVisible(!part.hidden)
+      ;(part.parent ? this.limbs[part.parent] : body).add(joint)
       pivots[part.name] = part.pivot
       this.joints[part.name] = joint
+      this.limbs[part.name] = limb
       this.images.push(image)
     }
   }
@@ -68,8 +74,13 @@ export class Character {
   }
 
   reset() {
-    this.scene.tweens.killTweensOf(this.act)
+    this.scene.tweens.killTweensOf([this.act, ...Object.values(this.limbs)])
     this.act.setPosition(0, 0).setScale(1).setRotation(0).setAlpha(1)
+    for (const { name, hidden } of RIGS[this.rigName].parts) {
+      this.limbs[name].setPosition(0, 0).setScale(1).setRotation(0).setAlpha(1)
+      this.joints[name].setVisible(!hidden)
+    }
+    this.state = undefined
     this.show(true)
     this.setFace('calm')
   }
@@ -84,6 +95,21 @@ export class Character {
   show(visible: boolean) {
     this.root.setVisible(visible)
     this.shadow.setVisible(visible).setAlpha(1)
+  }
+
+  /** Turns body parts into a pose, on top of the swaying. A number is a rotation. */
+  pose(parts: Record<string, number | object>, duration: number, ease = 'Sine.inOut', delay = 0) {
+    for (const [name, to] of Object.entries(parts)) {
+      const limb = this.limbs[name]
+      this.scene.tweens.killTweensOf(limb)
+      this.scene.tweens.add({ targets: limb, duration, ease, delay, ...(typeof to === 'number' ? { rotation: to } : to) })
+    }
+  }
+
+  /** Every body part goes back to how it was drawn. */
+  relax(duration: number, delay = 0, ease = 'Sine.inOut') {
+    const rest = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 }
+    this.pose(Object.fromEntries(Object.keys(this.limbs).map((name) => [name, rest])), duration, ease, delay)
   }
 
   /** Shows the parts that belong to an expression. Not every character has all of them. */

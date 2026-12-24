@@ -1,0 +1,19 @@
+import { golem } from './golem'
+import { jellyfish, queenJelly, smallJelly } from './jellyfish'
+import type { Look } from './look'
+import { mushrooms } from './mushroom'
+import { stag } from './stag'
+
+/** Every enemy, by the name that combat/enemies.ts uses. */
+export const LOOKS = {
+  jellyfish,
+  smallJelly,
+  mushroomRed: mushrooms('mushroomRed', [0xff7a5c, 0xffe0c8]),
+  mushroomBlue: mushrooms('mushroomBlue', [0x6fb4ff, 0xe0f0ff]),
+  mushroomGold: mushrooms('mushroomGold', [0xffc94a, 0xfff2c4]),
+  golem,
+  queen: queenJelly,
+  stag,
+} satisfies Record<string, Look>
+
+export type LookName = keyof typeof LOOKS

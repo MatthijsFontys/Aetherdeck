@@ -4,7 +4,8 @@ import type { SpellId } from '../combat/cards'
 import type { Enemy, Hit, Stage } from '../combat/combat'
 import { sfx } from '../sfx'
 import { Character } from './Character'
-import { LOOKS, type Look } from './foes'
+import { LOOKS } from './foes'
+import type { Look } from './foes/look'
 import { bringMageToLife } from './mage'
 import { SPELLS, zap } from './spells'
 
@@ -111,7 +112,8 @@ export class BattleScene extends Phaser.Scene implements Stage {
   }
 
   /** Puts the right character on the place of this enemy. */
-  private enter({ id, def, x }: Enemy) {
+  private enter(enemy: Enemy) {
+    const { id, def, x } = enemy
     const look: Look = LOOKS[def.look]
     const key = `${id}.${def.look}`
     let character = this.wardrobe.get(key)
@@ -126,6 +128,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     this.foes.set(id, { character, look })
     character.moveTo(x)
     character.reset()
+    this.show([enemy])
     // The signpost makes room for a foe that stands in front of it.
     if (x < this.sign.x + this.sign.displayWidth / 2) this.tweens.add({ targets: this.sign, alpha: 0, duration: 300 })
     this.setBurning(id, false)
@@ -188,20 +191,37 @@ export class BattleScene extends Phaser.Scene implements Stage {
     ring.setSize(width, width * 0.24).setPosition(foe.character.x, GROUND).setVisible(true)
   }
 
-  async attack(enemyId: string) {
+  show(enemies: Enemy[]) {
+    for (const enemy of enemies) {
+      const { character, look } = this.foes.get(enemy.id) ?? {}
+      const now = look?.state?.of(enemy)
+      if (!character || now === undefined || now === character.state) continue
+      const before = character.state
+      character.state = now
+      look!.state!.show(this, character, now, before)
+    }
+  }
+
+  async attack(enemyId: string, blow: number) {
     const { character, look } = this.foes.get(enemyId)!
     // In a combo, the next jab starts while the foe is still flying back.
     this.tweens.killTweensOf(character.act)
-    await look.attack(this, character)
+    await look.attack(this, character, blow)
   }
 
   async guard(enemyId: string) {
-    const foe = this.foe(enemyId)
-    sfx('shield')
-    this.ring(foe.center, 0xbfe6ff, 1.6)
-    this.burst('spark', foe.center, 12, { tint: 0xbfe6ff, speed: { min: 60, max: 220 }, lifespan: 700 })
+    const { character: foe, look } = this.foes.get(enemyId)!
+    if (look.guard) return look.guard(this, foe)
+    this.shine(foe)
     await this.tween({ targets: foe.act, scaleX: 1.07, scaleY: 0.92, duration: 190, ease: 'Quad.out' })
     await this.tween({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 380, ease: 'Back.out' })
+  }
+
+  /** The light of new block. */
+  shine({ center }: Character) {
+    sfx('shield')
+    this.ring(center, 0xbfe6ff, 1.6)
+    this.burst('spark', center, 12, { tint: 0xbfe6ff, speed: { min: 60, max: 220 }, lifespan: 700 })
   }
 
   async puff(enemyId: string) {

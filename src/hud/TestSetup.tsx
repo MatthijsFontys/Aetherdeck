@@ -112,16 +112,18 @@ export function TestSetup({ onFight, onClose }: TestSetupProps) {
           </div>
         </aside>
         <footer>
-          {ENCOUNTERS.map((option) => (
-            <button key={option.id} className="foe" aria-pressed={option.id === encounter.id} onClick={() => change({ encounter: option })}>
-              <span>
-                {option.enemies.map((enemy, i) => (
-                  <img key={i} src={enemyPictures[enemy.look]} alt="" />
-                ))}
-              </span>
-              {option.name}
-            </button>
-          ))}
+          <div className="foes">
+            {ENCOUNTERS.map((option) => (
+              <button key={option.id} className="foe" aria-pressed={option.id === encounter.id} onClick={() => change({ encounter: option })}>
+                <span>
+                  {option.enemies.map((enemy, i) => (
+                    <img key={i} src={enemyPictures[enemy.look]} alt="" />
+                  ))}
+                </span>
+                {option.name}
+              </button>
+            ))}
+          </div>
           <button className="go" disabled={!deck.length} onClick={() => onFight({ deck, relics, encounter })}>
             Fight!
           </button>

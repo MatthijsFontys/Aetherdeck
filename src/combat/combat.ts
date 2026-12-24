@@ -1,5 +1,5 @@
 import { CARDS, type CardDef, type School, type Situation, type SpellId } from './cards'
-import type { Encounter, EnemyDef, Intent } from './enemies'
+import { colorOf, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
 import { RELICS, type RelicId } from './relics'
 
 export interface Unit {
@@ -49,12 +49,15 @@ export interface Stage {
   aim(enemyId: string | null): void
   /** The mouse is over an enemy you can choose. */
   hover(enemyId: string | null): void
-  attack(enemyId: string): Promise<void>
+  /** `blow` counts the hits of a combo, from 0. */
+  attack(enemyId: string, blow: number): Promise<void>
   puff(enemyId: string): Promise<void>
   guard(enemyId: string): Promise<void>
   hurt(unitId: string, hit: Hit): void
   heal(unitId: string, amount: number): void
   setBurning(unitId: string, burning: boolean): void
+  /** Called on every change, for enemies that look different during the fight. */
+  show(enemies: Enemy[]): void
   die(unitId: string): Promise<void>
   celebrate(): Promise<void>
 }
@@ -136,6 +139,7 @@ export class Combat {
   private changed() {
     const canChoose = this.phase !== 'intro' && this.livingEnemies().length > 1
     this.stage.aim(canChoose ? this.target!.id : null)
+    if (this.phase !== 'intro') this.stage.show(this.livingEnemies())
     this.version++
     this.listeners.forEach((l) => l())
   }
@@ -278,11 +282,21 @@ export class Combat {
     return intent.kind === 'attack' ? { ...intent, damage: intent.damage + enemy.strength } : intent
   }
 
-  /** Damage a card in your hand would do now, or null if that never changes. */
+  /** Damage a card in your hand would do now, or null if that is just what the card says. */
   damageNow({ def }: Card): number | null {
-    if (typeof def.damage !== 'function') return null
     const { target } = this
-    return target ? def.damage(this.situation(target, this.played + this.playing.length + 1)) : null
+    if (!target || !def.damage) return null
+    const full = typeof def.damage === 'function' ? def.damage(this.situation(target, this.played + this.playing.length + 1)) : def.damage
+    const amount = this.weakened(target, full, def.id)
+    return typeof def.damage === 'function' || amount !== full ? amount : null
+  }
+
+  /** What is left of the damage when the enemy has the colour of the magic. */
+  weakened(unit: Unit, amount: number, by: Hit['by']): number {
+    const enemy = this.enemies.find((e) => e === unit)
+    const school = by === 'burn' ? 'fire' : by === 'charge' ? CARDS.staticCharge.school : by in CARDS ? CARDS[by as SpellId].school : null
+    if (!amount || !school || !enemy || colorOf(enemy) !== school) return amount
+    return Math.max(1, Math.round(amount * WEAK))
   }
 
   private situation(target: Unit, played: number): Situation {
@@ -370,7 +384,7 @@ export class Combat {
       const single = () => (aimed && aimed.hp > 0 ? aimed : this.target)
       const targets = def.target === 'all' ? this.livingEnemies() : def.target === 'enemy' ? [single()].filter((e) => !!e) : []
       const amounts = targets.map((target) => (typeof def.damage === 'function' ? def.damage(this.situation(target, this.played)) : (def.damage ?? 0)))
-      await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...amounts))
+      await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...targets.map((t, i) => this.weakened(t, amounts[i], def.id))))
       this.affectHero(def)
       if (this.hero.hp > 0) {
         targets.forEach((target, i) => this.affectEnemy(def, target, amounts[i]))
@@ -472,7 +486,7 @@ export class Combat {
     const intent = this.intentOf(enemy)
     if (intent.kind === 'attack') {
       for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
-        await this.stage.attack(enemy.id)
+        await this.stage.attack(enemy.id, i)
         const hadBlock = this.hero.block > 0
         const through = this.damage(this.hero, intent.damage, 'enemy')
         this.changed()
@@ -510,6 +524,7 @@ export class Combat {
 
   /** Returns the damage that got through the block. */
   private damage(unit: Unit, amount: number, by: Hit['by']): number {
+    amount = this.weakened(unit, amount, by)
     const blocked = by === 'burn' ? 0 : Math.min(unit.block, amount)
     const dealt = Math.min(unit.hp, amount - blocked)
     unit.block -= blocked

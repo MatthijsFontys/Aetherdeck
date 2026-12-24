@@ -6,7 +6,6 @@ import { moleArt, moleMoundArt } from '../art/mole'
 import { mushroomPurpleArt } from '../art/mushroom'
 import { slimeArt } from '../art/slime'
 import { snailArt } from '../art/snail'
-import { stagArt } from '../art/stag'
 import { frogBassArt, frogSopranoArt, frogTenorArt } from '../art/frogs'
 import { butterflyArt, caterpillarArt } from '../art/caterpillar'
 import { oakArt } from '../art/oak'
@@ -30,7 +29,6 @@ const DRAWN = {
   snail: { art: snailArt, scale: 0.235 },
   magpie: { art: magpieArt, scale: 0.25 },
   mushroomPurple: { art: mushroomPurpleArt, scale: 0.26 },
-  stag: { art: stagArt, scale: 0.257 },
   frogBass: { art: frogBassArt, scale: 0.265 },
   frogTenor: { art: frogTenorArt, scale: 0.26 },
   frogSoprano: { art: frogSopranoArt, scale: 0.264 },

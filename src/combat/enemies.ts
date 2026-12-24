@@ -1,4 +1,5 @@
 import type { LookName } from '../battlefield/foes'
+import type { School } from './cards'
 
 export type Intent =
   | { kind: 'attack'; damage: number; hits: number; block?: number }
@@ -17,7 +18,19 @@ export interface EnemyDef {
   pattern: Intent[]
   /** Leaves when the others are beaten. */
   isHelper?: boolean
+  /** Its special rule, for when you point at it. */
+  rule?: string
+  /** Has another colour every turn. Damage of the colour it has now is weak, see `WEAK`. */
+  colors?: School[]
 }
+
+/** The order in which the Crystal Stag changes colour. */
+export const STAG_COLORS: School[] = ['fire', 'storm', 'ward', 'arcane']
+/** What is left of the damage when it has the same colour. */
+export const WEAK = 0.25
+
+/** The colour an enemy has now, or `later` turns from now. */
+export const colorOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): School | undefined => def.colors?.[(step + later) % def.colors.length]
 
 const smallJelly: EnemyDef = {
   look: 'smallJelly',
@@ -81,6 +94,19 @@ export const ENEMIES = {
       { kind: 'attack', damage: 18, hits: 1 },
     ],
   },
+  stag: {
+    look: 'stag',
+    name: 'Crystal Stag',
+    hp: 105,
+    coins: 35,
+    colors: STAG_COLORS,
+    rule: 'Its crystals change colour every turn. Cards of the colour they have now only do 25% of their damage. Burn counts as Fire.',
+    pattern: [
+      { kind: 'attack', damage: 12, hits: 1 },
+      { kind: 'guard', block: 10 },
+      { kind: 'attack', damage: 7, hits: 2 },
+    ],
+  },
   queen: {
     look: 'queen',
     name: 'Queen Jelly',
@@ -110,5 +136,6 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'jelly', stop: 'battle', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
   { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
+  { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
 ]

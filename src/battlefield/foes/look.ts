@@ -1,0 +1,57 @@
+import type { Enemy } from '../../combat/combat'
+import { sfx } from '../../sfx'
+import type { BattleScene } from '../BattleScene'
+import type { Character } from '../Character'
+
+/** How an enemy looks and moves. What it does in a fight is in combat/enemies.ts. */
+export interface Look {
+  rig: string
+  scale: number
+  /** In stage units, from the ground to the top. The health bar floats above it. */
+  height: number
+  width: number
+  /** Middle of the body, measured up from the ground. */
+  middle: number
+  /** What is left when it is beaten. */
+  remains: { texture: string; tint?: number[] }
+  /** Starts the movements that never stop. */
+  live: (s: BattleScene, foe: Character) => void
+  /** Ends when the blow lands. `blow` counts the hits of a combo, from 0. */
+  attack: (s: BattleScene, foe: Character, blow: number) => Promise<void>
+  /** Its own way to hide behind block. */
+  guard?: (s: BattleScene, foe: Character) => Promise<void>
+  /** Something you can see on it that changes during the fight, such as the colour of the stag. */
+  state?: {
+    of: (enemy: Enemy) => string
+    /** `before` is undefined when it enters the fight, so there is nothing to change from. */
+    show: (s: BattleScene, foe: Character, now: string, before?: string) => void
+  }
+}
+
+export const BUBBLES = { texture: 'bubble' }
+
+/** Moves one body part back and forth, forever. With `hold` and `repeatDelay` it rests in between. */
+export const loop = (s: BattleScene, foe: Character, part: string, props: object) =>
+  s.tweens.add({ targets: foe.joints[part], ease: 'Sine.inOut', yoyo: true, repeat: -1, ...props })
+
+/** Up and down in the air, while the shadow gets smaller and bigger. */
+export function float(s: BattleScene, foe: Character, height: number, duration: number) {
+  const { idle, shadow } = foe
+  s.tweens.add({ targets: idle, y: -height, duration, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+  s.tweens.add({ targets: shadow, scaleX: shadow.scaleX * 0.86, scaleY: shadow.scaleY * 0.86, duration, ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+}
+
+/** Everyone keeps their own time, so a group never moves as one. */
+export const ownPace = () => 0.85 + Math.random() * 0.4
+
+/** Jumps at the mage and bounces back. */
+export const jump = (height: number, sound: 'boing' | 'wind' = 'boing') => async (s: BattleScene, foe: Character) => {
+  const reach = s.hero.x + 170 - foe.x
+  await s.tween({ targets: foe.act, x: 23, scaleX: 1.16, scaleY: 0.82, duration: 230, ease: 'Quad.out' })
+  sfx(sound)
+  // A higher jump first goes up, so it can come down on the mage.
+  if (height > 40) s.tweens.add({ targets: foe.act, y: -height, duration: 130, ease: 'Quad.out', yoyo: true })
+  else s.tweens.add({ targets: foe.act, y: { from: 0, to: -height }, duration: 190, ease: 'Quad.in' })
+  await s.tween({ targets: foe.act, x: reach, scaleX: 0.88, scaleY: 1.14, rotation: -0.3, duration: height > 40 ? 260 : 190, ease: 'Quad.in' })
+  s.tweens.add({ targets: foe.act, x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 420, ease: 'Back.out' })
+}
