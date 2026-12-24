@@ -18,6 +18,7 @@ import { oakArt } from './oak'
 import { otterArt } from './otter'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
+import { skunkArt } from './skunk'
 import { slimeArt } from './slime'
 import { snailArt } from './snail'
 import { squirrelArt } from './squirrel'
@@ -58,6 +59,7 @@ export const enemyPictures: Record<LookName, string> = {
   knight: still(knightArt, [150, -50, 960, 1080]),
   falcon: still(falconArt, [50, -130, 870, 870]),
   otter: still(otterArt, [-20, 30, 660, 680]),
+  skunk: still(skunkArt, [-30, -40, 720, 740]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }
 

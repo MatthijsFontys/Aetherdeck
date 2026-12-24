@@ -16,6 +16,8 @@ export type Intent =
   | { kind: 'flee' }
   /** You draw this many cards less next turn. */
   | { kind: 'sleep'; less: number }
+  /** You lose this much more health at the end of every turn. */
+  | { kind: 'stink'; amount: number }
   /** Lifts its sword for the next blow. */
   | { kind: 'raise' }
   /** Finds acorns to throw later. */
@@ -312,6 +314,18 @@ export const ENEMIES = {
       { kind: 'attack', damage: 8, hits: 1, cleanses: true },
     ],
   },
+  skunk: {
+    look: 'skunk',
+    name: 'Skunk',
+    hp: 54,
+    coins: 25,
+    rule: 'Its stink piles up. At the end of every turn you lose that much health, and block does not help.',
+    pattern: [
+      { kind: 'stink', amount: 2 },
+      { kind: 'attack', damage: 10, hits: 1 },
+      { kind: 'stink', amount: 3 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -401,6 +415,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'magpie', stop: 'battle', name: 'Greedy Magpie', enemies: [ENEMIES.magpie], places: [890] },
   { id: 'falcon', stop: 'battle', name: 'Storm Falcon', enemies: [ENEMIES.falcon], places: [890] },
   { id: 'otter', stop: 'battle', name: 'Otter Alchemist', enemies: [ENEMIES.otter], places: [890] },
+  { id: 'skunk', stop: 'battle', name: 'Skunk', enemies: [ENEMIES.skunk], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'oak', stop: 'elite', name: 'Old Oak', enemies: [ENEMIES.oak], places: [890] },

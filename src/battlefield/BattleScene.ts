@@ -271,7 +271,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
 
     unit.flash()
     unit.wince()
-    const color = by === 'burn' ? '#ffb03a' : by === 'self' ? '#d79bff' : by === 'charge' || by === 'relic' ? '#ffe27a' : isHero ? '#ff6b6b' : '#ffffff'
+    const color = by === 'burn' ? '#ffb03a' : by === 'self' ? '#d79bff' : by === 'stink' ? '#d8f25a' : by === 'charge' || by === 'relic' ? '#ffe27a' : isHero ? '#ff6b6b' : '#ffffff'
     // Next to the number of the card, which is often still there.
     const aside = by === 'relic' ? 46 : by === 'burn' ? -46 : 0
     this.floatText({ x: unit.center.x + aside, y: unit.center.y }, `${dealt}`, color, 40 + Math.min(dealt, 40) * 1.6)
@@ -280,7 +280,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
       return
     }
     if (isHero) sfx('hurt')
-    if (by === 'self') return // he pays for a spell, nobody hits him
+    if (by === 'self' || by === 'stink') return // nobody hits him
     const force = Math.min(dealt, 40)
     this.cameras.main.shake(140 + force * 8, 0.0025 + force * 0.0004)
     const push = isHero ? -1 : 1

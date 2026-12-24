@@ -79,6 +79,14 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'stink') {
+    return (
+      <div className="intent" data-tip={tip(`Will spray you with ${intent.amount} more stink`)}>
+        <img src={icons.stink} alt="Stink" />
+        <span>+{intent.amount}</span>
+      </div>
+    )
+  }
   if (intent.kind === 'raise') {
     return (
       <div className="intent" data-tip={tip('Will raise its sword, and attack the turn after that')}>

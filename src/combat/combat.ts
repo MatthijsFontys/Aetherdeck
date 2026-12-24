@@ -49,7 +49,7 @@ export interface Hit {
   dealt: number
   blocked: number
   /** `self` is health you pay for a card. `charge` is the extra zap of Static Charge. `relic` is also a mastery. */
-  by: SpellId | 'burn' | 'enemy' | 'self' | 'charge' | 'relic'
+  by: SpellId | 'burn' | 'stink' | 'enemy' | 'self' | 'charge' | 'relic'
 }
 
 /** What the rules need from the battlefield. Awaited calls end when the blow lands. */
@@ -123,6 +123,8 @@ export class Combat {
   marked?: Card
   /** From a sleep potion: you draw this many cards less this turn. */
   sleepy = 0
+  /** From the Skunk: health you lose at the end of every turn. */
+  stink = 0
   /** On their way from the graveyard to the draw pile. */
   shuffling: Card[] = []
 
@@ -213,6 +215,7 @@ export class Combat {
     this.rooted = undefined
     this.marked = undefined
     this.sleepy = 0
+    this.stink = 0
     this.changed()
     await this.stage.start(this.enemies)
     this.welcome(this.enemies)
@@ -362,6 +365,10 @@ export class Combat {
       await this.checkEnd()
       if (this.isOver()) return
     }
+    if (this.stink) {
+      await this.smell()
+      if (this.isOver()) return
+    }
 
     for (const enemy of this.livingEnemies()) {
       if (enemy.hp > 0) await this.enemyTurn(enemy) // it can be beaten in the turn of another one, by Boiling Point
@@ -369,6 +376,16 @@ export class Combat {
     }
     await wait(250)
     await this.startTurn()
+  }
+
+  /** Ignores block. It is not an attack and not health you pay, so relics and masteries for those do nothing. */
+  private async smell() {
+    const dealt = Math.min(this.hero.hp, this.stink)
+    this.hero.hp -= dealt
+    this.stage.hurt('hero', { dealt, blocked: 0, by: 'stink' })
+    this.changed()
+    await wait(550)
+    await this.checkEnd()
   }
 
   intentOf(enemy: Enemy): Intent {
@@ -814,6 +831,11 @@ export class Combat {
       case 'sleep':
         await this.stage.special(enemy.id)
         this.sleepy = intent.less
+        this.changed()
+        return wait(500)
+      case 'stink':
+        await this.stage.special(enemy.id)
+        this.stink += intent.amount
         this.changed()
         return wait(500)
       case 'raise':

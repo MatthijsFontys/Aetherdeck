@@ -87,6 +87,7 @@ export function Hud(props: HudProps) {
           statuses={
             <>
               {combat.charge > 0 && <Status icon={icons.charge} amount={combat.charge} tip={`Static Charge: every next card this turn also deals ${combat.charge} damage`} />}
+              {combat.stink > 0 && <Status icon={icons.stink} amount={combat.stink} tip={`Stink: you lose ${combat.stink} health at the end of your turn. Block does not help`} />}
               {combat.sleepy > 0 && <Status icon={icons.sleep} amount={`-${combat.sleepy}`} tip={`Sleepy: you draw ${combat.sleepy} cards less this turn`} />}
               {combat.savedMana > 0 && <Status icon={icons.savedMana} amount={combat.savedMana} tip={`${combat.savedMana} extra mana next turn`} />}
             </>
