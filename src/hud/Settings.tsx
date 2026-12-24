@@ -27,7 +27,7 @@ export function Settings({ onClose, wait }: { onClose: () => void; wait?: boolea
   )
 }
 
-/** Both ways end the run, so it asks first. */
+/** A new run ends this one, and leaving a fight starts it again, so it asks first. */
 function Leave({ onNewRun, onTitle, wait, onClose }: { onNewRun: () => void; onTitle: () => void; wait?: boolean; onClose: () => void }) {
   const [choice, setChoice] = useState<'new' | 'title' | null>(null)
   const choose = (next: typeof choice) => {
@@ -44,7 +44,7 @@ function Leave({ onNewRun, onTitle, wait, onClose }: { onNewRun: () => void; onT
   }
   return (
     <div className="leave-run" role="alert">
-      <p>{wait ? 'One moment, the fight is still busy…' : 'You will lose your progress. Are you sure?'}</p>
+      <p>{wait ? 'One moment, the fight is still busy…' : choice === 'new' ? 'You will lose your progress. Are you sure?' : 'Your run is saved. A fight starts again from the beginning.'}</p>
       <button
         disabled={wait}
         onClick={() => {

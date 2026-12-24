@@ -7,6 +7,7 @@ import type { Stop, StopKind } from '../map'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
 import { DeckView } from './PileView'
+import { Reward } from './Reward'
 import { Settings } from './Settings'
 import { TopBar } from './TopBar'
 
@@ -35,6 +36,8 @@ export function MapScreen({ run, onEnter }: { run: Run; /** You walked to the ne
   useSyncExternalStore(run.subscribe, () => run.version)
   const [walking, setWalking] = useState(false)
   const [open, setOpen] = useState<'cards' | 'settings' | null>(null)
+  /** You won a fight and left before you chose your reward. */
+  const [reward, setReward] = useState(run.offer.length > 0)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
@@ -62,6 +65,11 @@ export function MapScreen({ run, onEnter }: { run: Run; /** You walked to the ne
     <div className="map-screen">
       <MapBoard run={run} onTravel={travel} />
       <TopBar run={run} onCards={() => show('cards')} onSettings={() => show('settings')} />
+      {reward && (
+        <div className="end-screen">
+          <Reward run={run} summary="You still have to choose your reward." onMap={() => setReward(false)} />
+        </div>
+      )}
       {open === 'cards' && <DeckView deck={run.deck} onClose={() => setOpen(null)} />}
       {open === 'settings' && <Settings onClose={() => setOpen(null)} />}
     </div>

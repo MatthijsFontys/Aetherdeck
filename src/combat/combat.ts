@@ -129,8 +129,8 @@ export class Combat {
   /** The last animation is done, so the result can be shown. */
   settled = false
 
-  /** Called once when the last enemy is gone, before the result is shown. */
-  onWon?: () => void
+  /** Called once when the fight is over, before the result is shown. */
+  private onEnd?: (won: boolean) => void
 
   /** Goes up on every change, so React knows when to render. */
   version = 0
@@ -157,9 +157,10 @@ export class Combat {
     this.listeners.forEach((l) => l())
   }
 
-  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = [], { lostHealth = 0, wound = 0, masteries = [] as MasteryName[] } = {}) {
+  async start({ name, enemies, places }: Encounter, deck: SpellId[], relics: RelicId[] = [], { lostHealth = 0, wound = 0, masteries = [] as MasteryName[], onEnd = undefined as Combat['onEnd'] } = {}) {
     const maxHp = HERO_HEALTH - lostHealth
     this.phase = 'intro'
+    this.onEnd = onEnd
     this.settled = false
     this.turn = 0
     this.mana = 0
@@ -768,6 +769,7 @@ export class Combat {
       this.phase = 'lost'
       this.sound('lose')
       await this.stage.die('hero')
+      this.onEnd?.(false)
       this.settled = true
       this.changed()
       return
@@ -790,7 +792,7 @@ export class Combat {
       await wait(500)
       this.sound('win')
       await this.stage.celebrate()
-      this.onWon?.()
+      this.onEnd?.(true)
       this.settled = true
       this.changed()
     }

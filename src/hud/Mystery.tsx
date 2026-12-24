@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { icons } from '../art/hud'
 import { relicArt, roomArt } from '../art/pictures'
 import { RELICS } from '../combat/relics'
@@ -10,7 +10,7 @@ import { RoomFrame } from './Room'
 /** Two deals. You take one, or you walk away. */
 export function Mystery({ run, onMap }: { run: Run; onMap: () => void }) {
   useSyncExternalStore(run.subscribe, () => run.version)
-  const [taken, setTaken] = useState<Deal | null>(null)
+  const { taken } = run
 
   return (
     <RoomFrame run={run} onMap={onMap} name="A Strange Meeting" picture="mystery" leave={taken ? 'Continue' : 'Walk away'}>
@@ -41,7 +41,6 @@ export function Mystery({ run, onMap }: { run: Run; onMap: () => void }) {
                 onClick={() => {
                   sfx(deal.relics.length ? 'relic' : 'coin')
                   run.takeDeal(deal)
-                  setTaken(deal)
                 }}
               >
                 <DealText deal={deal} />

@@ -17,6 +17,14 @@ export const PRICES: Partial<Record<SpellId | RelicId, number>> = {
   combust: 30, thunderstorm: 30, soulDrain: 30, supernova: 30,
   bottledEmber: 50, overflowingChalice: 50, bloodRuby: 55, bubbleWand: 55, stormBell: 60, crackedHourglass: 60,
 }
+/** Where the run is kept between visits. */
+const STORE = 'run'
+/** Everything about a run that has to survive a refresh. */
+const SAVED = [
+  'act', 'map', 'trail', 'busy', 'encounter', 'met', 'coins', 'earned', 'deck', 'masteries', 'collected', 'relics', 'reward', 'offer', 'relicOffer',
+  'opened', 'shop', 'deals', 'taken', 'bossHealth', 'wound', 'lostHealth',
+] as const
+
 const SCHOOLS: School[] = ['fire', 'storm', 'ward', 'arcane']
 
 /** Something the merchant sells. */
@@ -46,15 +54,21 @@ export class Run {
   masteries: MasteryName[] = []
   /** Fights with an extra card from a Collector. */
   private collected = 0
+  /** Coins for the last fight you won. */
+  reward = 0
   /** Cards to choose from after a won fight. */
   offer: SpellId[] = []
   relics: RelicId[] = []
   /** Relics to choose one from, after an elite or in a treasure. */
   relicOffer: RelicId[] = []
+  /** The chest at this stop is open. */
+  opened = false
   /** What the merchant sells at this stop. */
   shop: ShopStock = { cards: [], relics: [] }
   /** What you can choose from at a mystery. */
   deals: Deal[] = []
+  /** The deal you took at this stop. */
+  taken: Deal | null = null
   /** What the deals you took cost, see `Deal`. */
   bossHealth = 0
   private wound = 0
@@ -63,24 +77,33 @@ export class Run {
   trail: number[] = []
   /** You are not done at this stop: a fight to win, or a room you are in. */
   busy = false
+  /** You lost, or beat the boss. */
+  private over = false
 
   /** Goes up on every change, so React knows when to render. */
   version = 0
   private listeners = new Set<() => void>()
 
+  /** Which fight you are in. */
+  private encounter = ''
   /** Fights you had, so you meet everyone once before anyone comes back. */
   private met: string[] = []
 
   constructor(private combat: Combat) {
-    combat.onWon = () => {
-      if (!this.busy) return // a test fight
+    if (!this.load()) this.begin()
+  }
+
+  private endFight(won: boolean) {
+    this.over = !won || this.isBoss
+    if (won) {
+      this.reward = this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
       this.earn(this.reward)
+      this.wound = 0
       this.busy = false
       if (!this.isBoss) this.offer = this.collect(rollOffer())
       if (this.here.kind === 'elite') this.relicOffer = this.rollBigRelics()
-      this.changed()
     }
-    this.begin()
+    this.changed()
   }
 
   subscribe = (listener: () => void) => {
@@ -89,11 +112,35 @@ export class Run {
   }
 
   private changed() {
+    this.save()
     this.version++
     this.listeners.forEach((l) => l())
   }
 
+  /** There is a run to go on with. */
+  get isUnderway() {
+    return !this.over && (this.act === 2 || this.trail.length > 1)
+  }
+
+  private save() {
+    if (this.isUnderway) localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(SAVED.map((key) => [key, this[key]]))))
+    else localStorage.removeItem(STORE)
+  }
+
+  /** False when there is no saved run, or one from an older version of the game that misses something. */
+  private load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE)!)
+      if (!SAVED.every((key) => key in saved)) return false
+      for (const key of SAVED) Object.assign(this, { [key]: saved[key] })
+      return true
+    } catch {
+      return false
+    }
+  }
+
   begin() {
+    this.over = false
     this.enter(1)
     this.coins = 0
     this.earned = 0
@@ -139,15 +186,13 @@ export class Run {
     return ['shop', 'treasure', 'mystery', 'relic'].includes(this.here.kind)
   }
 
-  /** Coins for the fight you are in. */
-  get reward() {
-    return this.combat.enemies.reduce((sum, enemy) => sum + enemy.def.coins, 0)
-  }
-
   travel(id: number): boolean {
     if (!this.choices.includes(id)) return false
     this.trail = [...this.trail, id]
     this.busy = true
+    this.opened = false
+    this.taken = null
+    if (!this.isRoom) this.encounter = this.chooseFight()
     if (this.here.kind === 'shop') this.shop = this.fillShop()
     if (this.here.kind === 'mystery') this.deals = shuffle(possibleDeals(this.rollRelics('big', 2), this.rollRelics('small', 2), shuffle(this.relics.filter((id) => RELICS[id].size === 'small')))).slice(0, 2)
     this.changed()
@@ -187,6 +232,7 @@ export class Run {
   }
 
   openTreasure() {
+    this.opened = true
     if (this.here.kind === 'treasure') this.earn(TREASURE_COINS)
     this.relicOffer = this.here.kind === 'relic' ? this.rollBigRelics() : this.rollRelics('small', 2)
     this.changed()
@@ -245,6 +291,7 @@ export class Run {
   takeDeal(deal: Deal) {
     if (!this.deals.includes(deal)) return
     this.deals = []
+    this.taken = deal
     this.relics = [...this.relics.filter((id) => id !== deal.give), ...deal.relics]
     this.earn(deal.coins)
     this.bossHealth += deal.bossHealth
@@ -273,18 +320,23 @@ export class Run {
       .map((relic) => relic.id)
   }
 
-  startFight() {
+  private chooseFight() {
     const fits = ENCOUNTERS.filter((encounter) => encounter.stop === this.here.kind)
     const times = ({ id }: Encounter) => this.met.filter((met) => met === id).length
     const fewest = Math.min(...fits.map(times))
     const [encounter] = shuffle(fits.filter((fit) => times(fit) === fewest))
     this.met.push(encounter.id)
+    return encounter.id
+  }
+
+  /** Also after a refresh in the middle of it: then the same fight starts again. */
+  startFight() {
+    const encounter = ENCOUNTERS.find(({ id }) => id === this.encounter)!
     const enemies = encounter.enemies.map((enemy) => {
       if (this.isBoss) return { ...enemy, hp: enemy.hp + this.bossHealth }
       return this.act === 2 ? tougher(enemy) : enemy
     })
-    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries })
-    this.wound = 0
+    void this.combat.start({ ...encounter, enemies }, this.deck, this.relics, { lostHealth: this.lostHealth, wound: this.wound, masteries: this.masteries, onEnd: (won) => this.endFight(won) })
   }
 }
 

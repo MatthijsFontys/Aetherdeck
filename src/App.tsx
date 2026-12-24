@@ -47,11 +47,12 @@ export function App({ combat, run, showScene }: AppProps) {
   }
 
   const newRun = () => void go('map', { newRun: true })
+  const onContinue = () => void go(!run.busy ? 'map' : run.isRoom ? 'room' : 'fight')
   const toTitle = () => void go('title')
 
   return (
     <LeaveRun value={screen === 'title' ? null : { onNewRun: newRun, onTitle: toTitle }}>
-      {screen === 'title' && <Title onPlay={newRun} onTest={import.meta.env.DEV ? () => setSetup(true) : undefined} />}
+      {screen === 'title' && <Title onPlay={newRun} onContinue={run.isUnderway ? onContinue : undefined} onTest={import.meta.env.DEV ? () => setSetup(true) : undefined} />}
       {screen === 'title' && setup && <TestSetup onFight={(fight) => void go('fight', { test: fight })} onClose={() => setSetup(false)} />}
       {screen === 'map' && <MapScreen run={run} onEnter={() => void go(run.isRoom ? 'room' : 'fight')} />}
       {screen === 'room' && <Room run={run} onMap={() => void go('map')} />}

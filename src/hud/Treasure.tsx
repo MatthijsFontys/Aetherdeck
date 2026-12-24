@@ -14,14 +14,13 @@ const COINS = Array.from({ length: 14 }, (_, i) => ({ x: Math.cos(i * 2.4) * (12
 export function Treasure({ run, onMap }: { run: Run; onMap: () => void }) {
   useSyncExternalStore(run.subscribe, () => run.version)
   const [isBig] = useState(run.here.kind === 'relic')
-  const [opened, setOpened] = useState(false)
   const [taken, setTaken] = useState<RelicId | null>(null)
+  const { opened } = run
   const done = opened && !run.relicOffer.length
 
   const openChest = () => {
     sfx('coin')
     run.openTreasure()
-    setOpened(true)
   }
 
   return (
