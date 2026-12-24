@@ -2,13 +2,15 @@ import type { LookName } from '../battlefield/foes'
 import type { School } from './cards'
 
 export type Intent =
-  /** `choir` is the damage while one, two or three of them are left. */
-  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[] }
+  /** `choir` is the damage while one, two or three of them are left. With `throws` it hits once for every acorn it has. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[]; throws?: boolean }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
   /** Heals itself and everyone who fights with it. */
   | { kind: 'heal'; amount: number }
   | { kind: 'bathe' }
+  /** Finds acorns to throw later. */
+  | { kind: 'gather'; acorns: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
 
 export interface EnemyDef {
@@ -24,6 +26,8 @@ export interface EnemyDef {
   alone?: Intent[]
   /** Dusty again after every turn, from its first dust bath on. The first card that hits it then only blows away the dust. */
   dusty?: boolean
+  /** What it has when the fight starts. */
+  acorns?: number
   /** At half health it splits into two of these. */
   splits?: EnemyDef
   /** Leaves when the others are beaten. */
@@ -42,6 +46,9 @@ export interface EnemyDef {
 export const STAG_COLORS: School[] = ['fire', 'storm', 'ward', 'arcane']
 /** What is left of the damage when it has the same colour. */
 export const WEAK = 0.25
+
+/** A squirrel drops an acorn when one hit does this much damage. */
+export const DROPS_AT = 10
 
 /** The colour an enemy has now, or `later` turns from now. */
 export const colorOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): School | undefined => def.colors?.[(step + later) % def.colors.length]
@@ -198,6 +205,19 @@ export const ENEMIES = {
       { kind: 'attack', damage: 13, hits: 1 },
     ],
   },
+  squirrel: {
+    look: 'squirrel',
+    name: 'Acorn Squirrel',
+    hp: 46,
+    coins: 25,
+    acorns: 2,
+    rule: `Collects 4 acorns, and then throws them all. Every hit of ${DROPS_AT} damage or more makes it drop one.`,
+    pattern: [
+      { kind: 'gather', acorns: 2 },
+      { kind: 'attack', damage: 6, hits: 0, throws: true },
+      { kind: 'gather', acorns: 2 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -257,6 +277,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'flowers', stop: 'battle', name: 'Daisy and Rose', enemies: [ENEMIES.rose, ENEMIES.daisy], places: [780, 985] },
   { id: 'slime', stop: 'battle', name: 'Meadow Slime', enemies: [ENEMIES.slime], places: [890, 790, 990] },
   { id: 'chinchilla', stop: 'battle', name: 'Dusty Chinchilla', enemies: [ENEMIES.chinchilla], places: [890] },
+  { id: 'squirrel', stop: 'battle', name: 'Acorn Squirrel', enemies: [ENEMIES.squirrel], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },

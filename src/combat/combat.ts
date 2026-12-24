@@ -1,6 +1,6 @@
 import { amountOf, type MasteryName } from '../masteries'
 import { CARDS, type CardDef, type School, type Situation, type SpellId } from './cards'
-import { colorOf, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
+import { colorOf, DROPS_AT, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
 import { RELICS, type RelicId } from './relics'
 
 export interface Unit {
@@ -23,6 +23,7 @@ export interface Enemy extends Unit {
   before: number
   /** The next card that hits it only blows away its dust. */
   dusty: boolean
+  acorns: number
   /** Beaten, and no longer on the battlefield. */
   gone: boolean
 }
@@ -194,7 +195,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, dusty: false, acorns: def.acorns ?? 0, gone: false }
   }
 
   /** Warm Welcome, for every enemy that joins the fight. */
@@ -338,7 +339,7 @@ export class Combat {
     const intent = pattern[enemy.step % pattern.length]
     if (intent.kind !== 'attack') return intent
     const damage = intent.choir?.[left - 1] ?? intent.damage
-    return { ...intent, damage: damage + enemy.strength }
+    return { ...intent, damage: damage + enemy.strength, hits: intent.throws ? enemy.acorns : intent.hits }
   }
 
   /** Damage a card in your hand would do now, or null if that is just what its text says. */
@@ -698,6 +699,7 @@ export class Combat {
       case 'attack':
         for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
           await this.stage.attack(enemy.id, i)
+          if (intent.throws) enemy.acorns--
           const hadBlock = this.hero.block > 0
           const through = this.damage(this.hero, intent.damage, 'enemy')
           this.changed()
@@ -723,6 +725,10 @@ export class Combat {
       }
       case 'bathe':
         return this.stage.special(enemy.id)
+      case 'gather':
+        await this.stage.special(enemy.id)
+        enemy.acorns += intent.acorns
+        return
       case 'summon':
         return this.summon(intent.helper, intent.count)
     }
@@ -774,6 +780,8 @@ export class Combat {
     unit.block -= blocked
     unit.hp -= dealt
     this.stage.hurt(unit.id, { dealt: amount - blocked, blocked, by })
+    const enemy = this.enemies.find((e) => e === unit)
+    if (enemy?.acorns && amount - blocked >= DROPS_AT) enemy.acorns--
     const smoke = by === 'burn' && this.has('Smoke Screen') ? Math.floor(amount * amountOf('Smoke Screen')) : 0
     if (smoke) {
       this.hero.block += smoke

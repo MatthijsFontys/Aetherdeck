@@ -2,7 +2,7 @@ import { enemyPictures } from '../art/enemy-pictures'
 import { icons } from '../art/hud'
 import { crystals } from '../art/status'
 import type { Combat, Enemy } from '../combat/combat'
-import { colorOf, WEAK } from '../combat/enemies'
+import { colorOf, DROPS_AT, WEAK } from '../combat/enemies'
 import { Status } from './Status'
 
 /** What an enemy is going to do, above its health bar. */
@@ -12,6 +12,14 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
   const tip = (text: string) => (enemy.def.rule && !enemy.def.colors ? `${text}. ${enemy.def.rule}` : text)
   if (intent.kind === 'attack') {
     const amount = intent.hits > 1 ? `${intent.damage}×${intent.hits}` : `${intent.damage}`
+    if (!intent.hits) {
+      return (
+        <div className="intent" data-tip={tip('Has nothing left to throw')}>
+          <img src={icons.acorn} alt="Acorns" />
+          <span>0</span>
+        </div>
+      )
+    }
     return (
       <div className="intent" data-tip={tip(`Will attack for ${amount} damage${intent.block ? ` and gain ${intent.block} block` : ''}`)}>
         <img src={icons.sword} alt="Attack" />
@@ -43,6 +51,14 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'gather') {
+    return (
+      <div className="intent" data-tip={tip(`Will find ${intent.acorns} acorns`)}>
+        <img src={icons.acorn} alt="Find acorns" />
+        <span>+{intent.acorns}</span>
+      </div>
+    )
+  }
   if (intent.kind === 'guard') {
     return (
       <div className="intent" data-tip={tip(`Will gain ${intent.block} block`)}>
@@ -65,9 +81,16 @@ export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy 
     <>
       <ColorBadge enemy={enemy} />
       {enemy.dusty && <Status icon={icons.dust} tip="Dusty: the next card that hits it only blows away the dust" />}
+      {enemy.acorns > 0 && <AcornStatus enemy={enemy} />}
       {!!regrowth && <Status icon={icons.heal} amount={`+${regrowth}`} tip={`Grows back: heals ${regrowth} at the end of your turn`} />}
     </>
   )
+}
+
+/** How many it has, and what they are going to do. */
+function AcornStatus({ enemy }: { enemy: Enemy }) {
+  const damage = enemy.def.pattern.reduce((sum, intent) => (intent.kind === 'attack' && intent.throws ? sum + intent.damage : sum), enemy.strength)
+  return <Status icon={icons.acorn} amount={enemy.acorns} tip={`Acorns: it will throw them for ${damage}×${enemy.acorns} damage. It drops one for every hit of ${DROPS_AT} damage or more`} />
 }
 
 /** Which magic is weak against this enemy now, and which one next turn. */

@@ -12,6 +12,7 @@ import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
 import { slimeArt } from './slime'
 import { snailArt } from './snail'
+import { squirrelArt } from './squirrel'
 import { stagArt } from './stag'
 
 /** A still picture of a character, for menus. `view` is the part of the drawing to show: x, y, width, height. */
@@ -40,5 +41,6 @@ export const enemyPictures: Record<LookName, string> = {
   slime,
   smallSlime: slime,
   chinchilla: still(chinchillaArt, [-20, -20, 780, 680]),
+  squirrel: still(squirrelArt, [-20, -20, 680, 640]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

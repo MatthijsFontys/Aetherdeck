@@ -9,6 +9,7 @@ import type { Look } from './look'
 import { mushrooms } from './mushroom'
 import { slime, smallSlime } from './slime'
 import { snail } from './snail'
+import { squirrel } from './squirrel'
 import { stag } from './stag'
 
 /** Every enemy, by the name that combat/enemies.ts uses. */
@@ -32,6 +33,7 @@ export const LOOKS = {
   slime,
   smallSlime,
   chinchilla,
+  squirrel,
 } satisfies Record<string, Look>
 
 export type LookName = keyof typeof LOOKS
