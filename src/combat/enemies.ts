@@ -14,6 +14,8 @@ export type Intent =
   | { kind: 'dig' }
   /** Leaves the fight, with everything it stole. */
   | { kind: 'flee' }
+  /** Lifts its sword for the next blow. */
+  | { kind: 'raise' }
   /** Finds acorns to throw later. */
   | { kind: 'gather'; acorns: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
@@ -47,6 +49,8 @@ export interface EnemyDef {
   rule?: string
   /** Has another colour every turn. Damage of the colour it has now is weak, see `WEAK`. */
   colors?: School[]
+  /** Another stance every turn, see `STANCES`. */
+  stances?: Stance[]
   /** Its block is not removed at the start of its turn. */
   keepsBlock?: boolean
   /** At the end of your turn it heals half of the health it lost in that turn. */
@@ -57,6 +61,16 @@ export interface EnemyDef {
 export const STAG_COLORS: School[] = ['fire', 'storm', 'ward', 'arcane']
 /** What is left of the damage when it has the same colour. */
 export const WEAK = 0.25
+
+/** How much of the damage gets through to the Rusty Knight. */
+export const STANCES = {
+  shield: { name: 'Shield up', takes: 0.5, means: 'half damage' },
+  sword: { name: 'Sword up', takes: 2, means: 'double damage' },
+}
+export type Stance = keyof typeof STANCES
+
+/** The stance of an enemy now, or `later` turns from now. */
+export const stanceOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): Stance | undefined => def.stances?.[(step + later) % def.stances.length]
 
 /** A squirrel drops an acorn when one hit does this much damage. */
 export const DROPS_AT = 10
@@ -300,6 +314,15 @@ export const ENEMIES = {
       { kind: 'heal', amount: 8 },
     ],
   },
+  knight: {
+    look: 'knight',
+    name: 'Rusty Knight',
+    hp: 120,
+    coins: 35,
+    stances: ['shield', 'sword'],
+    rule: 'With its shield up it takes half damage. With its sword up it takes double damage. That is also true for Burn and relics.',
+    pattern: [{ kind: 'raise' }, { kind: 'attack', damage: 20, hits: 1 }],
+  },
   queen: {
     look: 'queen',
     name: 'Queen Jelly',
@@ -345,5 +368,6 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'oak', stop: 'elite', name: 'Old Oak', enemies: [ENEMIES.oak], places: [890] },
+  { id: 'knight', stop: 'elite', name: 'Rusty Knight', enemies: [ENEMIES.knight], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
 ]

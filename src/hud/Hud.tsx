@@ -17,7 +17,7 @@ import { TopBar } from './TopBar'
 /** Where the bars float, in stage units. High enough to fit the status icons above the character. */
 const HERO_SPOT = { left: 385, top: 140 }
 const GROUND = 484
-const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - (def.colors ? 68 : 42) })
+const enemySpot = ({ x, def }: Enemy) => ({ left: x, top: GROUND - LOOKS[def.look].height - (def.colors || def.stances ? 68 : 42) })
 
 interface HudProps {
   combat: Combat
@@ -96,7 +96,7 @@ export function Hud(props: HudProps) {
       {phase !== 'intro' &&
         combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
-            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.weakened(enemy, enemy.burn, 'burn')} keepsBlock={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<EnemyStatuses combat={combat} enemy={enemy} />}>
+            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.received(enemy, enemy.burn, 'burn')} keepsBlock={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<EnemyStatuses combat={combat} enemy={enemy} />}>
               <IntentBadge combat={combat} enemy={enemy} />
             </Vitals>
           ) : null,

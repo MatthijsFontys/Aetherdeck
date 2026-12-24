@@ -1,6 +1,5 @@
 import { still } from '../art/enemy-pictures'
 import { mushroomPurpleArt } from '../art/mushroom'
-import { knightArt } from '../art/knight'
 import { otterArt } from '../art/otter'
 import { falconArt } from '../art/falcon'
 import { skunkArt } from '../art/skunk'
@@ -9,7 +8,6 @@ import type { RigArt } from '../art/rig'
 /** Enemies that are drawn, but not in the game yet. The scale is the one they need on the stage. */
 const DRAWN = {
   mushroomPurple: { art: mushroomPurpleArt, scale: 0.26 },
-  knight: { art: knightArt, scale: 0.28 },
   otter: { art: otterArt, scale: 0.247 },
   falcon: { art: falconArt, scale: 0.232 },
   skunk: { art: skunkArt, scale: 0.237 },

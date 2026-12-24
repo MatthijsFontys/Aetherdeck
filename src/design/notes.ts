@@ -79,7 +79,7 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
   { status: 'idea', name: 'Otter Alchemist', pictures: [], drawn: ['otter'], does: 'Throws another potion every turn: 12 damage, then 10 healing for itself, then a sleep potion (you draw 2 cards less), then a cleansing potion that washes away all its Burn and all your block. 46 health.', tests: 'You know what is coming. Can you use your Burn and your block before they are washed away?' },
   { status: 'game', name: 'Crystal Stag', pictures: ['stag'], does: 'An elite with 105 health. Changes colour every turn: Fire, Storm, Ward, Arcane. Cards of the colour it has now only do 25% of their damage, and Burn counts as Fire. You always see the next colour.', tests: 'Can you plan around one bad turn in four? Mixed decks have it a little easier.' },
   { status: 'game', name: 'Old Oak', pictures: ['oak'], does: 'An elite with 105 health. Binds one of your cards with its roots every turn, but never the only one you can play. Hits 7 damage twice, and heals itself.', tests: 'Do you have a plan B?' },
-  { status: 'idea', name: 'Rusty Knight', pictures: [], drawn: ['knight'], does: 'An elite with 110 health. With its shield up it takes half damage. With its sword up it hits for 20, but takes double damage.', tests: 'Do you save your best cards for the right turn?' },
+  { status: 'game', name: 'Rusty Knight', pictures: ['knight'], does: 'An elite with 120 health. With its shield up it takes half damage. With its sword up it hits for 20, but takes double damage. That is also true for Burn and relics.', tests: 'Do you save your best cards for the right turn?' },
 ]
 
 /** Notes on the relics in the game. Their names and texts come from combat/relics.ts. */

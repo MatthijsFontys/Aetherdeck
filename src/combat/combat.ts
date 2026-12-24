@@ -1,6 +1,6 @@
 import { amountOf, type MasteryName } from '../masteries'
 import { CARDS, type CardDef, type School, type Situation, type SpellId } from './cards'
-import { colorOf, DROPS_AT, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
+import { colorOf, DROPS_AT, stanceOf, STANCES, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
 import { RELICS, type RelicId } from './relics'
 
 export interface Unit {
@@ -377,7 +377,7 @@ export class Combat {
     if (target.dusty && !isEcho) return 0
     if (!def.damage) return null
     const full = this.damageOf(def, this.costOf(card), target, this.played + this.playing.length + 1)
-    const amount = this.weakened(target, full, def.id)
+    const amount = this.received(target, full, def.id)
     if (typeof def.damage !== 'function' && amount === full) return null
     return this.isDoubleStrike(def) ? amount * 2 : amount
   }
@@ -417,9 +417,11 @@ export class Combat {
     return id === 'lightning' && this.has('Double Strike') && this.reachable().length === 1
   }
 
-  /** What is left of the damage when the enemy has the colour of the magic. */
-  weakened(unit: Unit, amount: number, by: Hit['by']): number {
+  /** What damage becomes when the enemy has the colour of the magic, or a stance. */
+  received(unit: Unit, amount: number, by: Hit['by']): number {
     const enemy = this.enemies.find((e) => e === unit)
+    const stance = enemy && stanceOf(enemy)
+    if (amount && stance) return Math.max(1, Math.round(amount * STANCES[stance].takes))
     const school = by === 'burn' ? 'fire' : by === 'charge' ? CARDS.staticCharge.school : by in CARDS ? CARDS[by as SpellId].school : null
     if (!amount || !school || !enemy || colorOf(enemy) !== school) return amount
     return Math.max(1, Math.round(amount * WEAK))
@@ -593,7 +595,7 @@ export class Combat {
     const amounts = targets.map((target) => (target.dusty ? 0 : this.damageOf(def, cost, target, this.played)))
     const boosts = amounts.some(Boolean) ? this.boosts(def, cost) : []
     const twice = this.isDoubleStrike(def) && !dusty.length
-    await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...targets.map((t, i) => this.weakened(t, amounts[i], def.id))))
+    await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...targets.map((t, i) => this.received(t, amounts[i], def.id))))
     for (const mastery of boosts) this.use(mastery)
     const paid = this.affectHero(def, echo)
     if (!this.hero.hp) return
@@ -601,7 +603,7 @@ export class Combat {
     targets.forEach((target, i) => reached.includes(target) && this.affectEnemy(def, target, amounts[i]))
     if (twice && targets[0].hp > 0) {
       this.changed()
-      await this.stage.cast(def.id, [targets[0].id], this.weakened(targets[0], amounts[0], def.id))
+      await this.stage.cast(def.id, [targets[0].id], this.received(targets[0], amounts[0], def.id))
       this.damage(targets[0], amounts[0], def.id)
       this.use('Double Strike')
     }
@@ -783,6 +785,8 @@ export class Combat {
       }
       case 'bathe':
         return this.stage.special(enemy.id)
+      case 'raise':
+        return this.stage.special(enemy.id)
       case 'dig':
         await this.stage.special(enemy.id)
         enemy.under = true
@@ -849,7 +853,7 @@ export class Combat {
 
   /** Returns the damage that got through the block. */
   private damage(unit: Unit, amount: number, by: Hit['by']): number {
-    amount = this.weakened(unit, amount, by)
+    amount = this.received(unit, amount, by)
     if (by === 'enemy' && amount > unit.block && this.has('Soft Landing') && !this.uses['Soft Landing']) {
       unit.block += amountOf('Soft Landing')
       this.use('Soft Landing')

@@ -8,6 +8,7 @@ import { frogBassArt, frogSopranoArt, frogTenorArt } from './frogs'
 import { golemArt } from './golem'
 import { uri } from './icon'
 import { jellyfishArt } from './jellyfish'
+import { knightArt } from './knight'
 import { magpieArt } from './magpie'
 import { moleArt } from './mole'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
@@ -51,5 +52,6 @@ export const enemyPictures: Record<LookName, string> = {
   mole: still(moleArt, [-70, 0, 760, 630]),
   magpie: still(magpieArt, [30, 10, 830, 690]),
   oak: still(oakArt, [-20, -30, 940, 1000]),
+  knight: still(knightArt, [150, -50, 960, 1080]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

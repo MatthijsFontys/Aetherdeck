@@ -2,14 +2,14 @@ import { enemyPictures } from '../art/enemy-pictures'
 import { icons } from '../art/hud'
 import { crystals } from '../art/status'
 import type { Combat, Enemy } from '../combat/combat'
-import { coinText, colorOf, DROPS_AT, WEAK } from '../combat/enemies'
+import { coinText, colorOf, DROPS_AT, stanceOf, STANCES, WEAK } from '../combat/enemies'
 import { Status } from './Status'
 
 /** What an enemy is going to do, above its health bar. */
 export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   const intent = combat.intentOf(enemy)
-  // The colours already have their own text, and it is a long one.
-  const tip = (text: string) => (enemy.def.rule && !enemy.def.colors ? `${text}. ${enemy.def.rule}` : text)
+  // Colours and stances already have their own text, and it is a long one.
+  const tip = (text: string) => (enemy.def.rule && !enemy.def.colors && !enemy.def.stances ? `${text}. ${enemy.def.rule}` : text)
   if (intent.kind === 'attack') {
     const amount = intent.hits > 1 ? `${intent.damage}×${intent.hits}` : `${intent.damage}`
     if (!intent.hits) {
@@ -69,6 +69,13 @@ export function IntentBadge({ combat, enemy }: { combat: Combat; enemy: Enemy })
       </div>
     )
   }
+  if (intent.kind === 'raise') {
+    return (
+      <div className="intent" data-tip={tip('Will raise its sword, and attack the turn after that')}>
+        <img src={icons.raise} alt="Raise its sword" />
+      </div>
+    )
+  }
   if (intent.kind === 'flee') {
     return (
       <div className="intent" data-tip={tip('Will fly away')}>
@@ -104,6 +111,7 @@ export function EnemyStatuses({ combat, enemy }: { combat: Combat; enemy: Enemy 
   return (
     <>
       <ColorBadge enemy={enemy} />
+      <StanceBadge enemy={enemy} />
       {enemy.dusty && <Status icon={icons.dust} tip="Dusty: the next card that hits it only blows away the dust" />}
       {enemy.under && <Status icon={icons.dig} tip="Underground: your cards and relics cannot hit it now. Burn can" />}
       {enemy.stolen > 0 && <Status icon={icons.coin} amount={enemy.stolen} tip={`Stole ${enemy.stolen} of your coins. Beat it to get them back`} />}
@@ -118,6 +126,25 @@ function AcornStatus({ combat, enemy }: { combat: Combat; enemy: Enemy }) {
   const attack = enemy.def.pattern.find((intent) => intent.kind === 'attack')!
   const damage = `${combat.hitOf(enemy, attack.damage)}×${enemy.acorns}`
   return <Status icon={icons.acorn} amount={damage} tip={`${enemy.acorns} acorns: it will throw them for ${damage} damage. It drops one for every hit of ${DROPS_AT} damage or more`} />
+}
+
+/** How the Rusty Knight stands now, what that means, and how it stands next turn. */
+function StanceBadge({ enemy }: { enemy: Enemy }) {
+  const now = stanceOf(enemy)
+  const next = stanceOf(enemy, 1)
+  if (!now || !next) return null
+  const pictures = { shield: icons.shield, sword: icons.sword }
+  return (
+    <div className="colors" data-tip={`${STANCES[now].name}: it takes ${STANCES[now].means}, also from Burn and relics. Next turn it takes ${STANCES[next].means}.`}>
+      <span key={now} className={now}>
+        <img src={pictures[now]} alt="" />
+        takes {STANCES[now].means}
+      </span>
+      <small>
+        next <img src={pictures[next]} alt={STANCES[next].name} />
+      </small>
+    </div>
+  )
 }
 
 /** Which magic is weak against this enemy now, and which one next turn. */
