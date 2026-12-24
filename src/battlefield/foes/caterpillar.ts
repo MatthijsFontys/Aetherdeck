@@ -20,6 +20,26 @@ function crawl(s: BattleScene, foe: Character) {
   loop(s, foe, 'jaw', { rotation: { from: 0, to: -0.13 }, duration: 75, repeatDelay: 110 })
 }
 
+/** Inches in over the grass, and then looks up: you are in the way of its lunch. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const { act } = foe
+  const inches = 3
+  act.x = 490
+  await s.pause(delay)
+  for (let left = inches - 1; left >= 0; left--) {
+    // Its tail catches up and its back goes high. Then its front shoots forward.
+    foe.pose({ seg3: { x: -50, y: -170 }, seg4: { x: -115, y: -100 }, tail: { x: -160, y: 0 } }, 100, 'Quad.out')
+    await s.tween({ targets: act, x: '-=40', duration: 100, ease: 'Quad.out' })
+    foe.pose({ seg3: { x: 0, y: 0 }, seg4: { x: 0, y: 0 }, tail: { x: 0, y: 0 } }, 110, 'Quad.in')
+    await s.tween({ targets: act, x: left * 163, duration: 110, ease: 'Quad.in' })
+  }
+  foe.pose({ seg1: { rotation: 0.26, x: 24, y: -30 }, head: 0.2, leaf: -0.25 }, 130, 'Back.out')
+  await s.pause(240)
+  sfx('shuffle')
+  foe.relax(140)
+  await s.pause(80)
+}
+
 /** Takes three big bites, and swallows. */
 async function eat(s: BattleScene, foe: Character) {
   foe.pose({ leaf: 0.12, head: -0.06 }, 160, 'Quad.out')
@@ -59,6 +79,7 @@ async function hatch(s: BattleScene, foe: Character, appear: () => Character[]) 
 export const caterpillar: Look = {
   rig: 'caterpillar', scale: 0.225, height: 112, width: 161, middle: 50,
   remains: { texture: 'glow', tint: [0xb088f2, 0x5fd8d8, 0xffdc4a] },
+  enter,
   live: crawl,
   special: eat,
   become: hatch,
