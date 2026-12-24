@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Combat } from './combat/combat'
 import { Ending } from './hud/Ending'
 import { Explain } from './hud/Explain'
@@ -9,6 +9,7 @@ import { LeaveRun } from './hud/Settings'
 import { TestSetup, type TestFight } from './hud/TestSetup'
 import { Title } from './hud/Title'
 import { masteriesToPlay } from './masteries'
+import { loadSong, playMusic, type SongName } from './music'
 import type { Run } from './run'
 import { sfx } from './sfx'
 
@@ -31,6 +32,18 @@ export function App({ combat, run, showScene }: AppProps) {
   const [test, setTest] = useState<TestFight | null>(null)
   const [setup, setSetup] = useState(false)
 
+  const fight = useSyncExternalStore(combat.subscribe, () => (combat.settled ? 'done' : combat.phase === 'won' || combat.phase === 'lost' ? 'ending' : 'busy'))
+  const song = songFor()
+  useEffect(() => void playMusic(song), [song])
+
+  function songFor(): SongName | null {
+    if (screen === 'room') return run.here.kind === 'shop' || run.here.kind === 'mystery' ? 'shop' : 'meadow'
+    if (screen === 'ending') return 'ending'
+    if (screen !== 'fight' || fight === 'done') return 'meadow'
+    if (fight === 'ending') return null // room for the sound of winning or losing
+    return (test?.encounter.stop ?? run.here.kind) === 'boss' ? 'boss' : 'meadow'
+  }
+
   const go = async (next: Screen, { newRun = false, test = null, setup = false }: { newRun?: boolean; test?: TestFight | null; setup?: boolean } = {}) => {
     if (curtain) return // already on the way
     sfx('turn')
@@ -38,6 +51,7 @@ export function App({ combat, run, showScene }: AppProps) {
     await new Promise((done) => setTimeout(done, CURTAIN_MS))
     if (next === 'title' || next === 'fight') await showScene(next)
     if (newRun) run.begin()
+    if (next === 'map') for (const name of ['shop', 'boss', 'ending'] as const) void loadSong(name).catch(() => {}) // ready before you get there
     if (next === 'fight') {
       if (test) void combat.start(test.encounter, test.deck, test.relics, { masteries: masteriesToPlay() })
       else run.startFight()

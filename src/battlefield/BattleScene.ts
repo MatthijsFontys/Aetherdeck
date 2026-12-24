@@ -478,7 +478,6 @@ export class BattleScene extends Phaser.Scene implements Stage {
     // One tap with the staff opens the circle.
     hero.pose({ staffArm: { y: 0 }, cape: { rotation: 0.1, scaleX: 1 } }, 65, 'Quad.in')
     await this.pause(80)
-    sfx('thud')
     this.cameras.main.shake(90, 0.0016)
     hero.show(false)
     hero.shadow.x = hero.x

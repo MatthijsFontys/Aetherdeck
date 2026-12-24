@@ -9,9 +9,7 @@ import { loadPictures } from './art/pictures'
 import { BattleScene, PIXELS, STAGE_H, STAGE_W } from './battlefield/BattleScene'
 import { drawTextures } from './battlefield/textures'
 import { TitleScene } from './battlefield/TitleScene'
-import meadowMusic from './audio/fairy-adventure.ogg'
 import { Combat } from './combat/combat'
-import { playMusic } from './music'
 import { Run } from './run'
 import { sfx } from './sfx'
 
@@ -61,7 +59,6 @@ async function boot() {
     await battle.ready
   }
   createRoot(document.getElementById('hud')!).render(<App combat={combat} run={run} showScene={showScene} />)
-  void playMusic(meadowMusic) // loads in the background, so the title screen does not wait for it
   if (import.meta.env.DEV) Object.assign(window, { combat, run })
 }
 
