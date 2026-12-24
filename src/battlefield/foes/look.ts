@@ -62,6 +62,12 @@ export async function flyIn(s: BattleScene, foe: Character, delay: number) {
   await s.tween({ targets: foe.act, x: 0, rotation: 0, duration: 850, ease: 'Quad.out' })
 }
 
+/** Feet on the ground after a jump: flat for a moment, and then upright. */
+export async function touchDown(s: BattleScene, foe: Character) {
+  await s.tween({ targets: foe.act, y: 0, rotation: 0, scaleX: 1.16, scaleY: 0.8, duration: 60, ease: 'Quad.out' })
+  await s.tween({ targets: foe.act, scaleX: 1, scaleY: 1, duration: 180, ease: 'Back.out' })
+}
+
 /** Everyone keeps their own time, so a group never moves as one. */
 export const ownPace = () => 0.85 + Math.random() * 0.4
 
