@@ -23,6 +23,30 @@ function live(s: BattleScene, foe: Character) {
   CLOUDS.forEach((cloud, i) => loop(s, foe, cloud, { y: '-=20', alpha: { from: 1, to: 0.65 }, duration: 800 + i * 130 }))
 }
 
+/** Strolls in, turns its back to you, and flicks its tail. That is all it needs to say. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const { act, limbs } = foe
+  const [steps, stride] = [3, 170]
+  act.x = 490
+  limbs.scent1.setScale(0)
+  await s.pause(delay)
+  s.tweens.add({ targets: act, y: -11, duration: stride / 2, ease: 'Sine.out', yoyo: true, repeat: steps - 1 })
+  const swing = (from: number, to: number) => ({ rotation: { from, to }, yoyo: true, repeat: 1 })
+  foe.pose({ body: swing(-0.05, 0.05), tail: swing(0.1, -0.06), legs: swing(-0.12, 0.12) }, stride)
+  await s.tween({ targets: act, x: 0, duration: steps * stride, ease: 'Sine.out' })
+
+  foe.pose({ body: 0, legs: 0, tail: -0.25, tailTip: -0.1 }, 90, 'Quad.out')
+  await s.tween({ targets: act, scaleX: -1, duration: 90, ease: 'Sine.inOut' })
+  foe.pose({ tail: 0.38, tailTip: 0.12 }, 90, 'Quad.in')
+  await s.pause(90)
+  sfx('puff')
+  s.burst('glow', { x: foe.x - 65, y: foe.y - 85 }, 18, { tint: SCENT.slice(0, 2), y: { min: -55, max: 45 }, angle: { min: 150, max: 220 }, speed: { min: 60, max: 330 }, gravityY: -60, scale: { start: 0.5, end: 1.3 }, alpha: { start: 0.8, end: 0 }, lifespan: 650 })
+  await s.pause(130)
+  await s.tween({ targets: act, scaleX: 1, duration: 90, ease: 'Sine.inOut' })
+  foe.relax(240, 0, 'Back.out')
+  await s.pause(100)
+}
+
 /** A curl of scent that floats from the bottle to the mage. */
 async function waft(s: BattleScene, foe: Character, up: number) {
   const { x, y } = foe.jointPosition('bottle')
@@ -78,6 +102,7 @@ function smell(_: BattleScene, foe: Character, now: string, before = now) {
 export const skunk: Look = {
   rig: 'skunk', scale: SCALE, height: 160, width: 158, middle: 68,
   remains: { texture: 'glow', tint: [0x7a4a86, 0xfff0d8, 0xd8f25a] },
+  enter,
   live,
   attack: bonk,
   special: spray,
