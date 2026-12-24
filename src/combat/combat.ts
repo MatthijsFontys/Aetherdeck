@@ -471,7 +471,7 @@ export class Combat {
   }
 
   private async enemyTurn(enemy: Enemy) {
-    enemy.block = 0
+    if (!enemy.def.keepsBlock) enemy.block = 0
     if (enemy.burn > 0) {
       // Burn ignores block and gets one weaker every turn.
       this.damage(enemy, enemy.burn, 'burn')

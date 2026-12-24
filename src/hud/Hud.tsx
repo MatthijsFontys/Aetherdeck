@@ -93,7 +93,7 @@ export function Hud(props: HudProps) {
       {phase !== 'intro' &&
         combat.enemies.map((enemy) =>
           enemy.hp > 0 ? (
-            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.weakened(enemy, enemy.burn, 'burn')} style={enemySpot(enemy)} side="enemy" statuses={<ColorBadge enemy={enemy} />}>
+            <Vitals key={enemy.id} unit={enemy} burnDamage={combat.weakened(enemy, enemy.burn, 'burn')} blockStays={enemy.def.keepsBlock} style={enemySpot(enemy)} side="enemy" statuses={<ColorBadge enemy={enemy} />}>
               <IntentBadge combat={combat} enemy={enemy} />
             </Vitals>
           ) : null,
@@ -123,7 +123,7 @@ export function Hud(props: HudProps) {
   )
 }
 
-function Vitals({ unit, burnDamage = unit.burn, style, side, statuses, children }: { unit: Unit; burnDamage?: number; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
+function Vitals({ unit, burnDamage = unit.burn, blockStays, style, side, statuses, children }: { unit: Unit; burnDamage?: number; blockStays?: boolean; style: CSSProperties; side: 'hero' | 'enemy'; statuses?: ReactNode; children?: ReactNode }) {
   // Starts at the edge of the heart, so the last few health points stay visible.
   const width = unit.hp > 0 ? `calc(9px + (100% - 11px) * ${unit.hp / unit.maxHp})` : '0%'
   return (
@@ -144,7 +144,7 @@ function Vitals({ unit, burnDamage = unit.burn, style, side, statuses, children 
           </span>
         </div>
         {unit.block > 0 && (
-          <div key={unit.block} className="block" data-tip="Block: absorbs damage until this side's next turn">
+          <div key={unit.block} className="block" data-tip={blockStays ? 'Block: absorbs damage. This block stays between turns' : "Block: absorbs damage until this side's next turn"}>
             <img src={icons.shield} alt="Block" />
             <span>{unit.block}</span>
           </div>

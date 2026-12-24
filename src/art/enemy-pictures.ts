@@ -6,6 +6,7 @@ import { jellyfishArt } from './jellyfish'
 import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from './mushroom'
 import { queenArt } from './queen'
 import { svg, type RigArt } from './rig'
+import { snailArt } from './snail'
 import { stagArt } from './stag'
 
 /** A still picture of a character, for menus. `view` is the part of the drawing to show: x, y, width, height. */
@@ -23,5 +24,6 @@ export const enemyPictures: Record<LookName, string> = {
   golem: still(golemArt, [0, 0, 980, 980]),
   queen: still(queenArt, [0, 0, 1154, 1362]),
   stag: still(stagArt, [10, -60, 930, 1080]),
+  snail: still(snailArt, [-110, -50, 960, 750]),
   bumblebee: still(bumblebeeArt, [20, -70, 480, 520]),
 }

@@ -66,7 +66,7 @@ export const ENEMY_NOTES: { status: Status; name: string; pictures: LookName[]; 
   { status: 'idea', name: 'Daisy and Rose', pictures: [], drawn: ['rose', 'daisy'], does: 'Daisy heals them both, Rose attacks.', tests: 'Who do you beat first?' },
   { status: 'idea', name: 'Meadow Slime', pictures: [], drawn: ['slime'], does: 'At half health it splits into two small slimes.', tests: 'When do you hit hard, and when do you wait?' },
   { status: 'idea', name: 'Mole', pictures: [], drawn: ['mole', 'moleMound'], does: 'Attacks, then digs underground for a turn. You cannot hit it there, but Burn still works.', tests: 'Can you use a turn to prepare?' },
-  { status: 'idea', name: 'Snail Knight', pictures: [], drawn: ['snail'], does: 'Its block stays between turns, so its shell keeps growing.', tests: 'Are you quick enough?' },
+  { status: 'game', name: 'Snail Knight', pictures: ['snail'], does: 'Its block stays between turns, so its shell keeps growing.', tests: 'Are you quick enough?' },
   { status: 'idea', name: 'Greedy Magpie', pictures: [], drawn: ['magpie'], does: 'Steals 5 coins with every hit and flies away on the third turn. Beat it first and you get everything back, plus 20 coins.', tests: 'Do you go all in for the money?' },
   { status: 'idea', name: 'Spore Mushroom', pictures: [], drawn: ['mushroomPurple'], does: 'A purple one for the mushroom group. Puts cards in your deck that do nothing.', tests: 'Do you beat it first?' },
   { status: 'idea', name: 'Frog Choir', pictures: [], drawn: ['frogBass', 'frogTenor', 'frogSoprano'], does: 'Three frogs. They hit for 4 each while all three sing, for 3 with two, and the last one only for 1.', tests: 'How quickly can you beat the first one?' },

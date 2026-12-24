@@ -22,6 +22,8 @@ export interface EnemyDef {
   rule?: string
   /** Has another colour every turn. Damage of the colour it has now is weak, see `WEAK`. */
   colors?: School[]
+  /** Its block is not removed at the start of its turn. */
+  keepsBlock?: boolean
 }
 
 /** The order in which the Crystal Stag changes colour. */
@@ -95,6 +97,19 @@ export const ENEMIES = {
       { kind: 'puff', block: 0, strength: 2 },
     ],
   },
+  snail: {
+    look: 'snail',
+    name: 'Snail Knight',
+    hp: 38,
+    coins: 25,
+    keepsBlock: true,
+    rule: 'Its block stays between turns.',
+    pattern: [
+      { kind: 'attack', damage: 8, hits: 1, block: 12 },
+      { kind: 'attack', damage: 12, hits: 1 },
+      { kind: 'guard', block: 12 },
+    ],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -148,6 +163,7 @@ export const ENCOUNTERS: Encounter[] = [
   { id: 'jelly', stop: 'battle', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
   { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
   { id: 'bees', stop: 'battle', name: 'Bumblebees', enemies: Array(4).fill(ENEMIES.bumblebee), places: [625, 795, 965, 1135] },
+  { id: 'snail', stop: 'battle', name: 'Snail Knight', enemies: [ENEMIES.snail], places: [890] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
   { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
