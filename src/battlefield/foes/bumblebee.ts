@@ -1,7 +1,7 @@
 import { sfx } from '../../sfx'
 import type { BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
-import { float, loop, ownPace, type Look } from './look'
+import { float, flyIn, loop, ownPace, type Look } from './look'
 
 function live(s: BattleScene, foe: Character) {
   const pace = ownPace()
@@ -53,6 +53,7 @@ function showAnger(_: BattleScene, foe: Character, now: string) {
 export const bumblebee: Look = {
   rig: 'bumblebee', scale: 0.18, height: 126, width: 80, middle: 57,
   remains: { texture: 'glow', tint: [0xffc93c, 0x7a3a6a, 0xfff2c4] },
+  enter: flyIn,
   live,
   attack: sting,
   puff: rage,

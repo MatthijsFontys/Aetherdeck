@@ -28,7 +28,7 @@ function swap(foe: Character, now: string) {
 }
 
 function dirt(s: BattleScene, foe: Character, count: number) {
-  s.burst('shard', { x: foe.center.x, y: GROUND - 14 }, count, { tint: EARTH, x: { min: -46, max: 46 }, angle: { min: 215, max: 325 }, speed: { min: 90, max: 330 }, gravityY: 900, rotate: { start: 0, end: 260 }, scale: { start: 0.26, end: 0.1 }, lifespan: 620 })
+  s.burst('clod', { x: foe.center.x, y: GROUND - 14 }, count, { tint: EARTH, x: { min: -46, max: 46 }, angle: { min: 215, max: 325 }, speed: { min: 90, max: 330 }, gravityY: 900, rotate: { start: 0, end: 260 }, scale: { start: 0.26, end: 0.1 }, lifespan: 620 })
 }
 
 /** Sinks into its hole, which closes above it. */
@@ -45,6 +45,19 @@ function comeUp(s: BattleScene, foe: Character, ms: number) {
   foe.limbs.body.setScale(0.45, 0.12)
   foe.pose({ body: { scaleX: 1, scaleY: 1 } }, ms, 'Back.out')
   dirt(s, foe, 14)
+}
+
+/** Tunnels in from the side, and only then shows itself. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  swap(foe, 'under')
+  foe.act.x = 480
+  await s.pause(delay)
+  const trail = s.time.addEvent({ delay: 55, loop: true, callback: () => dirt(s, foe, 3) })
+  await s.tween({ targets: foe.act, x: 0, duration: 800, ease: 'Quad.out' })
+  trail.remove()
+  await s.pause(220)
+  comeUp(s, foe, 260)
+  await s.pause(260)
 }
 
 /** Digs its way to the mage and comes up right in front of him. */
@@ -74,7 +87,8 @@ async function goHome(s: BattleScene, foe: Character) {
 
 export const mole: Look = {
   rig: 'mole', scale: 0.262, height: 150, width: 160, middle: 79,
-  remains: { texture: 'shard', tint: EARTH },
+  remains: { texture: 'clod', tint: EARTH },
+  enter,
   live,
   attack: ambush,
   special: (s, foe) => dig(s, foe),

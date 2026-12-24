@@ -200,7 +200,7 @@ export const SPELLS: Record<SpellId, Cast> = {
       Array.from({ length: shards }, (_, i) => {
         const angle = (i / shards) * Math.PI * 2
         const from = { x: center.x + Math.cos(angle) * 92, y: center.y + Math.sin(angle) * 92 }
-        return missile(s, 'shard', from, target.center, { scale: 0.6, bend: Math.sin(angle) * 120, ms: 280 + i * 16, tint: MANA, trail: 0.3, spin: 540 })
+        return missile(s, 'gem', from, target.center, { scale: 0.6, bend: Math.sin(angle) * 120, ms: 280 + i * 16, tint: MANA, trail: 0.3, spin: 540 })
       }),
     )
     sfx('hitArcane')
@@ -416,7 +416,7 @@ interface Flight {
 /** Something that flies along a curve with a glowing trail. */
 export async function missile(s: BattleScene, texture: string, from: Point, to: Point, { scale, bend, ms, tint, trail: size, spin }: Flight) {
   const image = s.add.image(from.x, from.y, texture).setScale(scale * 0.3).setDepth(50)
-  if (texture === 'glow') image.setTint(tint[0])
+  if (texture === 'glow' || texture === 'gem') image.setTint(tint[0]) // the others have their own colours
   const trail = s.add
     .particles(0, 0, 'glow', { speed: { min: 5, max: 40 }, scale: { start: size, end: 0 }, alpha: { start: 0.6, end: 0 }, tint, lifespan: 340, frequency: 11 })
     .setDepth(49)

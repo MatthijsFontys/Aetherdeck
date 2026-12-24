@@ -157,7 +157,7 @@ export class Combat {
 
   /** Called once when the fight is over, before the result is shown. */
   private onEnd?: (won: boolean) => void
-  /** An enemy took this many of your coins. */
+  /** An enemy took this many of your coins. Below zero when you get them back. */
   private onStolen?: (coins: number) => void
 
   /** Goes up on every change, so React knows when to render. */
@@ -984,6 +984,7 @@ export class Combat {
     }
     if (!won) this.jump(fallen)
     await Promise.all(fallen.map((e) => this.stage.die(e.id)))
+    for (const { stolen } of fallen) if (stolen) this.onStolen?.(-stolen)
     if (!won && fallen.length) await this.checkEnd() // the Burn that jumped can make the next one explode
     if (won) {
       await wait(500)

@@ -45,7 +45,7 @@ async function hide(s: BattleScene, foe: Character) {
 
 export const snail: Look = {
   rig: 'snail', scale: 0.235, height: 165, width: 185, middle: 78,
-  remains: { texture: 'shard', tint: [0xc3d5e8, 0x86a1c2, 0xf2c063] },
+  remains: { texture: 'spark', tint: [0xc3d5e8, 0x86a1c2, 0xf2c063] },
   live,
   attack: joust,
   guard: hide,
