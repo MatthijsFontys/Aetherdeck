@@ -1,9 +1,9 @@
 import type { School } from '../../combat/cards'
 import { colorOf, STAG_COLORS } from '../../combat/enemies'
 import { sfx } from '../../sfx'
-import type { BattleScene } from '../BattleScene'
+import { GROUND, type BattleScene } from '../BattleScene'
 import type { Character } from '../Character'
-import { loop, type Look } from './look'
+import { loop, rest, type Look } from './look'
 
 /** The crystals, from the head down, and where they are from the middle of the body. Every colour has its own set. */
 const CRYSTALS = { antlers: { x: -66, y: -118 }, mane: { x: -14, y: -62 }, crystals: { x: 24, y: -32 }, gem: { x: -53, y: 2 } }
@@ -25,8 +25,65 @@ function live(s: BattleScene, foe: Character) {
   for (const color of STAG_COLORS) loop(s, foe, part('gem', color), { scale: 1.07, alpha: 0.82, duration: 700 })
 }
 
-function gallop(foe: Character, stride: number, steps: number) {
-  LEGS.forEach((leg, i) => foe.pose({ [leg]: { rotation: { from: i % 2 ? -0.3 : 0.3, to: i % 2 ? 0.3 : -0.3 }, yoyo: true, repeat: steps } }, stride))
+function gallop(foe: Character, stride: number, steps: number, reach = 0.3) {
+  LEGS.forEach((leg, i) => foe.pose({ [leg]: { rotation: { from: i % 2 ? -reach : reach, to: i % 2 ? reach : -reach }, yoyo: true, repeat: steps } }, stride))
+}
+
+/** Crystals shoot up out of the grass, in a fan around the tallest one. `sizes` is in stage units. */
+function sprout(s: BattleScene, field: Phaser.GameObjects.Container, x: number, tint: number, sizes: number[]) {
+  sizes.forEach((size, i) => {
+    const side = i % 2 ? 1 : -1
+    const lean = side * Math.ceil(i / 2)
+    const crystal = s.add.image(x + lean * size * 0.24, GROUND + 6, 'gem').setOrigin(0.5, 0.9).setTint(tint).setRotation(lean * 0.3).setDisplaySize(size * 0.4, size)
+    field.addAt(crystal, 0)
+    s.tweens.add({ targets: crystal, scaleY: { from: 0, to: crystal.scaleY }, duration: 170, delay: i * 25, ease: 'Back.out' })
+  })
+}
+
+/** Gallops in while crystals grow in its footsteps, leaps over the last bit, and lowers its antlers. */
+async function enter(s: BattleScene, foe: Character, delay: number) {
+  const tint = GLOW[foe.state as School]
+  const field = s.add.container()
+  s.children.moveBelow(field, foe.root)
+  s.events.once('sleep', () => field.destroy())
+  foe.act.x = 560
+  await rest(s, delay)
+
+  sfx('wind')
+  gallop(foe, 85, 4, 0.6)
+  foe.pose({ body: { rotation: { from: 0.05, to: -0.05 }, yoyo: true, repeat: 4 } }, 85)
+  s.tweens.add({ targets: foe.act, y: -14, duration: 85, ease: 'Sine.out', yoyo: true, repeat: 2 })
+  s.tweens.add({ targets: foe.act, x: 190, duration: 460 })
+  for (let i = 0; i < 4; i++) {
+    await rest(s, 115)
+    sprout(s, field, foe.x + foe.act.x + 60, tint, [52, 38, 30])
+  }
+
+  foe.pose({ body: 0.16, neck: 0.1, legFrontL: 0.75, legFrontR: 0.55, legBackL: -0.55, legBackR: -0.4 }, 130, 'Quad.out')
+  s.tweens.chain({ targets: foe.act, tweens: [{ y: -115, duration: 170, ease: 'Quad.out' }, { y: 0, duration: 150, ease: 'Quad.in' }] })
+  s.tweens.add({ targets: foe.act, x: 0, duration: 320 })
+  await rest(s, 180)
+  foe.pose({ body: -0.08, legFrontL: -0.15, legFrontR: 0, legBackL: 0.2, legBackR: 0.1 }, 140, 'Quad.in')
+  await rest(s, 140)
+
+  // The landing. It stands proud in the light of its crystals.
+  sfx('shield')
+  s.ring({ x: foe.x - 10, y: foe.center.y }, tint, 2.6, 480)
+  sprout(s, field, foe.x - 130, tint, [92, 66, 58, 40])
+  sprout(s, field, foe.x + 125, tint, [118, 84, 76, 50])
+  const light = s.add.image(foe.x - 10, foe.center.y, 'glow').setTint(tint)
+  field.addAt(light, 0)
+  s.tweens.add({ targets: light, scale: { from: 2, to: 8 }, alpha: { from: 1, to: 0 }, duration: 500, ease: 'Quad.out' })
+  foe.pose({ body: 0, neck: 0.12, head: 0.08, legFrontL: 0, legFrontR: 0, legBackL: 0, legBackR: 0 }, 170, 'Back.out')
+  await rest(s, 330)
+
+  // The crystals burst as it lowers its antlers.
+  foe.pose({ neck: -0.3, head: -0.2, legFrontL: -0.2 }, 170, 'Quad.inOut')
+  await rest(s, 120)
+  for (const { x } of field.list.filter((crystal) => crystal !== light) as Phaser.GameObjects.Image[]) s.burst('gem', { x, y: GROUND - 26 }, 2, { tint, y: { min: -36, max: 16 }, angle: { min: 210, max: 330 }, speed: { min: 90, max: 260 }, gravityY: 800, rotate: { start: 0, end: 200 }, scale: { start: 0.3, end: 0.08 }, lifespan: 520 })
+  field.destroy()
+  await rest(s, 190)
+  foe.relax(260)
 }
 
 /** Rears up, charges with its antlers down and throws its head up. The second blow is another swing. */
@@ -93,6 +150,7 @@ function changeColor(s: BattleScene, foe: Character, now: string, before?: strin
 export const stag: Look = {
   rig: 'stag', scale: 0.257, height: 266, width: 231, middle: 110,
   remains: { texture: 'gem', tint: Object.values(GLOW) },
+  enter,
   live,
   attack: charge,
   guard: stamp,
