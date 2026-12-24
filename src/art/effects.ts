@@ -12,7 +12,9 @@ export const effects: Record<string, string> = {
   petal: svg('0 0 24 24', 36, 36, '', '<path d="M4 20 Q2 6 20 4 Q22 18 4 20Z" fill="#ffc4dc" stroke="#f29cc0" stroke-width="1.5"/>'),
   flame: svg('0 0 48 48', 72, 72, '', '<path d="M25 3 C28 14 41 18 40 31 C39 41 32 45 24 45 C15 45 8 40 8 30 C8 22 14 20 15 12 C20 15 21 19 21 22 C25 17 26 11 25 3Z" fill="#ff6b2c" stroke="#b5351d" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 22 C27 28 33 30 32 36 C31 41 28 42 24 42 C19 42 16 39 17 34 C18 30 21 31 25 22Z" fill="#ffd24a"/>'),
   ring: svg('0 0 200 200', 300, 300, '', '<circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="12"/>'),
-  shard: svg('0 0 60 60', 90, 90, '', '<path d="M6 34 L50 5 L40 32 L20 55Z" fill="#c9efff" fill-opacity=".85" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M50 5 L24 34 L6 34Z" fill="#fff" opacity=".6"/><path d="M24 34 L40 32 L20 55Z" fill="#a99bff" opacity=".5"/>'),
+  // Both are white, so a tint gives them their colour.
+  clod: svg('0 0 48 44', 72, 66, '', '<path d="M7 25 C4 15 13 7 22 7 C29 3 40 9 41 18 C47 26 40 37 31 37 C22 42 9 37 7 25Z" fill="#e4dcd6" stroke="#6b5650" stroke-width="3.5" stroke-linejoin="round"/><path d="M13 21 C14 14 21 11 27 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M36 25 C35 31 30 33 24 33" fill="none" stroke="#a8948c" stroke-width="4" stroke-linecap="round"/>'),
+  gem: svg('0 0 32 56', 48, 84, '', '<path d="M16 3 L28 16 V38 L16 53 L4 38 V16Z" fill="#e6e6f2" stroke="#7c7ca6" stroke-width="3" stroke-linejoin="round"/><path d="M16 3 L12 18 L4 16Z M16 3 L28 16 L12 18Z" fill="#fff"/><path d="M12 18 V40 L16 53 L28 38 V16Z" fill="#b9b9d8" opacity=".6"/><path d="M8 21 V34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'),
   drop: svg('0 0 40 56', 60, 84, '', '<path d="M20 3 C24 16 36 26 36 38 A16 16 0 0 1 4 38 C4 26 16 16 20 3Z" fill="#fff" fill-opacity=".85"/><path d="M11 38 Q11 46 18 49" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'),
   fireball: fireballArt.projectile,
   arcane: svg(

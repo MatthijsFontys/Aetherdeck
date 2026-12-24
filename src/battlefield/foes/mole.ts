@@ -28,7 +28,7 @@ function swap(foe: Character, now: string) {
 }
 
 function dirt(s: BattleScene, foe: Character, count: number) {
-  s.burst('shard', { x: foe.center.x, y: GROUND - 14 }, count, { tint: EARTH, x: { min: -46, max: 46 }, angle: { min: 215, max: 325 }, speed: { min: 90, max: 330 }, gravityY: 900, rotate: { start: 0, end: 260 }, scale: { start: 0.26, end: 0.1 }, lifespan: 620 })
+  s.burst('clod', { x: foe.center.x, y: GROUND - 14 }, count, { tint: EARTH, x: { min: -46, max: 46 }, angle: { min: 215, max: 325 }, speed: { min: 90, max: 330 }, gravityY: 900, rotate: { start: 0, end: 260 }, scale: { start: 0.26, end: 0.1 }, lifespan: 620 })
 }
 
 /** Sinks into its hole, which closes above it. */
@@ -87,7 +87,7 @@ async function goHome(s: BattleScene, foe: Character) {
 
 export const mole: Look = {
   rig: 'mole', scale: 0.262, height: 150, width: 160, middle: 79,
-  remains: { texture: 'shard', tint: EARTH },
+  remains: { texture: 'clod', tint: EARTH },
   enter,
   live,
   attack: ambush,

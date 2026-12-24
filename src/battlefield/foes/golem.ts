@@ -27,10 +27,10 @@ async function slam(s: BattleScene, foe: Character) {
   sfx('boom')
   s.cameras.main.shake(260, 0.006)
   const at = { x: s.hero.x + 90, y: foe.y - 4 }
-  s.burst('shard', at, 10, { tint: [0xb9ad9c, 0x8f8578], angle: { min: 210, max: 330 }, speed: { min: 120, max: 340 }, gravityY: 900, scale: { start: 0.3, end: 0.1 }, lifespan: 700 })
+  s.burst('clod', at, 10, { tint: [0xb9ad9c, 0x8f8578], angle: { min: 210, max: 330 }, speed: { min: 120, max: 340 }, gravityY: 900, scale: { start: 0.3, end: 0.1 }, lifespan: 700 })
   s.burst('glow', at, 12, { tint: 0xe9dfc4, angle: { min: 180, max: 360 }, speed: { min: 30, max: 130 }, scale: { start: 0.5, end: 1.1 }, alpha: { start: 0.5, end: 0 }, lifespan: 700 })
   s.tweens.add({ targets: armL, rotation: -0.03, duration: 500, delay: 100, ease: 'Sine.inOut', onComplete: () => foe.sway('armL', -0.03, 0.045, 2300) })
   s.tweens.add({ targets: foe.act, x: 0, rotation: 0, duration: 600, delay: 120, ease: 'Sine.inOut' })
 }
 
-export const golem: Look = { rig: 'golem', scale: 0.287, height: 260, width: 240, middle: 130, remains: { texture: 'shard', tint: [0xb9ad9c, 0x8f8578, 0x7fae58] }, live, attack: slam }
+export const golem: Look = { rig: 'golem', scale: 0.287, height: 260, width: 240, middle: 130, remains: { texture: 'clod', tint: [0xb9ad9c, 0x8f8578, 0x7fae58] }, live, attack: slam }

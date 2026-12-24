@@ -343,7 +343,7 @@ export class BattleScene extends Phaser.Scene implements Stage {
     sfx('pop')
     foe.show(false)
     this.ring(foe.center, 0xffffff, 1.9 * size)
-    this.burst(texture, foe.center, Math.round(26 * size), { tint: tint ?? 0xffffff, speed: { min: 80, max: 420 }, gravityY: -60, scale: { start: 0.8, end: 0.1 }, lifespan: 1300 })
+    this.burst(texture, foe.center, Math.round(26 * size), { tint: tint ?? 0xffffff, speed: { min: 80, max: 420 }, gravityY: -60, rotate: { min: -70, max: 70 }, scale: { start: 0.8, end: 0.1 }, lifespan: 1300 })
     this.burst('star', foe.center, 12, { speed: { min: 160, max: 420 }, gravityY: 700, scale: { start: 0.55, end: 0.2 }, lifespan: 1200, rotate: { start: 0, end: 360 } })
     await look.beaten?.(this, foe, foe.state)
   }

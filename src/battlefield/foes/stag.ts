@@ -58,7 +58,7 @@ async function stamp(s: BattleScene, foe: Character) {
   foe.pose({ body: 0, legFrontL: 0.1, legFrontR: 0 }, 100, 'Quad.in')
   await s.pause(100)
   s.shine(foe)
-  s.burst('shard', { x: foe.x - 40, y: foe.y - 6 }, 7, { tint: GLOW[foe.state as School], angle: { min: 200, max: 340 }, speed: { min: 120, max: 280 }, gravityY: 800, scale: { start: 0.24, end: 0.08 }, lifespan: 600 })
+  s.burst('gem', { x: foe.x - 40, y: foe.y - 6 }, 7, { tint: GLOW[foe.state as School], angle: { min: 200, max: 340 }, speed: { min: 120, max: 280 }, gravityY: 800, scale: { start: 0.24, end: 0.08 }, lifespan: 600 })
   foe.relax(300, 120)
   await s.pause(350)
 }
@@ -92,7 +92,7 @@ function changeColor(s: BattleScene, foe: Character, now: string, before?: strin
 
 export const stag: Look = {
   rig: 'stag', scale: 0.257, height: 266, width: 231, middle: 110,
-  remains: { texture: 'shard', tint: Object.values(GLOW) },
+  remains: { texture: 'gem', tint: Object.values(GLOW) },
   live,
   attack: charge,
   guard: stamp,
