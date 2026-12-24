@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { icons } from '../art/hud'
-import { portrait } from '../art/portrait'
 import type { Combat } from '../combat/combat'
 import { coinText } from '../combat/enemies'
+import { getHero, HEROES } from '../heroes'
 import type { Run } from '../run'
 import { MasteryBar, RelicBar } from './Relics'
 
@@ -23,7 +23,7 @@ export function TopBar({ run, combat, onMap, onCards, onSettings }: TopBarProps)
     <header className="topbar">
       {onCards && (
         <div className="portrait">
-          <img src={portrait} alt="Mage" />
+          <img src={HEROES[getHero()].portrait} alt={HEROES[getHero()].name} />
         </div>
       )}
       {onMap && <Progress run={run} onMap={onMap} />}

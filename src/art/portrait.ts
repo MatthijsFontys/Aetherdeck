@@ -1,9 +1,14 @@
 import { uri } from './icon'
 import { mageArt } from './mage'
+import { mageGirlArt } from './mage-girl'
 import { svg } from './rig'
 
-/** Head and shoulders of the mage, cut from the same drawing as on the battlefield. */
 const LEFT_OUT = ['staffArm', 'swirl', 'orb']
-const parts = mageArt.parts.filter((part) => !part.hidden && !LEFT_OUT.includes(part.name))
+const FRAMES = { mage: { art: mageArt, view: '358 72 292 292' }, mageGirl: { art: mageGirlArt, view: '352 88 270 270' } }
 
-export const portrait = uri(svg('358 72 292 292', 300, 300, mageArt.defs, parts.map((part) => part.svg).join('')))
+/** Head and shoulders of a mage, cut from the same drawing as on the battlefield. */
+export function portrait(name: keyof typeof FRAMES): string {
+  const { art, view } = FRAMES[name]
+  const parts = art.parts.filter((part) => !part.hidden && !LEFT_OUT.includes(part.name))
+  return uri(svg(view, 300, 300, art.defs, parts.map((part) => part.svg).join('')))
+}

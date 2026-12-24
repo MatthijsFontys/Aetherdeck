@@ -3,6 +3,7 @@ import { uri } from '../art/icon'
 import { mapIcons } from '../art/map-icons'
 import { mapProps } from '../art/map-props'
 import { mapScene } from '../art/map-scene'
+import { getHero, HEROES } from '../heroes'
 import type { Stop, StopKind } from '../map'
 import type { Run } from '../run'
 import { sfx } from '../sfx'
@@ -143,7 +144,7 @@ export function MapBoard({ run, onTravel }: { run: Run; onTravel?: (id: number) 
         )
       })}
       <div className="pawn" style={{ left: here.x, top: here.y }}>
-        <img key={here.id} src={stopArt.pawn} alt="You are here" />
+        <img key={here.id} src={stopArt[HEROES[getHero()].pawn]} alt="You are here" />
       </div>
     </div>
   )
