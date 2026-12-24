@@ -152,6 +152,8 @@ export class Combat {
   private played = 0
   /** Cards of each kind of magic you played this turn. Counts from the click, because the next card may get cheaper. */
   private playedOf: Partial<Record<School, number>> = {}
+  /** Whether you already played an Arcane card that costs mana this turn. */
+  private paidArcane = false
   private hasPaid = false
   /** Arcane cards you played this fight, for Stargazer. Also counts from the click. */
   private stars = 0
@@ -281,9 +283,9 @@ export class Combat {
     return school === 'fire' && this.has('Hot Start') && !this.uses['Hot Start']
   }
 
-  /** What the Storm cards of this turn take off your first Arcane card. */
-  private overcharge({ school }: CardDef) {
-    return school === 'arcane' && this.has('Overcharge') && !this.playedOf.arcane ? (this.playedOf.storm ?? 0) * amountOf('Overcharge') : 0
+  /** What the Storm cards of this turn take off your first Arcane card. Cards that are always free do not use it up. */
+  private overcharge({ school, cost }: CardDef) {
+    return school === 'arcane' && cost && this.has('Overcharge') && !this.paidArcane ? (this.playedOf.storm ?? 0) * amountOf('Overcharge') : 0
   }
 
   /** The third card of the same magic this turn, with the Pure Crystal. */
@@ -332,11 +334,15 @@ export class Combat {
     this.mana -= cost
     if (this.isPure(card.def)) this.use('pureCrystal')
     if (this.isHotStart(card.def)) this.use('Hot Start')
-    if (card.def.cost && this.overcharge(card.def)) this.use('Overcharge')
+    if (this.overcharge(card.def)) this.use('Overcharge')
     this.playedOf[card.def.school] = (this.playedOf[card.def.school] ?? 0) + 1
     if (card.def.school === 'arcane') {
-      this.stars++
-      if (this.has('Stargazer')) this.use('Stargazer')
+      if (card.def.cost) this.paidArcane = true
+      if (card.def.id === 'supernova') this.stars = 0
+      else {
+        this.stars++
+        if (this.has('Stargazer')) this.use('Stargazer')
+      }
     }
     this.hand = this.hand.filter((c) => c !== card)
     this.playing = [...this.playing, card]
@@ -530,6 +536,7 @@ export class Combat {
     this.hasPaid = false
     this.played = 0
     this.playedOf = {}
+    this.paidArcane = false
     this.phase = 'player'
     this.sound('turn')
     let cards = HAND_SIZE - this.sleepy

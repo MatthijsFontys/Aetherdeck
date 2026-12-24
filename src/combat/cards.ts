@@ -63,8 +63,8 @@ export const CARDS: Record<SpellId, CardDef> = {
   fireball: { id: 'fireball', school: 'fire', name: 'Fireball', cost: 1, target: 'enemy', damage: 7, burn: 2, text: 'Deal {7} damage. Apply {2 Burn}.' },
   kindle: { id: 'kindle', school: 'fire', name: 'Kindle', cost: 1, target: 'enemy', burn: 4, text: 'Apply {4 Burn}.' },
   combust: { id: 'combust', school: 'fire', name: 'Combust', cost: 2, target: 'enemy', damage: ({ burn }) => 3 * burn, uses: 'burn', text: 'Use up all {Burn}. Deal {3×} that much damage.' },
-  stoke: { id: 'stoke', school: 'fire', name: 'Stoke', cost: 1, target: 'enemy', doubleBurn: true, text: '{Double} the enemy’s {Burn}.' },
-  flameWave: { id: 'flameWave', school: 'fire', name: 'Flame Wave', cost: 2, target: 'all', damage: 5, burn: 2, text: 'Deal {5} damage and apply {2 Burn} to ALL enemies.' },
+  stoke: { id: 'stoke', school: 'fire', name: 'Stoke', cost: 2, target: 'enemy', doubleBurn: true, text: '{Double} the enemy’s {Burn}.' },
+  flameWave: { id: 'flameWave', school: 'fire', name: 'Flame Wave', cost: 2, target: 'all', damage: 5, burn: 4, text: 'Deal {5} damage and apply {4 Burn} to ALL enemies.' },
 
   lightning: { id: 'lightning', school: 'storm', name: 'Lightning Bolt', cost: 1, target: 'all', damage: 5, text: 'Deal {5} damage to ALL enemies.' },
   spark: { id: 'spark', school: 'storm', name: 'Spark', cost: 0, target: 'enemy', damage: 3, returns: true, text: 'Deal {3} damage. {Returns to your hand} and costs {1} more this turn.' },
@@ -73,7 +73,7 @@ export const CARDS: Record<SpellId, CardDef> = {
   staticCharge: { id: 'staticCharge', school: 'storm', name: 'Static Charge', cost: 1, target: 'self', charge: 2, text: 'This turn, every next card also deals {2} damage.' },
 
   shield: { id: 'shield', school: 'ward', name: 'Mystic Bubble', cost: 1, target: 'self', block: 6, text: 'Gain {6} block.' },
-  shatter: { id: 'shatter', school: 'ward', name: 'Shatter', cost: 2, target: 'enemy', damage: ({ block }) => 3 * block, uses: 'block', text: 'Deal {3×} your {block}. Then lose half of it.' },
+  shatter: { id: 'shatter', school: 'ward', name: 'Shatter', cost: 2, target: 'enemy', damage: ({ block }) => 2 * block, uses: 'block', text: 'Deal {2×} your {block}. Then lose half of it.' },
   healingRain: { id: 'healingRain', school: 'ward', name: 'Healing Rain', cost: 1, target: 'self', heal: 7, text: 'Heal {7} health.' },
   moonwell: { id: 'moonwell', school: 'ward', name: 'Moonwell', cost: 2, target: 'self', block: 8, heal: 5, text: 'Gain {8} block. Heal {5} health.' },
   radiance: { id: 'radiance', school: 'ward', name: 'Radiance', cost: 1, target: 'enemy', damage: ({ healed, radiances }) => healed * (radiances + 1), text: 'Deal what you {healed} this turn. The next one does it {once more}.' },

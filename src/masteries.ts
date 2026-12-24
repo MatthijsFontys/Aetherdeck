@@ -68,11 +68,11 @@ export const BIG_MASTERIES: BigMastery[] = [
   { name: 'Boiling Point', needs: { fire: 4 }, text: 'When an enemy reaches 15 Burn, it explodes. 45 damage to ALL enemies, and its Burn is gone.', amount: 45 },
   { name: 'Firestorm', needs: { fire: 2, storm: 2 }, text: 'Every third card in a turn applies 2 Burn to ALL enemies.', amount: 2 },
   { name: 'Thunder Echo', needs: { storm: 4 }, text: 'The first card you play each turn is played twice.' },
-  { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'Your first Arcane card each turn costs 1 less for every Storm card you played before it.', amount: 1 },
+  { name: 'Overcharge', needs: { storm: 2, arcane: 2 }, text: 'The first Arcane card you pay mana for each turn costs 1 less for every Storm card before it.', amount: 1 },
   { name: 'Static Shield', needs: { storm: 2, ward: 2 }, text: 'Every third card in a turn gives 4 block.', amount: 4 },
   { name: 'Unbreakable', needs: { ward: 4 }, text: 'You keep your block between turns.' },
   { name: 'Blood Shield', needs: { ward: 2, arcane: 2 }, text: 'You can pay health costs with block.' },
-  { name: 'Stargazer', needs: { arcane: 4 }, text: 'Start with a Supernova instead of a Fireball. Every Arcane card you play makes Supernova cost 1 less, until the end of the fight.', amount: 1, start: { card: 'supernova', insteadOf: 'fireball' } },
+  { name: 'Stargazer', needs: { arcane: 4 }, text: 'Start with a Supernova instead of a Fireball. Every other Arcane card makes it cost 1 less, until you play it.', amount: 1, start: { card: 'supernova', insteadOf: 'fireball' } },
   { name: 'Burning Blood', needs: { fire: 2, arcane: 2 }, text: 'Health you pay also becomes Burn on the enemy.' },
   { name: 'Smoke Screen', needs: { fire: 2, ward: 2 }, text: 'When Burn deals damage, you gain half of it as block.', amount: 0.5 },
 ]
