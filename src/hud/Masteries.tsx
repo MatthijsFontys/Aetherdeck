@@ -68,6 +68,7 @@ export function Masteries({ onClose }: { onClose: () => void }) {
                 className={`${option === big ? 'active' : ''} ${reach ? '' : 'far'} ${option === goal ? 'goal' : ''}`}
                 style={{ ...colorsOf(option), left: 160 + Math.cos(angle) * 138, top: 160 + Math.sin(angle) * 138 }}
                 aria-label={`${option.name}: ${option.text}`}
+                data-explain={option.text}
                 onMouseEnter={() => setGoal(option)}
                 onMouseLeave={() => setGoal(null)}
                 onFocus={() => setGoal(option)}
@@ -114,7 +115,7 @@ function Branch({ school, chosen, beside, wanted, onToggle }: BranchProps) {
           const state = has ? 'taken' : canTakeMore(chosen) ? 'open' : 'closed'
           return (
             <li key={mastery.name} className={`${state} ${wanted.includes(mastery) ? 'needed' : ''}`}>
-              <button aria-pressed={has} aria-label={`${mastery.name}: ${mastery.text}`} data-tip={mastery.text} onClick={() => onToggle(mastery)}>
+              <button aria-pressed={has} aria-label={`${mastery.name}: ${mastery.text}`} data-tip={mastery.text} data-explain={mastery.text} onClick={() => onToggle(mastery)}>
                 <img src={masteryArt(mastery.name)} alt="" />
               </button>
               <span>{mastery.name}</span>

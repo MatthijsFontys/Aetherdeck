@@ -82,7 +82,7 @@ function Relics() {
         {Object.values(RELICS)
           .filter((relic) => relic.size === size)
           .map((relic) => (
-            <li key={relic.id}>
+            <li key={relic.id} data-explain={relic.text}>
               <img src={relicArt(relic.name)} alt="" />
               <p>
                 <strong>{relic.name}</strong>

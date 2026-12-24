@@ -97,6 +97,7 @@ function Offer({ ware, fullPrice = ware.price, name, tip, coins, onClick, childr
       className={`ware ${tooDear ? 'dear' : ''} ${refused ? 'refused' : ''}`}
       aria-label={`Buy ${name} for ${ware.price} coins`}
       data-tip={tip}
+      data-explain={tip}
       onClick={() => {
         if (tooDear) setRefused(refused + 1)
         onClick()

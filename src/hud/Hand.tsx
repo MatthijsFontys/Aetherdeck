@@ -150,7 +150,7 @@ export function CardFace({ def: look, className = '', fallbackArt, now = null, c
   const frame = cardFrames[look.school]
   const printed = look.text.split(/[{}]/)
   return (
-    <div className={`card ${look.school} ${className}`}>
+    <div className={`card ${look.school} ${className}`} data-explain={look.text}>
       <img className="frame" src={frame.back} alt="" draggable={false} />
       <img className="art" src={cardArt(look.name) ?? fallbackArt} alt="" decoding="sync" draggable={false} />
       <img className="frame" src={frame.front} alt="" draggable={false} />

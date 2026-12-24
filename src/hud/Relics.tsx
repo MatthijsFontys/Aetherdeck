@@ -56,6 +56,7 @@ export function RelicChoice({ offer, onChoose }: { offer: RelicId[]; onChoose: (
           <button
             key={id}
             aria-label={`Choose ${RELICS[id].name}`}
+            data-explain={RELICS[id].text}
             onClick={() => {
               sfx('relic')
               onChoose(id)

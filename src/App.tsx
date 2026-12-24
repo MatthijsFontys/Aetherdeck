@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Combat } from './combat/combat'
 import { Ending } from './hud/Ending'
+import { Explain } from './hud/Explain'
 import { Hud } from './hud/Hud'
 import { MapScreen } from './hud/MapScreen'
 import { Room } from './hud/Room'
@@ -69,6 +70,7 @@ export function App({ combat, run, showScene }: AppProps) {
           onSetup={() => void go('title', { setup: true })}
         />
       )}
+      <Explain has={(what) => (screen === 'fight' ? combat.has(what) : screen !== 'title' && [...run.relics, ...run.masteries].includes(what))} />
       <div className={`curtain ${curtain ? 'closed' : ''}`} />
     </LeaveRun>
   )

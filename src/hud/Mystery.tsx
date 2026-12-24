@@ -58,6 +58,7 @@ export function Mystery({ run, onMap }: { run: Run; onMap: () => void }) {
               <button
                 key={deal.id}
                 aria-label={`Choose ${deal.name}`}
+                data-explain={deal.relics.map((id) => RELICS[id].text).join(' ')}
                 onClick={() => {
                   sfx(deal.relics.length ? 'relic' : 'coin')
                   run.takeDeal(deal)

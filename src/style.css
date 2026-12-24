@@ -47,6 +47,11 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   pointer-events: none;
 }
 
+/* Explains words. The delay keeps it away while you only pass by. */
+.explain { position: absolute; left: 0; top: 0; z-index: 110; display: grid; gap: 6px; pointer-events: none; animation: fade-in 0.15s 0.35s backwards; }
+.explain p { margin: 0; padding: 8px 12px 9px; border-radius: 12px; background: #2b2140f5; border: 2px solid #6d5a94; font: 700 13px/1.32 'Nunito', sans-serif; color: #fff; text-wrap: pretty; }
+.explain b { display: block; margin-bottom: 2px; font: 16px/1.1 var(--display); color: #ffd766; }
+
 /* Title screen */
 .title nav { position: absolute; left: 495px; bottom: 16px; width: 290px; display: grid; gap: 4px; }
 .title nav button { position: relative; height: 52px; transition: transform 0.15s, filter 0.2s; animation: rise 0.5s backwards; }
