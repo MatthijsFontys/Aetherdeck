@@ -345,20 +345,23 @@ const hat = (shape: string) => `
     ${patch('M20 42 L30 16 L41 4 L35.6 22 L34.6 46Z', '#1f4aa8', 0.5)}
     ${sparkle(37.4, 25, 3.4, '#fff')}${patch('M46 6 L50.6 14.6 L49.4 24 L52.6 42 H46.6 L43 24Z', '#d9f8ff', 0.6)}
     ${nib([51.4, 17], [48.6, 12.4], [50, 8.6], 0.9, ICE_INK, 0.55)}`, 2)}`
-const BAND = shaded('M25.4 33.6 Q40 39 55.4 33.4 L57.8 39 Q40 45.4 23.4 39.2Z', 'url(#gold)', GOLD_INK, '', 1.6)
+const RIBBON = 'M25.4 33.6 Q40 39 55.4 33.4 L57.8 39 Q40 45.4 23.4 39.2Z'
+const BAND = shaded(RIBBON, 'url(#gold)', GOLD_INK, '', 1.6)
 
 const pawn = drawing('pawn', [80, 112], 3, PAWN_DEFS, `${STAND}${COLLAR}${hat(HAT)}${BAND}
   ${star(43.4, 38.2, 6.4, `fill="#ffe684" stroke="${GOLD_INK}" stroke-width="1.6" stroke-linejoin="round"`)}`)
 
-// The same pawn in plum glass, with the hat, the hair and the moon of the girl mage.
+// The same pawn in red glass, with the straw hat, the hair and the moon of the girl mage.
 const HAIR_INK = '#6a2118'
 const HER_HAT = outline('24,38! 28,29 30,21 27,14.6 20,13.6 14,17 9,24.4! 8.6,13 16,5.4 27,4 38,3.4 46,7 52,16 55.4,27 57.6,38.4! 40,44')
 const HER_HAIR = outline('24,46! 19,54 21,62 17,70 8,74.4! 16,79 26,76 31,68! 31,73 28,78! 37,73 38,62 40,54 45,56 52,62 58,70! 62,60 59,52 56,46!')
-const pawnGirl = drawing('pawnGirl', [80, 112], 3, `${PAWN_DEFS}<filter id="plum" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="82"/><feComponentTransfer><feFuncR type="linear" slope=".84"/><feFuncG type="linear" slope=".8"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>${lit('hair', [[0, '#ffa75c'], [0.5, '#e8703a'], [1, '#b8472a']])}`, `
-  <g filter="url(#plum)">${STAND}</g>
+/** Turns the blue glass into another colour. The numbers make red, green and blue out of the old ones. */
+const tinted = (id: string, rows: string) => `<filter id="${id}" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feColorMatrix values="${rows} 0 0 0 1 0"/></filter>`
+const pawnGirl = drawing('pawnGirl', [80, 112], 3, `${PAWN_DEFS}${tinted('red', '.33 .33 .1 0 .18  .08 .3 .1 0 -.08  .1 .3 .12 0 -.05')}${tinted('straw', '.25 .3 .12 0 .5  .3 .42 .1 0 .28  .14 .42 .05 0 .04')}${lit('hair', [[0, '#ffa75c'], [0.5, '#e8703a'], [1, '#b8472a']])}`, `
+  <g filter="url(#red)">${STAND}</g>
   ${shaded(HER_HAIR, 'url(#hair)', HAIR_INK, `${nib([24, 50], [27, 62], [20, 73], 1.4, '#ffd09a', 0.8)}${nib([54, 50], [56, 58], [57, 64], 1.2, '#ffd09a', 0.8)}`, 1.9)}
   <path d="${round(40, 51, 8.6, 9)}" fill="#ffdcbc"/>
-  ${COLLAR}<g filter="url(#plum)">${hat(HER_HAT)}</g>${BAND}
+  ${COLLAR}<g filter="url(#straw)">${hat(HER_HAT)}</g>${shaded(RIBBON, '#d8434c', '#4f1220', patch('M22 38 Q40 43 58 37 V48 H22Z', '#6d1426', 0.5), 1.6)}
   <path d="M46.6 31.6 A7 7 0 1 0 46.6 44 A5.4 5.4 0 1 1 46.6 31.6Z" fill="#ffe684" stroke="${GOLD_INK}" stroke-width="1.6" stroke-linejoin="round"/>`)
 
 // ---------------------------------------------------------------- visited
