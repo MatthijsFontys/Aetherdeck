@@ -45,18 +45,39 @@ const LOUDEST = 0.6
 const stored = storedVolume('sfx-volume', 0.5)
 ZZFX.volume = stored.get() * LOUDEST
 
+const context = ZZFX.audioContext
+const volume = new GainNode(context, { gain: stored.get() })
+volume.connect(context.destination)
+
+/** Real recordings, by the name of the sound. Where there is no file, you hear the ZzFX one. */
+const recordings = new Map<string, AudioBuffer>()
+for (const [path, url] of Object.entries(import.meta.glob<string>('./audio/sfx/*.mp3', { eager: true, import: 'default' }))) {
+  fetch(url)
+    .then((file) => file.arrayBuffer())
+    .then((data) => context.decodeAudioData(data))
+    .then((buffer) => recordings.set(path.match(/(\w+)\.mp3$/)![1], buffer))
+    .catch((error) => console.warn('A sound could not be loaded', path, error))
+}
+
 export const getSfxVolume = stored.get
 
 export function setSfxVolume(value: number) {
   stored.set(value)
   ZZFX.volume = value * LOUDEST
+  volume.gain.value = value
 }
 
 export function sfx(name: SfxName) {
   // Browsers keep audio off until the first click or key press.
-  if (stored.get() && ZZFX.audioContext.state === 'running') zzfx(...SOUNDS[name])
+  if (!stored.get() || context.state !== 'running') return
+  const buffer = recordings.get(name)
+  if (!buffer) return void zzfx(...SOUNDS[name])
+  // Never exactly the same twice, or it gets tiring.
+  const source = new AudioBufferSourceNode(context, { buffer, playbackRate: 0.96 + Math.random() * 0.08 })
+  source.connect(volume)
+  source.start()
 }
 
-const unlock = () => void ZZFX.audioContext.resume()
+const unlock = () => void context.resume()
 window.addEventListener('pointerdown', unlock)
 window.addEventListener('keydown', unlock)
