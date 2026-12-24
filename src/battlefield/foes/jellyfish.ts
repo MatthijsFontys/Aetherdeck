@@ -74,6 +74,30 @@ async function burstOutOfCloud(s: BattleScene, foe: Character, delay: number) {
   await rest(s, 160)
 }
 
+/** Where the Queen stands. Her helpers come out of her. */
+const QUEEN_X = 890
+
+/** Floats over from the Queen in a bubble, which pops. */
+async function popOutOfBubble(s: BattleScene, foe: Character, delay: number) {
+  const { act, middle } = foe
+  act.setPosition(QUEEN_X - foe.x, -190).setScale(0)
+  await rest(s, delay)
+
+  const bubble = s.add.image(QUEEN_X, foe.y - 190, 'bubble').setScale(0.3).setDepth(49)
+  s.events.once('sleep', () => bubble.destroy())
+  // The jelly grows from its feet, so it has to hang a little higher to stay in the middle of the bubble.
+  const flight = { duration: 270, ease: 'Sine.inOut' }
+  s.tweens.add({ targets: bubble, x: foe.x, y: foe.y - middle, scale: 2, ...flight })
+  s.tweens.add({ targets: act, x: 0, y: -middle * 0.4, scale: 0.6, ...flight })
+  await rest(s, 300)
+
+  bubble.destroy()
+  s.ring(foe.center, 0xe3d6ff, 1.1, 260)
+  s.burst('bubble', foe.center, 9, { speed: { min: 90, max: 260 }, scale: { start: 0.4, end: 0.08 }, lifespan: 420 })
+  s.tweens.add({ targets: act, y: 0, scale: 1, duration: 260, ease: 'Back.out' })
+  await rest(s, 160)
+}
+
 export const jellyfish: Look = { rig: 'jellyfish', scale: 0.238, height: 236, width: 150, middle: 144, remains: BUBBLES, enter: burstOutOfCloud, live: jelly, attack: jump(24) }
-export const smallJelly: Look = { rig: 'jellyfish', scale: 0.13, height: 129, width: 90, middle: 79, remains: BUBBLES, live: jelly, attack: jump(24) }
+export const smallJelly: Look = { rig: 'jellyfish', scale: 0.13, height: 129, width: 90, middle: 79, remains: BUBBLES, enter: popOutOfBubble, live: jelly, attack: jump(24) }
 export const queenJelly: Look = { rig: 'queen', scale: 0.223, height: 314, width: 236, middle: 165, remains: BUBBLES, live: queen, attack: jump(30, 'wind') }
