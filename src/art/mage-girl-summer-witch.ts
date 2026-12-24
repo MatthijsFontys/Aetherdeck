@@ -12,7 +12,13 @@ const DARK = '#2f78b4'
 const SKY = skirt({ waist: [414, 542, 545], left: [280, 792], right: [652, 776], waves: 7, depth: 13 })
 const SLIP = skirt({ waist: [420, 538, 560], left: [292, 818], right: [640, 802], waves: 10, depth: 9 })
 
-const straw = { '#1b2150': '#7a5424', '#1f2b66': '#b98438', '#a9bbf6': '#fffbe6' }
+/** The gradients of her straw hat. */
+export const STRAW = [
+  light('hat', [310, 170, 520, 40], [[0, '#e2b45c'], [0.5, '#f7d98a'], [1, '#fff0b8']]),
+  light('brim', [260, 230, 680, 120], [[0, '#e2b45c'], [0.5, '#f8dc90'], [1, '#fff3c4']]),
+  light('under', [280, 270, 660, 150], [[0, '#c98f48'], [0.5, '#b97d3a'], [1, '#edc478']]),
+].join('')
+export const straw = { '#1b2150': '#7a5424', '#1f2b66': '#b98438', '#a9bbf6': '#fffbe6' }
 
 const flower = (x: number, y: number, size: number, petal: string, dark: string) => `
   <g transform="translate(${x} ${y}) scale(${size})">${[0, 72, 144, 216, 288].map((turn) => `<ellipse cy="-13" rx="9.5" ry="12" transform="rotate(${turn})" fill="${petal}" stroke="${dark}" stroke-width="${3.4 / size}"/>`).join('')}<circle r="7.5" fill="#ffd257" stroke="#a86a1c" stroke-width="${3 / size}"/></g>`
@@ -29,9 +35,7 @@ const puff = (shape: string, folds: string) => shaded(outline(shape), 'url(#puff
 
 export const summerWitchArt = dressed({
   defs: [
-    light('hat', [310, 170, 520, 40], [[0, '#e2b45c'], [0.5, '#f7d98a'], [1, '#fff0b8']]),
-    light('brim', [260, 230, 680, 120], [[0, '#e2b45c'], [0.5, '#f8dc90'], [1, '#fff3c4']]),
-    light('under', [280, 270, 660, 150], [[0, '#c98f48'], [0.5, '#b97d3a'], [1, '#edc478']]),
+    STRAW,
     light('sky', [290, 0, 660, 0], [[0, '#4fa3dc'], [0.55, '#7cc6f0'], [1, '#a3dcf8']]),
     light('gauze', [60, 800, 640, 420], [[0, '#c4f0e6'], [0.6, '#a5e0dc'], [1, '#d4f6ee']]),
     light('puff', [250, 0, 650, 0], [[0, '#ecdfe0'], [0.4, '#fffaf0'], [1, '#fffdf6']]),
