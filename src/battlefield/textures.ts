@@ -1,4 +1,8 @@
+import { axolotlArt } from '../art/axolotl'
+import { bumblebeeArt } from '../art/bumblebee'
 import { effects } from '../art/effects'
+import { daisyArt, roseArt } from '../art/flowers'
+import { frogBassArt, frogSopranoArt, frogTenorArt } from '../art/frogs'
 import { golemArt } from '../art/golem'
 import { jellyfishArt } from '../art/jellyfish'
 import { mageArt } from '../art/mage'
@@ -7,6 +11,8 @@ import { mushroomBlueArt, mushroomGoldArt, mushroomRedArt } from '../art/mushroo
 import { queenArt } from '../art/queen'
 import { partSvg, type RigArt } from '../art/rig'
 import { scenery } from '../art/scenery'
+import { snailArt } from '../art/snail'
+import { stagArt } from '../art/stag'
 import { titleArt } from '../art/title'
 import titleBackground from '../images/title.webp'
 
@@ -19,6 +25,15 @@ export const RIGS: Record<string, RigArt> = {
   mushroomGold: mushroomGoldArt,
   golem: golemArt,
   queen: queenArt,
+  stag: stagArt,
+  bumblebee: bumblebeeArt,
+  snail: snailArt,
+  frogBass: frogBassArt,
+  frogTenor: frogTenorArt,
+  frogSoprano: frogSopranoArt,
+  axolotl: axolotlArt,
+  daisy: daisyArt,
+  rose: roseArt,
 }
 
 /** Turns all SVG art into canvases that Phaser can use as textures. */

@@ -1,6 +1,6 @@
 import { amountOf, type MasteryName } from '../masteries'
 import { CARDS, type CardDef, type School, type Situation, type SpellId } from './cards'
-import type { Encounter, EnemyDef, Intent } from './enemies'
+import { colorOf, WEAK, type Encounter, type EnemyDef, type Intent } from './enemies'
 import { RELICS, type RelicId } from './relics'
 
 export interface Unit {
@@ -19,6 +19,8 @@ export interface Enemy extends Unit {
   /** Number of the place where it stands. */
   place: number
   x: number
+  /** Health at the end of its last turn, to know how much you hurt it since. */
+  before: number
   /** Beaten, and no longer on the battlefield. */
   gone: boolean
 }
@@ -50,12 +52,17 @@ export interface Stage {
   aim(enemyId: string | null): void
   /** The mouse is over an enemy you can choose. */
   hover(enemyId: string | null): void
-  attack(enemyId: string): Promise<void>
+  /** `blow` counts the hits of a combo, from 0. */
+  attack(enemyId: string, blow: number): Promise<void>
   puff(enemyId: string): Promise<void>
   guard(enemyId: string): Promise<void>
+  /** Heals its friends. Ends when the magic reaches them. */
+  tend(enemyId: string, friendIds: string[]): Promise<void>
   hurt(unitId: string, hit: Hit): void
   heal(unitId: string, amount: number): void
   setBurning(unitId: string, burning: boolean): void
+  /** Called on every change, for enemies that look different during the fight. */
+  show(enemies: Enemy[]): void
   die(unitId: string): Promise<void>
   celebrate(): Promise<void>
 }
@@ -145,6 +152,7 @@ export class Combat {
   private changed() {
     const canChoose = this.phase !== 'intro' && this.livingEnemies().length > 1
     this.stage.aim(canChoose ? this.target!.id : null)
+    if (this.phase !== 'intro') this.stage.show(this.livingEnemies())
     this.version++
     this.listeners.forEach((l) => l())
   }
@@ -180,7 +188,7 @@ export class Combat {
   }
 
   private meet(def: EnemyDef, place: number): Enemy {
-    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], gone: false }
+    return { id: `enemy${place}`, name: def.name, hp: def.hp, maxHp: def.hp, block: 0, burn: 0, strength: 0, def, step: 0, place, x: this.places[place], before: def.hp, gone: false }
   }
 
   /** Warm Welcome, for every enemy that joins the fight. */
@@ -319,15 +327,23 @@ export class Combat {
   }
 
   intentOf(enemy: Enemy): Intent {
-    const intent = enemy.def.pattern[enemy.step % enemy.def.pattern.length]
-    return intent.kind === 'attack' ? { ...intent, damage: intent.damage + enemy.strength } : intent
+    const left = this.livingEnemies().length
+    const pattern = (left === 1 && enemy.def.alone) || enemy.def.pattern
+    const intent = pattern[enemy.step % pattern.length]
+    if (intent.kind !== 'attack') return intent
+    const damage = intent.choir?.[left - 1] ?? intent.damage
+    return { ...intent, damage: damage + enemy.strength }
   }
 
-  /** Damage a card in your hand would do now, or null if that never changes. */
+  /** Damage a card in your hand would do now, or null if that is just what its text says. */
   damageNow(card: Card): number | null {
+    const { def } = card
     const { target } = this
-    if (typeof card.def.damage !== 'function' || !target) return null
-    return this.damageOf(card.def, this.costOf(card), target, this.played + this.playing.length + 1)
+    if (!target || !def.damage) return null
+    const full = this.damageOf(def, this.costOf(card), target, this.played + this.playing.length + 1)
+    const amount = this.weakened(target, full, def.id)
+    if (typeof def.damage !== 'function' && amount === full) return null
+    return this.isDoubleStrike(def) ? amount * 2 : amount
   }
 
   /** The text of a card in your hand, with what your masteries make of its numbers. */
@@ -363,6 +379,14 @@ export class Combat {
 
   private isDoubleStrike({ id }: CardDef) {
     return id === 'lightning' && this.has('Double Strike') && this.livingEnemies().length === 1
+  }
+
+  /** What is left of the damage when the enemy has the colour of the magic. */
+  weakened(unit: Unit, amount: number, by: Hit['by']): number {
+    const enemy = this.enemies.find((e) => e === unit)
+    const school = by === 'burn' ? 'fire' : by === 'charge' ? CARDS.staticCharge.school : by in CARDS ? CARDS[by as SpellId].school : null
+    if (!amount || !school || !enemy || colorOf(enemy) !== school) return amount
+    return Math.max(1, Math.round(amount * WEAK))
   }
 
   private situation(target: Unit, played: number): Situation {
@@ -502,14 +526,14 @@ export class Combat {
     const amounts = targets.map((target) => this.damageOf(def, cost, target, this.played))
     const boosts = amounts.some(Boolean) ? this.boosts(def, cost) : []
     const twice = this.isDoubleStrike(def)
-    await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...amounts))
+    await this.stage.cast(def.id, targets.map((t) => t.id), Math.max(0, ...targets.map((t, i) => this.weakened(t, amounts[i], def.id))))
     for (const mastery of boosts) this.use(mastery)
     const paid = this.affectHero(def, echo)
     if (!this.hero.hp) return
     targets.forEach((target, i) => this.affectEnemy(def, target, amounts[i]))
     if (twice && targets[0].hp > 0) {
       this.changed()
-      await this.stage.cast(def.id, [targets[0].id], amounts[0])
+      await this.stage.cast(def.id, [targets[0].id], this.weakened(targets[0], amounts[0], def.id))
       this.damage(targets[0], amounts[0], def.id)
       this.use('Double Strike')
     }
@@ -618,8 +642,23 @@ export class Combat {
     }
   }
 
+  /** Health that an enemy like the Axolotl gets back at the end of your turn. */
+  regrowth({ def, before, hp }: Enemy) {
+    return def.regrows ? Math.floor((before - hp) / 2) : 0
+  }
+
+  /** Returns the health it really got back. */
+  private mend(enemy: Enemy, amount: number) {
+    const healed = Math.min(amount, enemy.maxHp - enemy.hp)
+    enemy.hp += healed
+    if (healed) this.stage.heal(enemy.id, healed)
+    this.changed()
+    return healed
+  }
+
   private async enemyTurn(enemy: Enemy) {
-    enemy.block = 0
+    if (this.mend(enemy, this.regrowth(enemy))) await wait(750)
+    if (!enemy.def.keepsBlock) enemy.block = 0
     if (enemy.burn > 0) {
       // Burn ignores block and gets one weaker every turn.
       this.damage(enemy, enemy.burn, 'burn')
@@ -634,7 +673,7 @@ export class Combat {
     const intent = this.intentOf(enemy)
     if (intent.kind === 'attack') {
       for (let i = 0; i < intent.hits && this.hero.hp > 0 && enemy.hp > 0; i++) {
-        await this.stage.attack(enemy.id)
+        await this.stage.attack(enemy.id, i)
         const hadBlock = this.hero.block > 0
         const through = this.damage(this.hero, intent.damage, 'enemy')
         this.changed()
@@ -646,6 +685,11 @@ export class Combat {
     } else if (intent.kind === 'guard') {
       await this.stage.guard(enemy.id)
       enemy.block += intent.block
+    } else if (intent.kind === 'heal') {
+      const friends = this.livingEnemies()
+      await this.stage.tend(enemy.id, friends.map((e) => e.id))
+      for (const friend of friends) this.mend(friend, intent.amount)
+      await wait(500)
     } else if (intent.kind === 'summon') {
       await this.summon(intent.helper, intent.count)
     } else {
@@ -654,6 +698,7 @@ export class Combat {
       enemy.strength += intent.strength
     }
     enemy.step++
+    enemy.before = enemy.hp
     this.changed()
     await this.checkEnd()
   }
@@ -673,6 +718,7 @@ export class Combat {
 
   /** Returns the damage that got through the block. */
   private damage(unit: Unit, amount: number, by: Hit['by']): number {
+    amount = this.weakened(unit, amount, by)
     if (by === 'enemy' && amount > unit.block && this.has('Soft Landing') && !this.uses['Soft Landing']) {
       unit.block += amountOf('Soft Landing')
       this.use('Soft Landing')

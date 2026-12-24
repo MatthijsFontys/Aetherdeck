@@ -134,8 +134,20 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .intent img { width: 38px; }
 .intent span { font: 25px var(--display); text-shadow: var(--outline); }
 
-/* Who your cards hit, in a fight with several enemies */
-.aim { position: absolute; transform: translateX(-50%); }
+.colors { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 10px 0 3px; border-radius: 14px; background: #2b2140d9; font: 16px/1 var(--display); white-space: nowrap; }
+.colors span { display: flex; align-items: center; gap: 4px; animation: pop 0.45s; }
+.colors img { width: 24px; margin: -2px 0; }
+.colors small { display: flex; align-items: center; gap: 3px; padding-left: 9px; border-left: 2px solid #ffffff40; font-size: 14px; color: #d9d2ec; }
+.colors small img { width: 19px; }
+.colors .fire { color: #ff9a7d; }
+.colors .storm { color: #ffd95e; }
+.colors .ward { color: #8fd0ff; }
+.colors .arcane { color: #d3a8ff; }
+
+/* The place of an enemy: shows its special rule, and in a group you click it to aim your cards */
+.aim { position: absolute !important; transform: translateX(-50%); }
+.aim[data-tip]:hover::after { bottom: calc(100% + 116px); max-width: 240px; }
+.aim.tall[data-tip]:hover::after { left: calc(100% + 6px); bottom: 40%; transform: none; }
 
 /* Mana, end turn and piles */
 .mana {
@@ -506,12 +518,14 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .relic-toggles [aria-pressed='true'] { border-color: #c98947; background: #ffe2a0; }
 .relic-toggles [data-tip]:hover::after { left: auto; right: 0; transform: none; }
 .test-setup footer { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
-.foe { padding: 5px 16px 6px; border-radius: 13px; background: #f3dfbb; border: 3px solid transparent; font: 16px var(--display); color: var(--ink); }
-.foe span { display: flex; justify-content: center; height: 62px; }
-.foe img { height: 100%; margin: 0 -6px; }
+/* Room for two rows of ten. */
+.foes { flex: 1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.foe { padding: 3px 0 4px; border-radius: 10px; background: #f3dfbb; border: 3px solid transparent; font: 12px var(--display); white-space: nowrap; color: var(--ink); }
+.foe span { display: flex; justify-content: center; height: 36px; }
+.foe img { height: 100%; margin: 0 -7px; }
 .foe:hover { background: #fbe9c8; }
 .foe[aria-pressed='true'] { border-color: #c98947; background: #ffe2a0; }
-.test-setup .go { margin-left: auto; width: 180px; height: 62px; font: 26px var(--display); text-transform: uppercase; text-shadow: var(--outline); color: #fff; background: linear-gradient(#cf8b4a, #9a582c); border: 4px solid #f0bd72; border-radius: 14px; box-shadow: 0 0 0 3px var(--ink); }
+.test-setup .go { width: 150px; height: 62px; font: 26px var(--display); text-transform: uppercase; text-shadow: var(--outline); color: #fff; background: linear-gradient(#cf8b4a, #9a582c); border: 4px solid #f0bd72; border-radius: 14px; box-shadow: 0 0 0 3px var(--ink); }
 .test-setup .go:hover:enabled { filter: brightness(1.12); }
 .test-setup .go:disabled { filter: grayscale(0.7); cursor: default; }
 

@@ -1,9 +1,13 @@
 import type { LookName } from '../battlefield/foes'
+import type { School } from './cards'
 
 export type Intent =
-  | { kind: 'attack'; damage: number; hits: number; block?: number }
+  /** `choir` is the damage while one, two or three of them are left. */
+  | { kind: 'attack'; damage: number; hits: number; block?: number; choir?: number[] }
   | { kind: 'guard'; block: number }
   | { kind: 'puff'; block: number; strength: number }
+  /** Heals itself and everyone who fights with it. */
+  | { kind: 'heal'; amount: number }
   | { kind: 'summon'; helper: EnemyDef; count: number }
 
 export interface EnemyDef {
@@ -15,9 +19,27 @@ export interface EnemyDef {
   coins: number
   /** Repeats in this order. Strength makes every next round hit harder. */
   pattern: Intent[]
+  /** What it does instead when it is the last one left. */
+  alone?: Intent[]
   /** Leaves when the others are beaten. */
   isHelper?: boolean
+  /** Its special rule, for when you point at it. */
+  rule?: string
+  /** Has another colour every turn. Damage of the colour it has now is weak, see `WEAK`. */
+  colors?: School[]
+  /** Its block is not removed at the start of its turn. */
+  keepsBlock?: boolean
+  /** At the end of your turn it heals half of the health it lost in that turn. */
+  regrows?: boolean
 }
+
+/** The order in which the Crystal Stag changes colour. */
+export const STAG_COLORS: School[] = ['fire', 'storm', 'ward', 'arcane']
+/** What is left of the damage when it has the same colour. */
+export const WEAK = 0.25
+
+/** The colour an enemy has now, or `later` turns from now. */
+export const colorOf = ({ def, step }: { def: EnemyDef; step: number }, later = 0): School | undefined => def.colors?.[(step + later) % def.colors.length]
 
 const smallJelly: EnemyDef = {
   look: 'smallJelly',
@@ -27,6 +49,15 @@ const smallJelly: EnemyDef = {
   pattern: [{ kind: 'attack', damage: 4, hits: 1 }],
   isHelper: true,
 }
+
+const frog = (look: LookName, name: string): EnemyDef => ({
+  look,
+  name,
+  hp: 18,
+  coins: 10,
+  rule: 'The more frogs sing, the harder they hit: 4 with three, 3 with two, and only 1 when it is alone.',
+  pattern: [{ kind: 'attack', damage: 4, hits: 1, choir: [1, 3, 4] }],
+})
 
 export const ENEMIES = {
   jellyfish: {
@@ -70,6 +101,62 @@ export const ENEMIES = {
       { kind: 'attack', damage: 3, hits: 2 },
     ],
   },
+  bumblebee: {
+    look: 'bumblebee',
+    name: 'Bumblebee',
+    hp: 10,
+    coins: 7,
+    rule: 'Every third turn it gets angrier, and stings harder.',
+    pattern: [
+      { kind: 'attack', damage: 4, hits: 1 },
+      { kind: 'attack', damage: 4, hits: 1 },
+      { kind: 'puff', block: 0, strength: 2 },
+    ],
+  },
+  snail: {
+    look: 'snail',
+    name: 'Snail Knight',
+    hp: 38,
+    coins: 25,
+    keepsBlock: true,
+    rule: 'Its block stays between turns.',
+    pattern: [
+      { kind: 'attack', damage: 8, hits: 1, block: 12 },
+      { kind: 'attack', damage: 12, hits: 1 },
+      { kind: 'guard', block: 12 },
+    ],
+  },
+  frogBass: frog('frogBass', 'Bass Frog'),
+  frogTenor: frog('frogTenor', 'Tenor Frog'),
+  frogSoprano: frog('frogSoprano', 'Soprano Frog'),
+  axolotl: {
+    look: 'axolotl',
+    name: 'Axolotl',
+    hp: 44,
+    coins: 25,
+    regrows: true,
+    rule: 'At the end of your turn it heals half of the damage you did in that turn.',
+    pattern: [
+      { kind: 'attack', damage: 8, hits: 1 },
+      { kind: 'attack', damage: 4, hits: 2 },
+    ],
+  },
+  rose: {
+    look: 'rose',
+    name: 'Rose',
+    hp: 34,
+    coins: 14,
+    pattern: [{ kind: 'attack', damage: 9, hits: 1 }],
+  },
+  daisy: {
+    look: 'daisy',
+    name: 'Daisy',
+    hp: 30,
+    coins: 14,
+    rule: 'Heals Rose and herself every turn. When she is alone, she attacks instead.',
+    pattern: [{ kind: 'heal', amount: 8 }],
+    alone: [{ kind: 'attack', damage: 6, hits: 1 }],
+  },
   golem: {
     look: 'golem',
     name: 'Mossy Golem',
@@ -79,6 +166,19 @@ export const ENEMIES = {
       { kind: 'attack', damage: 8, hits: 1, block: 14 },
       { kind: 'guard', block: 22 },
       { kind: 'attack', damage: 18, hits: 1 },
+    ],
+  },
+  stag: {
+    look: 'stag',
+    name: 'Crystal Stag',
+    hp: 105,
+    coins: 35,
+    colors: STAG_COLORS,
+    rule: 'Its crystals change colour every turn. Cards of the colour they have now only do 25% of their damage. Burn counts as Fire.',
+    pattern: [
+      { kind: 'attack', damage: 12, hits: 1 },
+      { kind: 'guard', block: 10 },
+      { kind: 'attack', damage: 7, hits: 2 },
     ],
   },
   queen: {
@@ -109,6 +209,12 @@ export interface Encounter {
 export const ENCOUNTERS: Encounter[] = [
   { id: 'jelly', stop: 'battle', name: 'Cloud Jelly', enemies: [ENEMIES.jellyfish], places: [890] },
   { id: 'mushrooms', stop: 'battle', name: 'Mushroom Group', enemies: [ENEMIES.mushroomRed, ENEMIES.mushroomBlue, ENEMIES.mushroomGold], places: [680, 888, 1096] },
+  { id: 'bees', stop: 'battle', name: 'Bumblebees', enemies: Array(4).fill(ENEMIES.bumblebee), places: [625, 795, 965, 1135] },
+  { id: 'snail', stop: 'battle', name: 'Snail Knight', enemies: [ENEMIES.snail], places: [890] },
+  { id: 'frogs', stop: 'battle', name: 'Frog Choir', enemies: [ENEMIES.frogBass, ENEMIES.frogTenor, ENEMIES.frogSoprano], places: [700, 885, 1070] },
+  { id: 'axolotl', stop: 'battle', name: 'Axolotl', enemies: [ENEMIES.axolotl], places: [890] },
+  { id: 'flowers', stop: 'battle', name: 'Daisy and Rose', enemies: [ENEMIES.rose, ENEMIES.daisy], places: [780, 985] },
   { id: 'golem', stop: 'elite', name: 'Mossy Golem', enemies: [ENEMIES.golem], places: [890] },
+  { id: 'stag', stop: 'elite', name: 'Crystal Stag', enemies: [ENEMIES.stag], places: [890] },
   { id: 'queen', stop: 'boss', name: 'Queen Jelly', enemies: [ENEMIES.queen], places: [890, 672, 1108] },
 ]

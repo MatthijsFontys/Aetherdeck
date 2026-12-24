@@ -1,3 +1,4 @@
+import type { School } from '../combat/cards'
 import { uri } from './icon'
 import { gradient, nib, patch, shaded, softFilter, svg } from './rig'
 
@@ -54,6 +55,23 @@ const strength = draw(
     ${patch('M24 2 L2 24 L5.4 27.4 L24 8.8Z', '#ff7a72', 0.9)}
     ${patch('M33 25.5 V48 H30 V28.5Z', '#ffc3b2', 0.8)}`, 2.4),
 )
+
+// ---------------------------------------------------------------- crystals of the stag, one for every kind of magic
+
+const crystal = (light: string, base: string, dark: string, ink: string) =>
+  draw('', `
+    ${shaded('M24 3 L37 17 L33 38 L24 45 L14 37 L11 16Z', base, ink, `
+      ${patch('M24 3 L11 16 L14 37 L24 45 L21 20Z', dark, 1)}
+      ${patch('M24 3 L37 17 L21 20Z', light, 1)}
+      ${patch('M24 3 L11 16 L21 20Z', base, 1)}`, 2.8)}
+    ${shaded('M37 25 L45 20 L42 34 L34 40Z', light, ink, '', 2.4)}`)
+
+export const crystals: Record<School, string> = {
+  fire: crystal('#ffc09c', '#ff6b4a', '#d32f33', '#6b1226'),
+  storm: crystal('#fff3a8', '#ffcb36', '#dd9412', '#6e430a'),
+  ward: crystal('#c8f0ff', '#4db2fa', '#256fd0', '#123a74'),
+  arcane: crystal('#ead0ff', '#a968f2', '#6f35c4', '#371566'),
+}
 
 /** Enemy intent (38 pixels wide) and status effects (21 pixels wide). */
 export const statusIcons = { sword, burn, strength }
